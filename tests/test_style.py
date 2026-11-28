@@ -53,7 +53,10 @@ _XARRAY = "xarray `transpose` by dim names, which already names every axis"
 _PYTREE = "pytree `flatten()` of a prior, not an array operation"
 _VARIADIC = "a list of variable length; einx takes a fixed number of arrays"
 _TRAPEZOID = "the trapezoid sum moves to integrix in #247"
-_PLAN_245 = "rewritten on functax plans in #245"
+_PLAN_245 = (
+    "stays on NumPy (#245): one functax plan per column compiles for about 5 s "
+    "at the first load, against 0.6 s for this loop on 4 × 40 × 100 × 100"
+)
 
 #: (module, enclosing function, kind) -> (count, why the sites stay)
 KEPT: dict[tuple[str, str, str], tuple[int, str]] = {
