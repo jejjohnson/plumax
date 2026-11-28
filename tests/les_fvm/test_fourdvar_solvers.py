@@ -318,6 +318,35 @@ def test_psas_refuses_a_nonlinear_advection_scheme():
         solve_4dvar(problem, method="psas")
 
 
+def test_psas_refuses_an_adaptive_step_controller():
+    # an adaptive controller picks its steps from the state, so the forward is
+    # affine only up to its tolerance; the refusal comes before any VJP
+    import diffrax
+
+    forward = build_forward(
+        domain_x=(0.0, 120.0, 6),
+        domain_y=(0.0, 80.0, 4),
+        domain_z=(0.0, 80.0, 4),
+        save_times=jnp.linspace(0.0, 20.0, 2),
+        source_location=(40.0, 40.0, 20.0),
+        uniform_wind=(1.0, 0.0, 0.0),
+        advection_scheme="upwind1",
+        solver_kwargs={
+            "solver": diffrax.Tsit5(),
+            "stepsize_controller": diffrax.PIDController(rtol=1e-3, atol=1e-6),
+        },
+    )
+    problem = build_problem(
+        forward=forward,
+        observations=jnp.zeros((2, 24)),
+        prior_mean=jnp.zeros(2),
+        prior_covariance=jnp.eye(2),
+        obs_variance=1.0,
+    )
+    with pytest.raises(ValueError, match="PIDController"):
+        solve_4dvar(problem, method="psas")
+
+
 @pytest.mark.slow
 def test_unknown_method_is_rejected():
     with raises_checked(ValueError, "unknown method", parameter="method"):

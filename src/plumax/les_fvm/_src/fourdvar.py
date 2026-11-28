@@ -1037,8 +1037,8 @@ class FourDVarProblem:
             ``DualSolution`` with the multiplier λ and the CG result.
 
         Raises:
-            ValueError: For a WENO or TVD advection scheme, whose forward is not
-                affine in the control.
+            ValueError: For a WENO or TVD advection scheme, or an adaptive step
+                controller, with which the forward is not affine in the control.
             ImportError: Without the ``assim`` extra.
         """
         scheme_name = self.forward.rhs_factory(
@@ -1049,6 +1049,19 @@ class FourDVarProblem:
                 "FourDVarProblem.dual_analysis linearises the forward once, which is "
                 "exact only for a linear advection scheme ('upwind1' or 'naive'); "
                 f"got {scheme_name!r}. Use method='gauss_newton'."
+            )
+        import diffrax
+
+        # an adaptive controller picks its steps from the state, so the forward is
+        # affine only up to the controller's tolerance
+        controller = self.forward.solver_kwargs.get(
+            "stepsize_controller", diffrax.ConstantStepSize()
+        )
+        if not isinstance(controller, diffrax.ConstantStepSize | diffrax.StepTo):
+            raise ValueError(
+                "FourDVarProblem.dual_analysis linearises the forward once, which is "
+                "exact only on fixed steps (ConstantStepSize or StepTo); got "
+                f"{type(controller).__name__}. Use method='gauss_newton'."
             )
         vdx = require_vardax("FourDVarProblem.dual_analysis")
         observations = self.whitened_observations()
