@@ -30,6 +30,9 @@ import equinox as eqx
 import jax.numpy as jnp
 import numpy as np
 from functax import quad as functax_quad
+from functax.exceptions import OutsideDomainError
+from functax.geometry import Axis, Points, RectilinearGrid
+from functax.interp import Linear, Plan, Policies
 from jaxtyping import Array, Float, Int
 
 from plumax._src.errors import DomainError
@@ -53,6 +56,10 @@ class ColumnObservation(eqx.Module):
         receptor_index: ``(iy, ix)`` interior-cell index of each receptor on
             the field :meth:`from_field` takes. ``None`` observes every
             column, flattened row-major over ``(y, x)``.
+        receptor_plan: A functax plan from the flattened ``(y, x)`` columns
+            to the receptors, read by :meth:`from_field` in place of
+            ``receptor_index`` (opt-in; :meth:`for_grid` builds a bilinear
+            one). ``None`` uses ``receptor_index``.
 
     Examples:
         Two levels 10 m thick, every column of a uniform field:
@@ -82,6 +89,13 @@ class ColumnObservation(eqx.Module):
     layer_weights: Float[Array, " level"]
     averaging_kernel: Float[Array, " obs"] | None = None
     receptor_index: Int[Array, "obs 2"] | None = None
+    receptor_plan: Plan | None = None
+
+    def __check_init__(self) -> None:
+        if self.receptor_index is not None and self.receptor_plan is not None:
+            raise ValueError(
+                "ColumnObservation: pass `receptor_index` or `receptor_plan`, not both."
+            )
 
     @classmethod
     def trapezoid(
@@ -114,6 +128,7 @@ class ColumnObservation(eqx.Module):
         *,
         instrument: Instrument | None = None,
         receptor_index: Int[Array, "obs 2"] | None = None,
+        bilinear: bool = False,
     ) -> ColumnObservation:
         """Column over a ``les_fvm`` analysis grid, midpoint rule (h_k = Δz).
 
@@ -121,22 +136,39 @@ class ColumnObservation(eqx.Module):
         brings its averaging kernel. Without one, ``receptor_index`` (or every
         column) is observed with the identity kernel.
 
+        With ``bilinear=True`` (opt-in) the column is read bilinearly at the
+        receptor's own ``(x, y)`` between the T-points instead,
+
+            c_{k,i} = H c_k,  H the functax ``Linear`` plan on (y, x) at the receptors,
+
+        so a receptor must lie between the first and last T-points of each
+        axis rather than inside the outer cells.
+
         Args:
             plume_grid: The analysis grid the field lives on.
             instrument: Receptors ``(x, y)`` [m] and their averaging kernel.
             receptor_index: ``(iy, ix)`` interior-cell indices, used when no
                 instrument is given.
+            bilinear: Read each instrument receptor bilinearly at its
+                ``(x, y)`` (a ``receptor_plan``) instead of in its cell.
 
         Returns:
             The observation for interior fields of shape ``(nz, ny, nx)``.
 
         Raises:
-            DomainError: If a receptor lies outside the grid.
-            ValueError: If both ``instrument`` and ``receptor_index`` are given.
+            DomainError: If a receptor lies outside the grid (outside the
+                T-points with ``bilinear=True``).
+            ValueError: If both ``instrument`` and ``receptor_index`` are
+                given, or ``bilinear`` without an instrument.
         """
         num_levels = plume_grid.interior_shape[0]
         layer_weights = jnp.full(num_levels, plume_grid.dz, dtype=plume_grid.z.dtype)
         if instrument is None:
+            if bilinear:
+                raise ValueError(
+                    "ColumnObservation.for_grid: `bilinear` reads an "
+                    "instrument's receptors; pass `instrument`."
+                )
             return cls(layer_weights=layer_weights, receptor_index=receptor_index)
         if receptor_index is not None:
             raise ValueError(
@@ -144,6 +176,12 @@ class ColumnObservation(eqx.Module):
                 "`receptor_index`, not both."
             )
         receptors = np.asarray(instrument.receptors, dtype=float)
+        if bilinear:
+            return cls(
+                layer_weights=layer_weights,
+                averaging_kernel=instrument.ak,
+                receptor_plan=_receptor_plan(plume_grid, receptors),
+            )
         col_index = _containing_cell(receptors[:, 0], np.asarray(plume_grid.x), "x")
         row_index = _containing_cell(receptors[:, 1], np.asarray(plume_grid.y), "y")
         # index_r = (iy_r, ix_r)
@@ -182,7 +220,12 @@ class ColumnObservation(eqx.Module):
         Returns:
             The observation y_i at each receptor.
         """
-        if self.receptor_index is None:
+        if self.receptor_plan is not None:
+            columns = einx.id("level y x -> level (y x)", concentration)
+            # c_{k,i} = H c_k
+            sampled = self.receptor_plan(columns)
+            profiles = einx.id("level obs -> obs level", sampled)
+        elif self.receptor_index is None:
             profiles = einx.id("level y x -> (y x) level", concentration)
         else:
             row_index = self.receptor_index[:, 0]
@@ -191,6 +234,26 @@ class ColumnObservation(eqx.Module):
             gathered = concentration[:, row_index, col_index]
             profiles = einx.id("level obs -> obs level", gathered)
         return self.column(profiles)
+
+
+def _receptor_plan(
+    plume_grid: PlumeGrid3D, receptors: Float[np.ndarray, "obs 2"]
+) -> Plan:
+    """H: bilinear on the T-points ``(y, x)`` at each receptor ``(x, y)``.
+
+    Raises:
+        DomainError: If a receptor lies outside the T-points.
+    """
+    grid = RectilinearGrid((Axis(plume_grid.y), Axis(plume_grid.x)))
+    # x_* = (y_i, x_i), the grid's axis order
+    targets = jnp.asarray(receptors[:, ::-1], dtype=plume_grid.x.dtype)
+    try:
+        return Linear().plan(grid, Points(targets), policies=Policies(outside="raise"))
+    except OutsideDomainError as error:
+        raise DomainError(
+            "ColumnObservation.for_grid: with `bilinear=True` every receptor must "
+            "lie between the first and last T-points of the grid."
+        ) from error
 
 
 def _containing_cell(
