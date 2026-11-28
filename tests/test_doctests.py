@@ -23,6 +23,7 @@ DOCTESTED_MODULES = (
     "plumax.gauss_plume._src.plume_rise",
     "plumax.lagrangian._src.met_ensemble",
     "plumax.lagrangian._src.wind_interp",
+    "plumax.met._src.field",
     "plumax.met._src.frames",
     "plumax.met._src.pbl",
     "plumax.met._src.regrid",

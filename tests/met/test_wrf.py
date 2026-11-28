@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import einx
+import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
@@ -76,6 +78,92 @@ def test_time_interpolation_is_piecewise_linear_and_clamped(loaded):
     after = interpolate_in_time(field.times, field.u, 1.0e6)
     np.testing.assert_array_equal(np.asarray(before), np.asarray(u0))
     np.testing.assert_array_equal(np.asarray(after), np.asarray(field.u[-1]))
+
+
+def _interp_oracle(times, values, t):
+    """``jnp.interp`` on each channel: linear, end values held."""
+    channels = einx.id("time ... -> (...) time", values)
+    held = jax.vmap(lambda channel: jnp.interp(t, times, channel))(channels)
+    return held.reshape(values.shape[1:])
+
+
+def _time_samples(seed):
+    """Uneven met times far from their epoch, and queries past both ends."""
+    rng = np.random.default_rng(seed)
+    times = np.cumsum(rng.uniform(600.0, 3600.0, 8)) + rng.uniform(0.0, 1e5)
+    values = 10.0 * rng.normal(size=(8, 3, 4))
+    queries = np.linspace(times[0] - 5000.0, times[-1] + 5000.0, 97)
+    return times, values, np.concatenate([queries, times])
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_time_interpolation_matches_jnp_interp(seed):
+    """The functax plan equals ``jnp.interp`` (end values held) to rounding.
+
+    Bounds, float64 then float32: 1e-12 relative is #245's bar (measured
+    2e-15); in float32 the plan reads λ from the index position u = k + λ,
+    so δλ ≤ ε (n_time − 1) and the read is within ε (2 (n_time − 1) + 2)
+    max |v| (measured 3.2 ε max |v|, against 0.7 ε for the clip it replaced).
+    """
+    times, values, queries = _time_samples(seed)
+    read = jax.jit(jax.vmap(interpolate_in_time, in_axes=(None, None, 0)))
+    expected = jax.vmap(
+        lambda t: _interp_oracle(jnp.asarray(times), jnp.asarray(values), t)
+    )(jnp.asarray(queries))
+    got = read(jnp.asarray(times), jnp.asarray(values), jnp.asarray(queries))
+    np.testing.assert_allclose(
+        np.asarray(got),
+        np.asarray(expected),
+        rtol=1e-12,
+        atol=1e-12 * np.abs(values).max(),
+    )
+
+    times_32 = jnp.asarray(times, jnp.float32)
+    values_32 = jnp.asarray(values, jnp.float32)
+    queries_32 = jnp.asarray(queries, jnp.float32)
+    expected_32 = jax.vmap(
+        lambda t: _interp_oracle(
+            times_32.astype(jnp.float64), values_32.astype(jnp.float64), t
+        )
+    )(queries_32.astype(jnp.float64))
+    got_32 = read(times_32, values_32, queries_32)
+    assert got_32.dtype == jnp.float32
+    eps = float(jnp.finfo(jnp.float32).eps)
+    bound = eps * (2 * (times.size - 1) + 2) * np.abs(values).max()
+    np.testing.assert_allclose(
+        np.asarray(got_32, dtype=np.float64), np.asarray(expected_32), atol=bound
+    )
+
+
+def test_time_interpolation_gradient_matches_jnp_interp():
+    """∂f/∂t is the segment slope, one-sided at the end nodes as ``jnp.interp``.
+
+    At the first and last met time the gradient is that of the end segment or
+    zero (``jnp.interp``'s rule); the clip it replaced gave half of it there
+    (#245). Everywhere else, interior nodes included, it is unchanged.
+    """
+    times, values, queries = _time_samples(0)
+    times, values = jnp.asarray(times), jnp.asarray(values)
+    grad_plan = jax.jit(
+        jax.vmap(jax.grad(lambda t: interpolate_in_time(times, values, t).sum()))
+    )(jnp.asarray(queries))
+    grad_oracle = jax.vmap(jax.grad(lambda t: _interp_oracle(times, values, t).sum()))(
+        jnp.asarray(queries)
+    )
+    np.testing.assert_allclose(
+        np.asarray(grad_plan), np.asarray(grad_oracle), rtol=1e-10, atol=1e-14
+    )
+    # the gradient reaches the samples, two taps per query
+    grad_values = jax.grad(lambda v: interpolate_in_time(times, v, queries[3]).sum())(
+        values
+    )
+    np.testing.assert_allclose(float(grad_values.sum()), values[0].size, rtol=1e-12)
+
+
+def test_time_interpolation_of_one_time_is_that_time():
+    values = jnp.arange(6.0).reshape(1, 2, 3)
+    got = interpolate_in_time(jnp.array([30.0]), values, 1.0e4)
+    np.testing.assert_array_equal(np.asarray(got), np.asarray(values[0]))
 
 
 def test_pressure_column_integral_matches_analytic(loaded, synthetic_wrf):

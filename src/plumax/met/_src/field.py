@@ -14,8 +14,11 @@ special axis here.
 
 from __future__ import annotations
 
+import einx
 import equinox as eqx
 import jax.numpy as jnp
+from functax.geometry import Axis, Points
+from functax.interp import Linear, Policies
 from jax.typing import ArrayLike
 from jaxtyping import Array, Float
 
@@ -84,9 +87,17 @@ def interpolate_in_time(
 ) -> Float[Array, " ..."]:
     """Linear interpolation of a time-stacked array at scalar time ``t``.
 
-    Clamps ``t`` to the covered interval, so the result is constant beyond
-    either end.  Pure JAX; safe under ``jit`` (the branch on ``n_time`` is
-    on a static shape).
+    f(t) = (1 − λ) v_k + λ v_{k+1},  λ = (t − t_k) / (t_{k+1} − t_k),
+
+    the two taps of a functax ``Linear`` plan on the time axis under
+    ``Policies(outside="clamp")``, so the result holds the end value beyond
+    either end. The taps are read on the leading time axis, so the stack is
+    never moved. Pure JAX; safe under ``jit`` (the branch on ``n_time`` is on a
+    static shape).
+
+    The gradient in ``t`` is the slope of the segment, and one-sided at
+    ``times[0]`` and ``times[-1]`` (the end segment's slope or zero), as for
+    ``jnp.interp``.
 
     Args:
         times: Strictly increasing sample times, shape ``(n_time,)``.
@@ -95,19 +106,32 @@ def interpolate_in_time(
 
     Returns:
         ``values`` interpolated at ``t``; shape ``values.shape[1:]``.
+
+    Examples:
+        Halfway between two samples, and past the last one:
+
+        >>> times = jnp.array([0.0, 10.0])
+        >>> values = jnp.array([[1.0, 2.0], [3.0, 6.0]])
+        >>> interpolate_in_time(times, values, 5.0).tolist()
+        [2.0, 4.0]
+        >>> interpolate_in_time(times, values, 99.0).tolist()
+        [3.0, 6.0]
     """
-    num_time = int(times.shape[0])
-    if num_time == 1:
+    if int(times.shape[0]) == 1:
         return values[0]
-    clamped_time = jnp.clip(jnp.asarray(t, dtype=times.dtype), times[0], times[-1])
-    searched = jnp.searchsorted(times, clamped_time, side="right")
-    upper = jnp.clip(searched, 1, num_time - 1)
-    lower = upper - 1
-    time_lower, time_upper = times[lower], times[upper]
-    # θ = (t_c − t_lo) / (t_hi − t_lo)
-    frac = (clamped_time - time_lower) / (time_upper - time_lower)
-    # (1 − θ) v_lo + θ v_hi
-    return (1.0 - frac) * values[lower] + frac * values[upper]
+    time = jnp.asarray(t, dtype=times.dtype)
+    # H: the row of the Linear plan at t, end values held
+    plan = Linear().plan(
+        Axis(times),
+        Points(einx.id("-> target coordinate", time, target=1, coordinate=1)),
+        policies=Policies(outside="clamp"),
+    )
+    (lower, upper), (weight_lower, weight_upper) = (
+        plan.read.indices[0],
+        plan.read.weights[0],
+    )
+    # (1 − λ) v_k + λ v_{k+1}
+    return weight_lower * values[lower] + weight_upper * values[upper]
 
 
 def to_prescribed_wind(field: MetField) -> PrescribedWindField:
