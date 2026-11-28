@@ -60,7 +60,7 @@ import jax
 import jax.numpy as jnp
 import lineax as lx
 import numpy as np
-from functax.interp import Linear
+from functax.interp import Linear, Plan
 from integrix.march import SampledPath
 
 from plumax._src.errors import PayloadError
@@ -487,17 +487,24 @@ class ColumnObservationOperator:
         receptor_index: Optional ``(n_obs, 2)`` int array of ``(iy, ix)``
             interior-cell indices to sample. ``None`` flattens the full
             ``(ny, nx)`` column grid.
+        receptor_plan: Optional functax plan from the flattened ``(y, x)``
+            columns to the receptors (opt-in, e.g. the bilinear one of
+            ``ColumnObservation.for_grid(..., bilinear=True)``), used in place
+            of ``receptor_index``.
     """
 
     dz: float
     receptor_index: jax.Array | None = None
+    receptor_plan: Plan | None = None
 
     def __call__(self, concentration: jax.Array) -> jax.Array:
         """Map an interior field ``(nz, ny, nx)`` to observations ``(n_obs,)``."""
         num_levels = concentration.shape[0]
         layer_weights = jnp.full(num_levels, self.dz, dtype=concentration.dtype)
         observation = ColumnObservation(
-            layer_weights=layer_weights, receptor_index=self.receptor_index
+            layer_weights=layer_weights,
+            receptor_index=self.receptor_index,
+            receptor_plan=self.receptor_plan,
         )
         return observation.from_field(concentration)
 

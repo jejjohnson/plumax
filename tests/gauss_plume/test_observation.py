@@ -128,3 +128,91 @@ def test_jit_and_vmap_agree_with_a_loop():
     looped = np.stack([np.asarray(observation.from_field(f)) for f in fields])
     jitted = jax.jit(lambda field: observation.from_field(field))
     np.testing.assert_allclose(np.asarray(jax.vmap(jitted)(fields)), looped, rtol=1e-12)
+
+
+def _linear_field(grid) -> jax.Array:
+    """c_k(x, y) = (1 + k) + 0.01 (k + 1) x − 0.02 y, linear in x and y."""
+    levels = jnp.arange(grid.interior_shape[0], dtype=grid.x.dtype)
+    return (
+        1.0
+        + levels[:, None, None]
+        + 0.01 * (levels[:, None, None] + 1.0) * grid.x[None, None, :]
+        - 0.02 * grid.y[None, :, None]
+    )
+
+
+@pytest.mark.slow
+def test_for_grid_bilinear_reads_each_receptor_at_its_position():
+    """Opt-in: bilinear at (x, y) reproduces a field linear in x and y (#245).
+
+    The receptors sit between T-points, where the containing-cell default
+    reads the cell centre instead. Bound: 1e-12 relative, the rounding of a
+    four-tap read of an affine field in float64.
+    """
+    grid = make_grid(
+        (0.0, 400.0, 8), (0.0, 200.0, 4), (0.0, 100.0, 5), dtype=jnp.float64
+    )
+    receptors = jnp.array([[25.0, 25.0], [101.0, 99.0], [374.0, 174.0], [60.0, 140.0]])
+    kernel = jnp.array([1.0, 0.5, 0.25, 2.0])
+    instrument = Instrument("toy", receptors, averaging_kernel=kernel)
+    field = _linear_field(grid)
+    observation = ColumnObservation.for_grid(grid, instrument=instrument, bilinear=True)
+    assert observation.receptor_index is None
+    levels = np.arange(5.0)
+    x, y = np.asarray(receptors[:, 0]), np.asarray(receptors[:, 1])
+    profile = (
+        1.0
+        + levels[None, :]
+        + 0.01 * (levels[None, :] + 1.0) * x[:, None]
+        - 0.02 * y[:, None]
+    )
+    expected = np.asarray(kernel) * grid.dz * profile.sum(axis=1)
+    got = jax.jit(lambda obs, c: obs.from_field(c))(observation, field)
+    np.testing.assert_allclose(np.asarray(got), expected, rtol=1e-12)
+    # on a T-point the bilinear read is the containing cell's value
+    snapped = ColumnObservation.for_grid(grid, instrument=instrument)
+    np.testing.assert_allclose(
+        float(got[0]), float(snapped.from_field(field)[0]), rtol=1e-12
+    )
+    # the gradient in c is Hᵀ: the four weights of each receptor sum to 1
+    gradient = jax.grad(lambda c: observation.from_field(c).sum())(field)
+    np.testing.assert_allclose(
+        float(gradient.sum()), float(grid.dz * kernel.sum() * 5), rtol=1e-12
+    )
+
+
+def test_for_grid_bilinear_refuses_receptors_beyond_the_t_points():
+    grid = make_grid((0.0, 400.0, 8), (0.0, 200.0, 4), (0.0, 100.0, 5))
+    # inside the first cell, but west of its T-point at x = 25 m
+    outer = Instrument("toy", jnp.array([[10.0, 50.0]]))
+    assert ColumnObservation.for_grid(grid, instrument=outer).receptor_index is not None
+    with pytest.raises(DomainError, match="between the first and last T-points"):
+        ColumnObservation.for_grid(grid, instrument=outer, bilinear=True)
+    with pytest.raises(ValueError, match="pass `instrument`"):
+        ColumnObservation.for_grid(grid, bilinear=True)
+
+
+@pytest.mark.slow
+def test_receptor_plan_passes_through_the_4dvar_operator():
+    from plumax.les_fvm.fourdvar import ColumnObservationOperator
+
+    grid = make_grid(
+        (0.0, 400.0, 8), (0.0, 200.0, 4), (0.0, 100.0, 5), dtype=jnp.float64
+    )
+    instrument = Instrument("toy", jnp.array([[101.0, 99.0], [260.0, 30.0]]))
+    observation = ColumnObservation.for_grid(grid, instrument=instrument, bilinear=True)
+    operator = ColumnObservationOperator(
+        dz=grid.dz, receptor_plan=observation.receptor_plan
+    )
+    field = _field(seed=3, shape=(5, 4, 8))
+    np.testing.assert_allclose(
+        np.asarray(operator(field)),
+        np.asarray(observation.from_field(field)),
+        rtol=1e-12,
+    )
+    with pytest.raises(ValueError, match="not both"):
+        ColumnObservation(
+            jnp.ones(5),
+            receptor_index=jnp.array([[0, 0]]),
+            receptor_plan=observation.receptor_plan,
+        )
