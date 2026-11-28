@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.7.0](https://github.com/jejjohnson/plumax/compare/v0.6.0...v0.7.0) (2026-11-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **coupled:** CoupledPrior.row_operator is removed; use CoupledPrior.covariance_operator, which acts on the flat (D_θ,) control. StackedObservations.batch returns a (1, D_y) batch and obs_cov_op a (D_y,) operator.
+* **coupled:** RadianceObservationOperator is an eqx.Module whose constructor takes the table positionally and exactly one of srf and nu_obs; vmr_background is gone from it and from RadtranObservationOperator. predict, predict_single and linearize_single return JAX arrays, and grids outside the table raise DomainError when the operator is built.
+
+### Features
+
+* **les_fvm:** solve the PSAS path of solve_4dvar on vardax's DualThreeDVar ([#470](https://github.com/jejjohnson/plumax/issues/470)) ([57c597f](https://github.com/jejjohnson/plumax/commit/57c597fba022891e1f81d3cf7fd173cd8555e6f5)), closes [#246](https://github.com/jejjohnson/plumax/issues/246)
+
+
+### Code Refactoring
+
+* **coupled:** solve the coupled inversion on a flat state, with Gauss–Newton through vardax ([#469](https://github.com/jejjohnson/plumax/issues/469)) ([98788a2](https://github.com/jejjohnson/plumax/commit/98788a28a378e043056d320066cd9bef80dd8788)), closes [#186](https://github.com/jejjohnson/plumax/issues/186)
+* **coupled:** the radiance operator runs on radtrax's RadianceObservationModel, in JAX, with one table lookup ([#468](https://github.com/jejjohnson/plumax/issues/468)) ([b1cf67c](https://github.com/jejjohnson/plumax/commit/b1cf67c604e0dcbf37c00530c4a8a808e3369b49)), closes [#433](https://github.com/jejjohnson/plumax/issues/433)
+
 ## [0.6.0](https://github.com/jejjohnson/plumax/compare/v0.5.0...v0.6.0) (2026-11-28)
 
 
