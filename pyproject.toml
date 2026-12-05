@@ -87,8 +87,9 @@ dependencies = [
     # 0.0.5 is the first release with rule.log_integrate,
     # expect.log_gauss_hermite / log_simpson, expect.effective_sample_size and
     # expect.pareto_smoothed_log_weights; 0.0.13 pins functax 0.0.15, the
-    # release tracerax 0.2.0 bins with.
-    "integrix>=0.0.13",
+    # release tracerax 0.2.0 bins with; 0.0.17 is the first release with
+    # integrix.green, which ColumnPlumeKernel is applied through (plumax#475).
+    "integrix>=0.0.17",
     # functax supplies the trapezoid rules that the column, POD and survival
     # integrals sum with on integrix (plumax#247); 0.0.15 is the release
     # integrix 0.0.13 pins.
@@ -158,11 +159,11 @@ override-dependencies = [
     # radtrax sources geonnax v0.0.9 and vardax (the `assim` extra) v0.0.10;
     # hold the graph on v0.0.10, which radtrax's geonnax imports still match.
     "geonnax @ git+https://github.com/jejjohnson/geonnax@v0.0.10",
-    # vardax sources its own integrix; hold the graph on plumax's v0.0.13.
-    "integrix @ git+https://github.com/jejjohnson/integrix@v0.0.13",
-    # radtrax sources functax v0.0.6 and integrix v0.0.13 pins v0.0.15; hold
+    # vardax sources its own integrix; hold the graph on plumax's v0.0.17.
+    "integrix @ git+https://github.com/jejjohnson/integrix@v0.0.17",
+    # radtrax sources functax v0.0.6 and integrix v0.0.17 pins v0.0.15; hold
     # the graph on v0.0.18, the release with functax.transfer (plumax#474).
-    # 0.0.16 to 0.0.18 only add modules, so integrix v0.0.13 runs on it.
+    # 0.0.16 to 0.0.18 only add modules, so integrix v0.0.17 runs on it.
     "functax @ git+https://github.com/jejjohnson/functax@v0.0.18",
 ]
 
@@ -196,7 +197,7 @@ gaussx = { git = "https://github.com/jejjohnson/gaussx", rev = "v0.6.12" }
 radtrax = { git = "https://github.com/jejjohnson/radtrax", tag = "v0.2.1" }
 diagnostix = { git = "https://github.com/jejjohnson/diagnostix", tag = "v0.0.8" }
 geophysix = { git = "https://github.com/jejjohnson/geophysix", tag = "v0.0.10" }
-integrix = { git = "https://github.com/jejjohnson/integrix", tag = "v0.0.13" }
+integrix = { git = "https://github.com/jejjohnson/integrix", tag = "v0.0.17" }
 tracerax = { git = "https://github.com/jejjohnson/tracerax", tag = "v0.2.0" }
 kernellib = { git = "https://github.com/jejjohnson/kernellib", tag = "v0.0.22" }
 pyrox-xtreme = { git = "https://github.com/jejjohnson/pyrox", subdirectory = "packages/pyrox-xtreme", rev = "05e38f84305374a68700c06c834b99546bddc64c" }
@@ -216,7 +217,7 @@ argminax = { git = "https://github.com/jejjohnson/argminax", rev = "v0.0.4" }
 # 0.6.1, xrtoolz-ops 0.7.2 and xrtoolz-products 0.5.1, which are on the pipekit
 # tag above. functax is geoarray's own git dependency; plumax holds it on
 # v0.0.18, the release with functax.transfer (plumax#474), over the v0.0.15
-# that integrix v0.0.13 pins.
+# that integrix v0.0.17 pins.
 geotoolz-ops = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = "packages/geotoolz-ops", rev = "543ad577824dc28e2997c450e413cc7018c7f7cc" }
 geotoolz-array = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = "packages/geotoolz-array", rev = "543ad577824dc28e2997c450e413cc7018c7f7cc" }
 xrtoolz-ops = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = "packages/xrtoolz-ops", rev = "543ad577824dc28e2997c450e413cc7018c7f7cc" }

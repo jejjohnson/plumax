@@ -21,7 +21,7 @@ overrides = [
     { name = "functax", git = "https://github.com/jejjohnson/functax?tag=v0.0.18" },
     { name = "gaussx", git = "https://github.com/jejjohnson/gaussx?rev=v0.6.12" },
     { name = "geonnax", git = "https://github.com/jejjohnson/geonnax?tag=v0.0.10" },
-    { name = "integrix", git = "https://github.com/jejjohnson/integrix?tag=v0.0.13" },
+    { name = "integrix", git = "https://github.com/jejjohnson/integrix?tag=v0.0.17" },
 ]
 
 [[package]]
@@ -1713,8 +1713,8 @@ wheels = [
 
 [[package]]
 name = "integrix"
-version = "0.0.13"
-source = { git = "https://github.com/jejjohnson/integrix?tag=v0.0.13#dc3279f1d6f6ebd977da40a9d1b0d2bd52388335" }
+version = "0.0.17"
+source = { git = "https://github.com/jejjohnson/integrix?tag=v0.0.17#c035e9d08e7af0c1328f722abf245e967e9d2245" }
 dependencies = [
     { name = "diffrax" },
     { name = "einx" },
@@ -3462,7 +3462,7 @@ requires-dist = [
     { name = "georeader-spaceml", marker = "extra == 'geo'", specifier = ">=2.4.1" },
     { name = "geotoolz-ops", extras = ["morph"], marker = "extra == 'geo'", git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fgeotoolz-ops&rev=543ad577824dc28e2997c450e413cc7018c7f7cc" },
     { name = "gridax", git = "https://github.com/jejjohnson/gridax?subdirectory=packages%2Fgridax&tag=gridax-v0.3.4" },
-    { name = "integrix", git = "https://github.com/jejjohnson/integrix?tag=v0.0.13" },
+    { name = "integrix", git = "https://github.com/jejjohnson/integrix?tag=v0.0.17" },
     { name = "ipython", marker = "extra == 'notebooks'" },
     { name = "jax", specifier = ">=0.10" },
     { name = "jaxlib", specifier = ">=0.10" },
