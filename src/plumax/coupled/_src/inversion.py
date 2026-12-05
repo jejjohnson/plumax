@@ -40,7 +40,7 @@ from typing import TYPE_CHECKING, Any, Literal, Protocol, runtime_checkable
 
 import einx
 import equinox as eqx
-import gaussx as gx
+import gaussx_linalg
 import jax
 import jax.numpy as jnp
 import lineax as lx
@@ -280,7 +280,9 @@ class CoupledPrior:
         if covariance.ndim == 1:
             # L = diag(σ)
             return jnp.diag(jnp.sqrt(covariance))
-        return gx.safe_cholesky(lx.MatrixLinearOperator(covariance, PSD_TAGS))
+        return gaussx_linalg.safe_cholesky(
+            lx.MatrixLinearOperator(covariance, PSD_TAGS)
+        )
 
     def covariance_operator(self) -> lx.AbstractLinearOperator:
         """Σ_θ as an operator on the flat ``(D_θ,)`` control."""
@@ -873,7 +875,7 @@ def solve_coupled(
         posterior = vdx.LaplaceCovariance(solver=lx.AutoLinearSolver(well_posed=True))(
             params, posterior_model, batch
         )
-        covariance = gx.symmetrize(posterior.cov.as_matrix())
+        covariance = gaussx_linalg.symmetrize(posterior.cov.as_matrix())
         marginal_std = jnp.sqrt(jnp.clip(jnp.diagonal(covariance), 0.0, None))
         std = unflatten(marginal_std)
 

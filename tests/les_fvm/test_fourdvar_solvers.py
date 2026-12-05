@@ -220,7 +220,7 @@ def test_psas_agrees_with_gauss_newton_and_the_dense_map(
 @pytest.mark.slow
 @pytest.mark.parametrize("method", ["gauss_newton", "psas"])
 def test_cg_methods_on_a_kronecker_prior_with_a_block_diagonal_background(method):
-    # gaussx.Kronecker inside gaussx.BlockDiag as the vardax square root; PSAS
+    # gaussx_linalg.Kronecker inside gaussx_linalg.BlockDiag as the vardax square root; PSAS
     # measured 4e-12 from Gauss–Newton on a SpatialControl and 2e-15 on a
     # BackgroundControl problem in float64 (#246), inside the 1e-6 bound below
     ny, nx, nz = 4, 5, 4

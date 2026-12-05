@@ -18,7 +18,7 @@ import dataclasses
 from collections.abc import Callable
 
 import einx
-import gaussx as gx
+import gaussx_infer
 import jax
 import jax.numpy as jnp
 import lineax as lx
@@ -49,7 +49,7 @@ class FitDiagnostics:
         data_fraction: 1 − [Σ_θ|y]_aa / [Σ_θ]_aa by block: 0 when the prior
             set the parameter, near 1 when the data did.
         dofs: Degrees of freedom for signal d_s = tr A, with A the averaging
-            kernel (``gaussx.information_diagnostics``).
+            kernel (``gaussx_infer.information_diagnostics``).
         prior_pull: (θ*_a − μ_θ,a) / √[Σ_θ]_aa by block.
         reduced_chi2: χ²_red = Σₙ ωₙ rₙ² / σₙ² / (N_i − d_s) by instrument.
         rms_residual: √(Σₙ ωₙ rₙ² / N_i) by instrument.
@@ -73,7 +73,7 @@ def fit_diagnostics(problem: CoupledProblem, result: CoupledResult) -> FitDiagno
         1. Evaluate the Jacobian J_h of the stacked prediction at θ*.
         2. Form F = J_hᵀ Σ_ε⁻¹ J_h with the masked, inflated variances.
         3. Eigendecompose F; bound each parameter, or report inf.
-        4. Compute the posterior and d_s with ``gaussx.information_diagnostics``
+        4. Compute the posterior and d_s with ``gaussx_infer.information_diagnostics``
            and compare the posterior with the prior, block by block.
         5. Compute the residual statistics of each instrument.
 
@@ -186,7 +186,7 @@ def fit_diagnostics(problem: CoupledProblem, result: CoupledResult) -> FitDiagno
     cholesky = prior.cholesky()
     prior_covariance = einx.dot("row a, col a -> row col", cholesky, cholesky)
     # Σ_θ|y, d_s = tr A, by a QR of [Σ_ε^{-1/2} J_h; L⁻¹] (Rodgers 2000)
-    information = gx.information_diagnostics(
+    information = gaussx_infer.information_diagnostics(
         whitened_jacobian,
         lx.DiagonalLinearOperator(jnp.ones(whitened_jacobian.shape[0])),
         lx.MatrixLinearOperator(prior_covariance, PSD_TAGS),

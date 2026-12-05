@@ -144,7 +144,7 @@ def test_cost_and_grad_are_finite():
 @pytest.mark.slow
 def test_badly_scaled_prior_cholesky():
     # A prior covariance with a slightly-negative eigenvalue (round-off scale):
-    # the old fixed-1e-9 jitter still leaves the Cholesky NaN, but gx.safe_cholesky
+    # the old fixed-1e-9 jitter still leaves the Cholesky NaN, but gaussx_linalg.safe_cholesky
     # escalates the jitter (1e-8 → …) and returns a finite lower-triangular factor.
     fwd = _forward()
     n_t = fwd.save_times.shape[0]

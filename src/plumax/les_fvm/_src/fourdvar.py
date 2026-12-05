@@ -56,7 +56,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal
 
 import einx
-import gaussx as gx
+import gaussx_linalg
 import jax
 import jax.numpy as jnp
 import lineax as lx
@@ -130,7 +130,7 @@ class SpatialControl:
     kernels. With d = s − s′ and h(r) = (1 + √3 r / ℓ) exp(−√3 r / ℓ):
 
     - ``separable=True`` is the product kernel ρ = h(|d_y|) h(|d_x|), stored as
-      ``gaussx.Kronecker(ρ_y, ρ_x)`` when every cell is active.
+      ``gaussx_linalg.Kronecker(ρ_y, ρ_x)`` when every cell is active.
     - ``separable=False`` is the isotropic kernel ρ = h(‖d‖), the dense
       :func:`~plumax.lagrangian.inversion.matern32_covariance`.
 
@@ -324,7 +324,7 @@ class SpatialControl:
         identity = lx.IdentityLinearOperator(
             jax.ShapeDtypeStruct((self.n_basis,), block.out_structure().dtype)
         )
-        return gx.Kronecker(identity, block)
+        return gaussx_linalg.Kronecker(identity, block)
 
     def prior_covariance(self, y: jax.Array, x: jax.Array) -> lx.AbstractLinearOperator:
         """Prior covariance of the flat control, I_K ⊗ Σ_σ ρ Σ_σ.
@@ -334,12 +334,12 @@ class SpatialControl:
             x: T-cell centres along x [m], shape ``(nx,)``.
 
         Returns:
-            The covariance, with ρ a ``gaussx.Kronecker(ρ_y, ρ_x)`` when the
+            The covariance, with ρ a ``gaussx_linalg.Kronecker(ρ_y, ρ_x)`` when the
             kernel is separable and every cell is active, dense otherwise.
         """
         if self._is_kronecker():
             correlation_y, correlation_x = self._correlation_factors(y, x)
-            correlation = gx.Kronecker(
+            correlation = gaussx_linalg.Kronecker(
                 lx.MatrixLinearOperator(correlation_y, PSD_TAGS),
                 lx.MatrixLinearOperator(correlation_x, PSD_TAGS),
             )
@@ -354,7 +354,7 @@ class SpatialControl:
     def prior_sqrt(self, y: jax.Array, x: jax.Array) -> lx.AbstractLinearOperator:
         """Lower-triangular square root S of :meth:`prior_covariance`, S Sᵀ = B.
 
-        Factorises each block with ``gaussx.safe_cholesky``, whose adaptive
+        Factorises each block with ``gaussx_linalg.safe_cholesky``, whose adaptive
         jitter survives a smooth Matérn on a fine grid; a Kronecker block needs
         only its two 1-D factors.
 
@@ -367,7 +367,7 @@ class SpatialControl:
         """
         if self._is_kronecker():
             correlation_y, correlation_x = self._correlation_factors(y, x)
-            root = gx.Kronecker(
+            root = gaussx_linalg.Kronecker(
                 lx.MatrixLinearOperator(_cholesky(correlation_y)),
                 lx.MatrixLinearOperator(_cholesky(correlation_x)),
             )
@@ -381,7 +381,7 @@ class SpatialControl:
 def _cholesky(covariance: jax.Array) -> jax.Array:
     # adaptive jitter: a fixed kick fails on badly scaled Matérn priors
     operator = lx.MatrixLinearOperator(covariance, PSD_TAGS)
-    return gx.safe_cholesky(operator)
+    return gaussx_linalg.safe_cholesky(operator)
 
 
 @dataclass(frozen=True, eq=False)
@@ -1237,7 +1237,7 @@ def _with_background(
         )
     covariance_c = background.B_c.as_matrix()
     # L = blockdiag(L_S, L_c, σ_α I), so B = blockdiag(B_S, B_c, σ_α² I)
-    prior_sqrt = gx.BlockDiag(
+    prior_sqrt = gaussx_linalg.BlockDiag(
         problem.prior_sqrt_operator(),
         lx.MatrixLinearOperator(_cholesky(covariance_c)),
         lx.DiagonalLinearOperator(jnp.full(_N_FACES, background.bc_scale_prior[1])),
@@ -1301,10 +1301,10 @@ def _build_temporal_problem(
             raise ValueError(
                 f"build_problem: `{_name}` must be finite (contains NaN/inf)."
             )
-    # Adaptive-jitter Cholesky: gx.safe_cholesky escalates the jitter on failure
+    # Adaptive-jitter Cholesky: gaussx_linalg.safe_cholesky escalates the jitter on failure
     # (JIT-compatible), succeeding for badly-scaled Matérn priors where a fixed
     # 1e-9 kick would not.
-    chol = gx.safe_cholesky(
+    chol = gaussx_linalg.safe_cholesky(
         lx.MatrixLinearOperator(
             source_prior_covariance,
             tags=PSD_TAGS,
@@ -1870,7 +1870,7 @@ def _gauss_newton_laplace(
     # J̃ᵀ J̃
     gauss_newton = einx.dot("obs row, obs col -> row col", obs_jacobian, obs_jacobian)
     # Ĥ_χ = I + J̃ᵀ J̃, symmetrised so the PSD tag is exact
-    precision = gx.symmetrize(identity + gauss_newton)
+    precision = gaussx_linalg.symmetrize(identity + gauss_newton)
     return amx.curvature.Laplace(
         whitened_control, lx.MatrixLinearOperator(precision, PSD_TAGS)
     )
@@ -1886,7 +1886,7 @@ def _laplace_posterior(
     """
     laplace = _gauss_newton_laplace(problem, whitened_control)
     # P_χ = Ĥ_χ⁻¹
-    whitened_covariance = gx.symmetrize(laplace.covariance().as_matrix())
+    whitened_covariance = gaussx_linalg.symmetrize(laplace.covariance().as_matrix())
     chol = problem.prior_chol
     # L P_χ Lᵀ
     sandwich = einx.dot(
@@ -1896,7 +1896,7 @@ def _laplace_posterior(
         chol,
     )
     # P_S = L P_χ Lᵀ
-    control_covariance = gx.symmetrize(sandwich)
+    control_covariance = gaussx_linalg.symmetrize(sandwich)
     source_size = problem.n_source
     has_background = problem.forward.background is not None
     return PosteriorCovariance(
