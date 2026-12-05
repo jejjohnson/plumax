@@ -74,6 +74,13 @@ class _LogLinearIntensity(eqx.Module):
         return self.rate_scale * jnp.exp(self.beta0 + linear)
 
 
+#: The processes the conditional metrics accept, for the error messages.
+_CONDITIONAL_PROCESSES = (
+    "a pyrox-xtreme ExponentialHawkes, a GeneralHawkesProcess with an "
+    "ExponentialKernel, a RenewalProcess, or a WeibullRenewalIntensity"
+)
+
+
 def _is_history_process(kernel: Any) -> bool:
     # a pyrox-xtreme Hawkes or renewal operator, checked without importing the extra
     if not type(kernel).__module__.startswith("pyrox_xtreme."):
@@ -98,9 +105,9 @@ def _metric_kernel(
     if renewal or _is_history_process(intensity):
         raise ValueError(
             f"{caller}: a renewal process or a Hawkes process depends on its event "
-            "history, so its persistency is conditional on that history; use "
-            "conditional_occurrence_probability or conditional_wait_time with the "
-            "complete event history."
+            "history, so its persistency is conditional on that history. "
+            "conditional_occurrence_probability and conditional_wait_time take "
+            f"{_CONDITIONAL_PROCESSES}, with the complete event history."
         )
     return poisson_kernel(intensity, theta, caller=caller)
 
@@ -122,26 +129,23 @@ def _renewal_cumulative_hazard(inter_event: Any, age: Array) -> Array:
 
 class _HawkesNoEventIntensity(eqx.Module):
     # λ*(s | H_t) = μ + Σ_{tᵢ ≤ t} α e^(−β(s − tᵢ)) for s > t, no event in (t, s]
-    process: Any
+    mu: Float[Array, ""]
+    kernel: Any
     event_times: Float[Array, " event"]
     past: Bool[Array, " event"]
 
     def __call__(self, time: Array) -> Array:
-        return self.process.intensity(time, self.event_times, self.past)
+        # α e^(−β(s − tᵢ)) per past event, s on the leading axes
+        excitation = self.kernel.kernel(jnp.expand_dims(time, -1) - self.event_times)
+        return self.mu + jnp.sum(jnp.where(self.past, excitation, 0.0), axis=-1)
 
     def integrate(self, start: Array, stop: Array) -> Array:
-        point_processes = require_pyrox_xtreme("conditional persistency")
-        kernel = point_processes.operators.ExponentialKernel(
-            self.process.alpha, self.process.beta
-        )
         # ∫ₐᵇ α e^(−β(s − tᵢ)) ds per past event, without the cancellation of Λ(b) − Λ(a)
-        excitation = kernel.kernel_integral(
+        excitation = self.kernel.kernel_integral(
             start - self.event_times, stop - self.event_times
         )
         # μ (b − a) + Σ_{tᵢ ≤ t} (α / β)(e^(−β(a − tᵢ)) − e^(−β(b − tᵢ)))
-        return self.process.mu * (stop - start) + jnp.sum(
-            jnp.where(self.past, excitation, 0.0)
-        )
+        return self.mu * (stop - start) + jnp.sum(jnp.where(self.past, excitation, 0.0))
 
 
 class _RenewalNoEventIntensity(eqx.Module):
@@ -177,7 +181,12 @@ def _no_event_intensity(
     # H_t: the events at or before t
     past = jnp.asarray(mask, dtype=bool) & (times <= start)
     if isinstance(process, operators.ExponentialHawkes):
-        return _HawkesNoEventIntensity(process, times, past)
+        kernel = operators.ExponentialKernel(process.alpha, process.beta)
+        return _HawkesNoEventIntensity(process.mu, kernel, times, past)
+    if isinstance(process, operators.GeneralHawkesProcess) and isinstance(
+        process.kernel, operators.ExponentialKernel
+    ):
+        return _HawkesNoEventIntensity(process.mu, process.kernel, times, past)
     if isinstance(process, WeibullRenewalIntensity):
         import numpyro.distributions as dist
 
@@ -189,12 +198,38 @@ def _no_event_intensity(
         inter_event = process.inter_event_dist
     else:
         raise TypeError(
-            f"{caller}: expected a pyrox-xtreme ExponentialHawkes or RenewalProcess, "
-            f"or a WeibullRenewalIntensity, got {type(process).__name__}."
+            f"{caller}: expected {_CONDITIONAL_PROCESSES}, "
+            f"got {type(process).__name__}."
         )
     # t_last, or the time origin with no event yet, where the first gap starts
     last_event = jnp.max(jnp.where(past, times, 0.0), initial=0.0)
     return _RenewalNoEventIntensity(inter_event, last_event)
+
+
+def _is_weibull(inter_event: Any) -> bool:
+    import numpyro.distributions as dist
+
+    return isinstance(inter_event, dist.Weibull)
+
+
+#: Above this x = (a/η)^k the residual mean switches to its asymptotic series.
+_WEIBULL_ASYMPTOTIC_X = 500.0
+
+
+def _weibull_residual_mean(inter_event: Any, age: Array) -> Float[Array, ""]:
+    # E[G − a | G > a] = η Γ(1 + 1/k) Q(1/k, x) eˣ, x = (a/η)^k
+    scale, shape = inter_event.scale, inter_event.concentration
+    order = 1.0 / shape
+    x = (age / scale) ** shape
+    # exact branch, with x kept where Q(1/k, x) eˣ neither underflows nor overflows
+    x_exact = jnp.minimum(x, _WEIBULL_ASYMPTOTIC_X)
+    log_q = jnp.log(jax.scipy.special.gammaincc(order, x_exact))
+    exact = scale * jnp.exp(jax.scipy.special.gammaln(1.0 + order) + log_q + x_exact)
+    # Γ(s, x) eˣ ≈ x^(s − 1)(1 + (s − 1)/x + (s − 1)(s − 2)/x²) for large x
+    x_large = jnp.maximum(x, _WEIBULL_ASYMPTOTIC_X)
+    series = 1.0 + (order - 1.0) / x_large + (order - 1.0) * (order - 2.0) / x_large**2
+    asymptotic = scale * order * x_large ** (order - 1.0) * series
+    return jnp.where(x < _WEIBULL_ASYMPTOTIC_X, exact, asymptotic)
 
 
 def _survival_wait(
@@ -459,9 +494,11 @@ def conditional_wait_time(
 
     E[Δt | H_t] = ∫₀^∞ exp(−∫ₜ^(t+u) λ*(s | H_t) ds) du, with λ*(s | H_t) the
     intensity at s > t if no event happens in (t, s] (see
-    :func:`conditional_occurrence_probability` for its closed-form integral). The
-    outer integral runs on the log-spaced survival grid of
-    :func:`expected_wait_time`, with each cell's compensator exact.
+    :func:`conditional_occurrence_probability` for its closed-form integral). For
+    Weibull gaps it is closed-form too, E[G − a | G > a] = η Γ(1 + 1/k) Q(1/k, x) eˣ
+    with age a = t − t_last and x = (a/η)^k; otherwise the outer integral runs on
+    the log-spaced survival grid of :func:`expected_wait_time`, with each cell's
+    compensator exact.
 
     ``event_times`` must be the complete history H_t, every event up to t, not
     thinned detections: an undetected event still excites a Hawkes intensity or
@@ -473,7 +510,7 @@ def conditional_wait_time(
         event_times: Event times tᵢ, padded, on the process's time axis [days].
         mask: True for the real events of the buffer.
         t: Time t of the outlook [days].
-        n_cells: Log-spaced cells of the survival grid.
+        n_cells: Log-spaced cells of the survival grid (unused for Weibull gaps).
 
     Returns:
         The expected wait [days].
@@ -483,7 +520,8 @@ def conditional_wait_time(
         ImportError: Without the ``population`` extra.
 
     Notes:
-        Weibull and exponential gap laws use their exact cumulative hazard. Any other
+        Weibull and exponential gap laws use their exact cumulative hazard, and
+        Weibull gaps their exact residual mean. Any other
         gap law of a ``RenewalProcess`` goes through pyrox-xtreme's −log(1 − F), which
         saturates where S falls below 1e-30; if that happens within the grid's
         ``MAX_WAIT`` the tail estimate divides by a zero rate and the wait comes out
@@ -505,8 +543,18 @@ def conditional_wait_time(
         process, event_times, mask, t, caller="conditional_wait_time"
     )
     start = jnp.asarray(t, dtype=float)
+    if isinstance(intensity, _RenewalNoEventIntensity) and _is_weibull(
+        intensity.inter_event
+    ):
+        return _weibull_residual_mean(
+            intensity.inter_event, start - intensity.last_event
+        )
     # each cell's compensator is closed-form, so one node per cell end is enough
     return _survival_wait(intensity, start, n_cells=n_cells, nodes_per_cell=3)
+
+
+def _is_none(leaf: Any) -> bool:
+    return leaf is None
 
 
 def _poisson_draws(
@@ -564,7 +612,8 @@ def posterior_metric(
         covariates: z(t), the covariates of an
             :class:`~plumax.population.point_process.InhomogeneousIntensityPosterior`
             at time t, with a trailing covariate axis.
-        num_samples: Draws from a Gamma posterior (the others carry their draws).
+        num_samples: Draws from a Gamma posterior (the others carry their draws, so
+            they ignore it).
         key: PRNG key of a Gamma posterior.
         **metric_kwargs: The metric's keyword arguments.
 
@@ -572,8 +621,9 @@ def posterior_metric(
         ``{"samples": m⁽ᵉ⁾, "levels": the quantile levels, "quantiles": their values}``.
 
     Raises:
-        ValueError: Without ``key`` for a Gamma posterior, or without ``covariates``
-            for a log-linear one.
+        ValueError: Without ``key`` for a Gamma posterior, without ``covariates``
+            for a log-linear one, or for a process posterior given ``key``,
+            ``covariates`` or ``rate_scale``, or with no draw axis.
 
     Examples:
         Wait time under a Gamma posterior on a constant rate:
@@ -625,9 +675,19 @@ def posterior_metric(
             return metric(posterior.kernel(draw), *args, **metric_kwargs)
 
     else:
+        if key is not None or covariates is not None or rate_scale != 1.0:
+            raise ValueError(
+                "posterior_metric: a process posterior carries its own draws, so it "
+                "takes no key, covariates or rate_scale."
+            )
         draws = posterior
         # the draw axis leads every non-scalar leaf; scalar leaves are shared
         in_axes = jax.tree.map(lambda leaf: 0 if jnp.ndim(leaf) > 0 else None, draws)
+        if all(axis is None for axis in jax.tree.leaves(in_axes, is_leaf=_is_none)):
+            raise ValueError(
+                "posterior_metric: a process posterior needs a leading draw axis on "
+                "its parameters; every leaf of this one is a scalar."
+            )
 
         def member(draw: Any) -> Array:
             return metric(draw, *args, **metric_kwargs)

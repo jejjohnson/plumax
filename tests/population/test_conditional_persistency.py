@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import math
 
+import equinox as eqx
+import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
-from scipy import special
+from scipy import integrate, special
 
 
 pytest.importorskip("pyrox_xtreme")
@@ -15,6 +17,8 @@ dist = pytest.importorskip("numpyro.distributions")
 
 from pyrox_xtreme.point_processes.operators import (
     ExponentialHawkes,
+    ExponentialKernel,
+    GeneralHawkesProcess,
     RenewalProcess,
 )
 
@@ -29,6 +33,7 @@ from plumax.population.persistency import (
     occurrence_probability,
     posterior_conditional_occurrence_probability,
     posterior_conditional_wait_time,
+    posterior_metric,
 )
 
 
@@ -41,6 +46,10 @@ HORIZON = 0.75
 # a recharging Weibull source: η = 1 day, k = 2.5, age 0.1 day at t
 WEIBULL = {"scale": 1.0, "shape": 2.5}
 NUM_PATHS = 200_000
+
+
+# the caller jits once at the top: the survival grid of the wait is slow op by op
+_jitted_wait = eqx.filter_jit(conditional_wait_time)
 
 
 def _hawkes(**params: float) -> ExponentialHawkes:
@@ -96,7 +105,7 @@ def test_hawkes_matches_forward_simulation():
     probability = conditional_occurrence_probability(
         process, TIMES, MASK, T_NOW, HORIZON
     )
-    wait = conditional_wait_time(process, TIMES, MASK, T_NOW)
+    wait = _jitted_wait(process, TIMES, MASK, T_NOW)
     _assert_within_standard_error(probability, (waits <= HORIZON).astype(float))
     _assert_within_standard_error(wait, waits)
 
@@ -113,16 +122,41 @@ def test_weibull_renewal_matches_forward_simulation():
     _assert_within_standard_error(wait, waits)
 
 
-def test_weibull_wait_matches_incomplete_gamma():
-    # E[G − a | G > a] = η Γ(1 + 1/k) Q(1/k, x) eˣ, x = (a/η)^k
-    eta, k = WEIBULL["scale"], WEIBULL["shape"]
-    age = 0.4
+@pytest.mark.parametrize(
+    ("eta", "k", "age"),
+    [(1.0, 2.5, 0.4), (400.0, 0.5, 1.0)],
+    ids=["recharging", "heavy-tailed"],
+)
+def test_weibull_wait_matches_incomplete_gamma(eta, k, age):
+    # E[G − a | G > a] = η Γ(1 + 1/k) Q(1/k, x) eˣ, x = (a/η)^k; the heavy tail
+    # (k < 1, η = 400 days) reaches far past the survival grid's MAX_WAIT
     x = (age / eta) ** k
     exact = eta * math.gamma(1 + 1 / k) * special.gammaincc(1 / k, x) * math.exp(x)
     wait = conditional_wait_time(
-        WeibullRenewalIntensity(**WEIBULL), np.array([1.0]), np.array([True]), 1.0 + age
+        WeibullRenewalIntensity(scale=eta, shape=k),
+        np.array([1.0]),
+        np.array([True]),
+        1.0 + age,
     )
-    np.testing.assert_allclose(wait, exact, rtol=1e-4)
+    np.testing.assert_allclose(wait, exact, rtol=1e-10)
+
+
+def test_weibull_wait_far_into_the_tail_matches_quadrature():
+    # x = (a/η)^k = 1000: Q(1/k, x) eˣ under- and overflows, so the asymptotic series
+    eta, k, age = 1.0, 3.0, 10.0
+    hazard = (age / eta) ** k
+
+    def survival(u):
+        return math.exp(hazard - ((age + u) / eta) ** k)
+
+    reference, _ = integrate.quad(survival, 0.0, 1.0, epsabs=0.0, epsrel=1e-12)
+    wait = conditional_wait_time(
+        WeibullRenewalIntensity(scale=eta, shape=k),
+        np.array([1.0]),
+        np.array([True]),
+        1.0 + age,
+    )
+    np.testing.assert_allclose(wait, reference, rtol=1e-8)
 
 
 def test_weibull_probability_is_the_survival_ratio():
@@ -147,7 +181,7 @@ def test_hawkes_without_excitation_is_the_poisson_metric():
     )
     poisson = occurrence_probability("constant", T_NOW, HORIZON, lambda_0=HAWKES["mu"])
     np.testing.assert_allclose(probability, poisson, rtol=1e-12)
-    wait = conditional_wait_time(process, TIMES, MASK, T_NOW)
+    wait = _jitted_wait(process, TIMES, MASK, T_NOW)
     poisson_wait = expected_wait_time("constant", T_NOW, lambda_0=HAWKES["mu"])
     np.testing.assert_allclose(wait, poisson_wait, rtol=1e-4)
 
@@ -159,7 +193,7 @@ def test_exponential_renewal_is_memoryless():
         process, TIMES, MASK, T_NOW, HORIZON
     )
     np.testing.assert_allclose(probability, -math.expm1(-rate * HORIZON), rtol=1e-10)
-    wait = conditional_wait_time(process, TIMES, MASK, T_NOW)
+    wait = _jitted_wait(process, TIMES, MASK, T_NOW)
     np.testing.assert_allclose(wait, 1.0 / rate, rtol=1e-4)
 
 
@@ -210,6 +244,32 @@ def test_posterior_wait_time_maps_over_the_draws():
     np.testing.assert_allclose(waits, each, rtol=1e-12)
 
 
+def test_general_hawkes_with_an_exponential_kernel_is_exponential_hawkes():
+    general = GeneralHawkesProcess(
+        HAWKES["mu"],
+        ExponentialKernel(jnp.asarray(HAWKES["alpha"]), jnp.asarray(HAWKES["beta"])),
+        observation_window=10.0,
+    )
+    exponential = _hawkes(**HAWKES)
+    for metric, args in (
+        (conditional_occurrence_probability, (T_NOW, HORIZON)),
+        (_jitted_wait, (T_NOW,)),
+    ):
+        np.testing.assert_allclose(
+            metric(general, TIMES, MASK, *args),
+            metric(exponential, TIMES, MASK, *args),
+            rtol=1e-12,
+        )
+    with pytest.raises(ValueError, match="GeneralHawkesProcess with an"):
+        occurrence_probability(general, 0.0, 1.0)
+
+
+class _PowerLawKernel(eqx.Module):
+    # φ(τ) = (1 + τ)^(−2), a Hawkes kernel the conditional metrics do not take
+    def kernel(self, dt):
+        return (1.0 + jnp.clip(dt, 0.0, None)) ** -2
+
+
 def test_unconditional_metrics_point_to_the_conditional_ones():
     with pytest.raises(ValueError, match="conditional_occurrence_probability"):
         occurrence_probability(_hawkes(**HAWKES), T_NOW, HORIZON)
@@ -218,5 +278,23 @@ def test_unconditional_metrics_point_to_the_conditional_ones():
 
 
 def test_other_processes_are_rejected():
-    with pytest.raises(TypeError, match="ExponentialHawkes or RenewalProcess"):
+    with pytest.raises(TypeError, match="GeneralHawkesProcess with an"):
         conditional_wait_time(ConstantIntensity(1.0), TIMES, MASK, T_NOW)
+    power_law = GeneralHawkesProcess(0.4, _PowerLawKernel(), observation_window=10.0)
+    with pytest.raises(TypeError, match="got GeneralHawkesProcess"):
+        conditional_occurrence_probability(power_law, TIMES, MASK, T_NOW, HORIZON)
+
+
+def test_process_posteriors_refuse_foreign_arguments():
+    draws = _hawkes(mu=jnp.array([0.3, 0.4]), alpha=0.9, beta=1.5)
+    args = (TIMES, MASK, T_NOW, HORIZON)
+    with pytest.raises(ValueError, match="takes no key"):
+        posterior_metric(
+            conditional_occurrence_probability, draws, *args, key=jax.random.key(0)
+        )
+    with pytest.raises(ValueError, match="takes no key"):
+        posterior_metric(
+            conditional_occurrence_probability, draws, *args, rate_scale=2.0
+        )
+    with pytest.raises(ValueError, match="leading draw axis"):
+        posterior_metric(conditional_occurrence_probability, _hawkes(**HAWKES), *args)
