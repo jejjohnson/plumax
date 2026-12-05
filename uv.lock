@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.14' and platform_machine == 'ARM64' and sys_platform == 'win32'",
@@ -19,7 +19,10 @@ resolution-markers = [
 [manifest]
 overrides = [
     { name = "functax", git = "https://github.com/jejjohnson/functax?tag=v0.0.18" },
-    { name = "gaussx", git = "https://github.com/jejjohnson/gaussx?rev=v0.6.12" },
+    { name = "gaussx", git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx&rev=gaussx-v0.10.0" },
+    { name = "gaussx-infer", git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx-infer&rev=gaussx-v0.10.0" },
+    { name = "gaussx-linalg", git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx-linalg&rev=gaussx-v0.10.0" },
+    { name = "gaussx-sketch", git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx-sketch&rev=gaussx-v0.10.0" },
     { name = "geonnax", git = "https://github.com/jejjohnson/geonnax?tag=v0.0.10" },
     { name = "integrix", git = "https://github.com/jejjohnson/integrix?tag=v0.0.17" },
 ]
@@ -230,7 +233,7 @@ wheels = [
 [[package]]
 name = "argminax"
 version = "0.0.4"
-source = { git = "https://github.com/jejjohnson/argminax?rev=v0.0.4#5992322c0c8ed06744254e7d331a83549fb69b21" }
+source = { git = "https://github.com/jejjohnson/argminax?tag=v0.0.4#5992322c0c8ed06744254e7d331a83549fb69b21" }
 dependencies = [
     { name = "equinox" },
     { name = "gaussx" },
@@ -255,8 +258,8 @@ name = "array-record"
 version = "0.8.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "absl-py", marker = "sys_platform != 'win32'" },
-    { name = "etils", extra = ["epath"], marker = "sys_platform != 'win32'" },
+    { name = "absl-py" },
+    { name = "etils", extra = ["epath"] },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/0c/9b/bc104f83cf90a709db6ed7afbe6a2a3b222b6a5fb71fcd9e8a9701619f73/array_record-0.8.6-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:a24936097237f95cdc14f04e8d236f96d9b57c9ac2de1ba92680ad1342ebc8bb", size = 3230212, upload-time = "2026-10-20T22:17:39.067Z" },
@@ -1152,8 +1155,52 @@ dependencies = [
 
 [[package]]
 name = "gaussx"
-version = "0.6.12"
-source = { git = "https://github.com/jejjohnson/gaussx?rev=v0.6.12#1adbf077f6fdf8b19a3f8484c9dc8781b515ee1d" }
+version = "0.10.0"
+source = { git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx&rev=gaussx-v0.10.0#fc1a57e4e11bf6a52cbf7f9ed86b2b6b12ac1b33" }
+dependencies = [
+    { name = "gaussx-infer" },
+    { name = "gaussx-linalg" },
+    { name = "gaussx-sketch" },
+]
+
+[[package]]
+name = "gaussx-infer"
+version = "0.10.0"
+source = { git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx-infer&rev=gaussx-v0.10.0#fc1a57e4e11bf6a52cbf7f9ed86b2b6b12ac1b33" }
+dependencies = [
+    { name = "einx" },
+    { name = "equinox" },
+    { name = "gaussx-linalg" },
+    { name = "jax" },
+    { name = "jaxlib" },
+    { name = "jaxtyping" },
+    { name = "lineax" },
+    { name = "matfree" },
+    { name = "numpy" },
+    { name = "optimistix" },
+]
+
+[[package]]
+name = "gaussx-linalg"
+version = "0.10.0"
+source = { git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx-linalg&rev=gaussx-v0.10.0#fc1a57e4e11bf6a52cbf7f9ed86b2b6b12ac1b33" }
+dependencies = [
+    { name = "einx" },
+    { name = "equinox" },
+    { name = "gaussx-sketch" },
+    { name = "jax" },
+    { name = "jaxlib" },
+    { name = "jaxtyping" },
+    { name = "lineax" },
+    { name = "matfree" },
+    { name = "numpy" },
+    { name = "scipy" },
+]
+
+[[package]]
+name = "gaussx-sketch"
+version = "0.10.0"
+source = { git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx-sketch&rev=gaussx-v0.10.0#fc1a57e4e11bf6a52cbf7f9ed86b2b6b12ac1b33" }
 dependencies = [
     { name = "einx" },
     { name = "equinox" },
@@ -1161,8 +1208,6 @@ dependencies = [
     { name = "jaxlib" },
     { name = "jaxtyping" },
     { name = "lineax" },
-    { name = "matfree" },
-    { name = "optimistix" },
 ]
 
 [[package]]
@@ -3200,7 +3245,7 @@ name = "pexpect"
 version = "4.9.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "ptyprocess", marker = "sys_platform != 'emscripten' and sys_platform != 'win32'" },
+    { name = "ptyprocess" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/42/92/cc564bf6381ff43ce1f4d06852fc19a2f11d180f23dc32d9588bee2f149d/pexpect-4.9.0.tar.gz", hash = "sha256:ee7d41123f3c9911050ea2c2dac107568dc43b2d3b0c7557a33212c398ead30f", size = 166450, upload-time = "2023-11-25T09:07:26.339Z" }
 wheels = [
@@ -3349,7 +3394,7 @@ wheels = [
 
 [[package]]
 name = "plumax"
-version = "0.5.0"
+version = "0.7.1"
 source = { editable = "." }
 dependencies = [
     { name = "diagnostix" },
@@ -3357,7 +3402,8 @@ dependencies = [
     { name = "einx" },
     { name = "equinox" },
     { name = "functax" },
-    { name = "gaussx" },
+    { name = "gaussx-infer" },
+    { name = "gaussx-linalg" },
     { name = "geophysix" },
     { name = "gridax" },
     { name = "integrix" },
@@ -3457,7 +3503,8 @@ requires-dist = [
     { name = "equinox", specifier = ">=0.11" },
     { name = "functax", git = "https://github.com/jejjohnson/functax?tag=v0.0.18" },
     { name = "functax", marker = "extra == 'geo'", git = "https://github.com/jejjohnson/functax?tag=v0.0.18" },
-    { name = "gaussx", git = "https://github.com/jejjohnson/gaussx?rev=v0.6.12" },
+    { name = "gaussx-infer", git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx-infer&rev=gaussx-v0.10.0" },
+    { name = "gaussx-linalg", git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx-linalg&rev=gaussx-v0.10.0" },
     { name = "geophysix", git = "https://github.com/jejjohnson/geophysix?tag=v0.0.10" },
     { name = "georeader-spaceml", marker = "extra == 'geo'", specifier = ">=2.4.1" },
     { name = "geotoolz-ops", extras = ["morph"], marker = "extra == 'geo'", git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fgeotoolz-ops&rev=543ad577824dc28e2997c450e413cc7018c7f7cc" },

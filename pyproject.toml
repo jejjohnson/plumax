@@ -155,7 +155,11 @@ Documentation = "https://jejjohnson.github.io/plumax"
 # as a conflicting direct URL even where it names the same version. Force the
 # whole graph onto plumax's gaussx (the pattern somax uses).
 override-dependencies = [
-    # Every gaussx package names the one tag gaussx-v0.10.0.
+    # Every gaussx package names the one tag gaussx-v0.10.0. radtrax, vardax,
+    # argminax, kernellib, gridax and integrix still declare the one-package
+    # `gaussx` at older tags, which uv reads as conflicting URLs; the thin
+    # re-exporter at this tag satisfies them.
+    "gaussx @ git+https://github.com/jejjohnson/gaussx@gaussx-v0.10.0#subdirectory=packages/gaussx",
     "gaussx-sketch @ git+https://github.com/jejjohnson/gaussx@gaussx-v0.10.0#subdirectory=packages/gaussx-sketch",
     "gaussx-linalg @ git+https://github.com/jejjohnson/gaussx@gaussx-v0.10.0#subdirectory=packages/gaussx-linalg",
     "gaussx-infer @ git+https://github.com/jejjohnson/gaussx@gaussx-v0.10.0#subdirectory=packages/gaussx-infer",
