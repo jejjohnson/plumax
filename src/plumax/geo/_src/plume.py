@@ -41,6 +41,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterator, Sequence
 from typing import TYPE_CHECKING, Any, ClassVar, Literal
 
+import einx
 import jax.numpy as jnp
 import numpy as np
 from integrix import rule as integrix_rule
@@ -962,7 +963,9 @@ class CrossSectionalFlux(Operator):
         )
         # ΔΩ with the pixels outside the plume and the nodata pixels at zero
         kept = mask & np.isfinite(enhancement)
-        field = jnp.asarray(np.where(kept, enhancement, 0.0).ravel())
+        field = jnp.asarray(
+            einx.id("row col -> (row col)", np.where(kept, enhancement, 0.0))
+        )
         # the trace reads the image on its pixel-index grid, centres at integers
         n_row, n_col = mask.shape
         index_grid = RectilinearGrid(
@@ -984,7 +987,8 @@ class CrossSectionalFlux(Operator):
             plan = trace_plan(index_grid, transect, policies=off_scene)
             flux = float(_transect_flux(plan, transect, wind, field))
             # the plume pixels with a nonzero weight in some row of γ
-            read = np.asarray(plan.adjoint(jnp.ones(_TRANSECT_NODES))) > 0.0
+            weights = np.asarray(plan.adjoint(jnp.ones(_TRANSECT_NODES)))
+            read = einx.id("(row col) -> row col", weights > 0.0, row=n_row)
             line = transect_line(centre, e_perp, -half_len, half_len)
             rows.append(
                 {
@@ -992,7 +996,7 @@ class CrossSectionalFlux(Operator):
                     "transect_id": idx + 1,
                     "distance_m": float(distance),
                     "flux_kg_s": flux,
-                    "n_pixels": int((read.reshape(mask.shape) & kept).sum()),
+                    "n_pixels": int(np.count_nonzero(read & kept)),
                 }
             )
         return gpd.GeoDataFrame(rows, geometry="geometry", crs=geo_array.crs)
