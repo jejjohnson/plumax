@@ -869,7 +869,8 @@ class CrossSectionalFlux(Operator):
     The enhancement carrier MUST be in kg/m^2 (see :class:`ColumnToMass`).
     Pixels outside the plume mask and nodata enhancement pixels (non-finite
     or equal to the fill value) are read as zero, so they add nothing to a
-    transect's flux, and nodes off the scene read zero too. Each transect
+    transect's flux. The scene ends at its pixels' outer edges, where the
+    edge pixels are read as they are, and nodes beyond it read zero. Each transect
     reaches one pixel beyond the plume's widest across-wind extent, so the
     interpolated column of the edge pixels is counted in full. Arc lengths
     and normals are in metres, so the flux does not assume square pixels;
@@ -967,8 +968,11 @@ class CrossSectionalFlux(Operator):
         index_grid = RectilinearGrid(
             [Axis(jnp.arange(float(n_row))), Axis(jnp.arange(float(n_col)))]
         )
-        # a node off the scene reads zero, as a nodata pixel does
-        off_scene = Policies(outside="nan", fill_value=0.0)
+        # the scene reaches half a pixel past its outer centres, where the edge
+        # pixels are read as they are; a node off the scene reads zero
+        off_scene = Policies(
+            outside="nan", extent="cells", boundary="edge", fill_value=0.0
+        )
         rows: list[dict[str, Any]] = []
         for idx in range(self.n_transects):
             distance = (idx + 1) * self.transect_spacing_m
