@@ -41,7 +41,7 @@ from typing import TYPE_CHECKING, Literal
 
 import einx
 import equinox as eqx
-import gaussx
+import gaussx_infer
 import jax.numpy as jnp
 import numpy as np
 from integrix import expect as integrix_expect
@@ -192,7 +192,7 @@ def event_evidence(
         nodes = jnp.asarray([event.emission_rate], dtype=float)
         return EventEvidence(log_weights=-prior_logpdf(nodes), q_samples=nodes)
     # zₖ, wₖ with Σₖ wₖ g(zₖ) ≈ ∫ g(z) e^(−z²/2) dz
-    points, weights = gaussx.gauss_hermite_points(n_nodes, 1, dtype=float)
+    points, weights = gaussx_infer.gauss_hermite_points(n_nodes, 1, dtype=float)
     standard = einx.id("node 1 -> node", points)
     if measure == "lognormal":
         # lognormal summary moment-matched to (mean, sd), as catalog.log_moments

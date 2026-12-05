@@ -8,7 +8,7 @@ Joseph covariance update, kept here as the reference.
 
 from __future__ import annotations
 
-import gaussx as gx
+import gaussx_infer
 import jax.numpy as jnp
 import lineax as lx
 import numpy as np
@@ -29,12 +29,14 @@ pytest.importorskip("vardax")
 def _reference_blue(jacobian, innovation, prior_cov, obs_var):
     """The pre-vardax update: K = B Jᵀ (J B Jᵀ + R)⁻¹, Joseph-form P*."""
     psd = frozenset({lx.symmetric_tag, lx.positive_semidefinite_tag})
-    gain = gx.kalman_gain(
+    gain = gaussx_infer.kalman_gain(
         lx.MatrixLinearOperator(prior_cov, tags=psd),
         lx.MatrixLinearOperator(jacobian),
         lx.DiagonalLinearOperator(obs_var),
     )
-    covariance = gx.joseph_update(prior_cov, gain, jacobian, jnp.diag(obs_var))
+    covariance = gaussx_infer.joseph_update(
+        prior_cov, gain, jacobian, jnp.diag(obs_var)
+    )
     return gain @ innovation, covariance
 
 

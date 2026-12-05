@@ -34,7 +34,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 import einx
-import gaussx as gx
+import gaussx_linalg
 import jax
 import jax.numpy as jnp
 import lineax as lx
@@ -226,7 +226,7 @@ def _information_form_analysis(
     batch = vdx.Batch1D(input=batch_input, mask=batch_mask)
     posterior = analysis.posterior(batch)
     # P* = (B⁻¹ + Gᵀ R⁻¹ G)⁻¹, one lazy mat-vec per basis vector
-    covariance = gx.symmetrize(posterior.cov.as_matrix())
+    covariance = gaussx_linalg.symmetrize(posterior.cov.as_matrix())
     return posterior.mean, covariance
 
 

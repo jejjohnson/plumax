@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING
 
 import einx
 import equinox as eqx
-import gaussx
+import gaussx_infer
 import jax
 import jax.numpy as jnp
 import numpy as np
@@ -146,7 +146,7 @@ def transport_covariance(
     """Mean footprint F̄ and linearised transport-error covariance at q_a.
 
     R_transport = Σ_e d_e d_eᵀ / (E − 1),   d_e = (F_e − F̄) q_a,
-    computed by ``gaussx.ensemble_covariance(..., bessel=True)`` on F_e q_a,
+    computed by ``gaussx_infer.ensemble_covariance(..., bessel=True)`` on F_e q_a,
 
     and zero for a single member.
 
@@ -185,7 +185,7 @@ def transport_covariance(
         obs_size = response.shape[1]
         return mean_footprint, jnp.zeros((obs_size, obs_size), dtype=response.dtype)
     # R_transport = Σ_e (r_e − r̄)(r_e − r̄)ᵀ / (E − 1), as a low-rank operator
-    operator = gaussx.ensemble_covariance(response, bessel=True)
+    operator = gaussx_infer.ensemble_covariance(response, bessel=True)
     covariance = operator.as_matrix()
     return mean_footprint, covariance
 

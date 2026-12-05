@@ -98,7 +98,7 @@ public API is re-exported through `src/plumax/__init__.py`.
 - Readers (`met.load_wrf`, and the Tier 0 loaders as they land) go through
   `xrops` / `xrproducts` behind the `io` extra (`pip install 'plumax[io]'`)
   and import it lazily, so `import plumax` never needs it.
-- `gaussx` and `pipekit` resolve from git (`[tool.uv.sources]`); they are
+- `gaussx-linalg`, `gaussx-infer` and `pipekit` resolve from git (`[tool.uv.sources]`); they are
   not yet on PyPI.
 
 ## Documentation

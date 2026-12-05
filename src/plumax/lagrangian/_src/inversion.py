@@ -48,7 +48,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 import einx
-import gaussx as gx
+import gaussx_linalg
 import jax
 import jax.core
 import jax.numpy as jnp
@@ -282,7 +282,7 @@ def _blue_update(
     # badly when the observations are much more precise than the prior
     posterior = analysis.posterior(batch, vdx.LaplaceCovariance(solver=lx.Cholesky()))
 
-    covariance = gx.symmetrize(posterior.cov.as_matrix())
+    covariance = gaussx_linalg.symmetrize(posterior.cov.as_matrix())
     return posterior.mean[0], covariance
 
 
