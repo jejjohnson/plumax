@@ -905,9 +905,9 @@ class CrossSectionalFlux(Operator):
                      \, (\mathbf{u} \cdot \mathbf{n}_q)
 
     where :math:`\gamma` is the trace (:func:`functax.transfer.trace_plan`),
-    which reads the column by bilinear interpolation at the 400 midpoint
-    nodes of a line rule along :math:`\Gamma_k`, and the sum is integrix's
-    rule sum. Reading the column on the line, rather than summing a strip of
+    which reads the column by bilinear interpolation at the midpoint nodes
+    of a line rule along :math:`\Gamma_k`, at least 400 and at most a
+    quarter of a pixel apart, and the sum is integrix's rule sum. Reading the column on the line, rather than summing a strip of
     pixels, keeps the flux unbiased when the wind is oblique to the pixel
     grid. This is the cross-section method of Krings et al. (2011) and
     Varon et al. (2018, appendix); a flat downwind profile of :math:`Q_k`
@@ -917,12 +917,14 @@ class CrossSectionalFlux(Operator):
     Pixels outside the plume mask and nodata enhancement pixels (non-finite
     or equal to the fill value) are read as zero, so they add nothing to a
     transect's flux. The scene ends at its pixels' outer edges, where the
-    edge pixels are read as they are, and nodes beyond it read zero. Each transect
-    reaches one pixel beyond the plume's widest across-wind extent, so the
-    interpolated column of the edge pixels is counted in full. Arc lengths
-    and normals are in metres, so the flux does not assume square pixels;
-    the pixel size :math:`\sqrt{\mathrm{pixel\_area}}` only sets that
-    one-pixel margin.
+    edge pixels are read as they are, and nodes beyond it read zero. Each
+    transect spans the across-wind offsets of the plume pixels whose
+    bilinear hat reaches it, plus that hat's reach along the transect,
+    :math:`|a e_x + d e_y| + |b e_x + e e_y|` for the transform's steps
+    and the transect's direction :math:`e`, so the column of the edge
+    pixels is counted in full. Arc lengths, normals and that reach come
+    from the transform, so the flux holds for oblique winds and for pixels
+    that are not square.
 
     Geo-dependent: transect placement and pixel size come from the
     carrier's transform and CRS, so the input must be a georeferenced
@@ -942,7 +944,8 @@ class CrossSectionalFlux(Operator):
         transect_spacing_m: Along-wind distance between transects (m).
 
     The call returns a ``geopandas.GeoDataFrame`` with one row per
-    transect: ``geometry`` (across-wind ``LineString``), ``transect_id``,
+    transect: ``geometry`` (the across-wind ``LineString`` the flux is
+    integrated over), ``transect_id``,
     ``distance_m``, ``flux_kg_s``, ``n_pixels`` (the plume pixels that
     the transect's trace reads).
 

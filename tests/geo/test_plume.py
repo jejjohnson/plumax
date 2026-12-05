@@ -828,8 +828,10 @@ def test_transect_flux_gradient_in_the_wind_direction_matches_finite_differences
 
     direction = jnp.asarray(np.deg2rad(37.0))
     step = 1e-6
-    derivative = jax.grad(flux)(direction)
-    central = (flux(direction + step) - flux(direction - step)) / (2.0 * step)
+    # the test is the caller, so it jits once at the top
+    derivative = jax.jit(jax.grad(flux))(direction)
+    flux_at = jax.jit(flux)
+    central = (flux_at(direction + step) - flux_at(direction - step)) / (2.0 * step)
     assert abs(float(derivative)) > 1e-3
     np.testing.assert_allclose(derivative, central, rtol=1e-5)
 
