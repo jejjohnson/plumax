@@ -109,9 +109,13 @@ def _renewal_cumulative_hazard(inter_event: Any, age: Array) -> Array:
     # H(a) = −log S(a), the gap law's cumulative hazard
     import numpyro.distributions as dist
 
+    # exact where 1 − F(a) would round to 0
     if isinstance(inter_event, dist.Weibull):
-        # H(a) = (a / η)^k, exact where 1 − F(a) would round to 0
+        # H(a) = (a / η)^k
         return (age / inter_event.scale) ** inter_event.concentration
+    if isinstance(inter_event, dist.Exponential):
+        # H(a) = r a
+        return inter_event.rate * age
     point_processes = require_pyrox_xtreme("conditional persistency")
     return point_processes.primitives.renewal_cumulative_hazard(age, inter_event)
 
@@ -369,15 +373,13 @@ def expected_wait_time(
     if isinstance(kernel, ConstantIntensity):
         # E[Δt] = 1 / λ₀
         return 1.0 / jnp.asarray(kernel.lambda_0, dtype=start.dtype)
-    return _survival_wait(
-        kernel, start, n_cells=n_cells, nodes_per_cell=nodes_per_cell
-    )
+    return _survival_wait(kernel, start, n_cells=n_cells, nodes_per_cell=nodes_per_cell)
 
 
 def conditional_occurrence_probability(
     process: eqx.Module,
-    event_times: Float[Array, " event"],
-    mask: Bool[Array, " event"],
+    event_times: Float[ArrayLike, " event"],
+    mask: Bool[ArrayLike, " event"],
     t: ArrayLike,
     horizon: ArrayLike,
 ) -> Float[Array, ""]:
@@ -447,8 +449,8 @@ def conditional_occurrence_probability(
 
 def conditional_wait_time(
     process: eqx.Module,
-    event_times: Float[Array, " event"],
-    mask: Bool[Array, " event"],
+    event_times: Float[ArrayLike, " event"],
+    mask: Bool[ArrayLike, " event"],
     t: ArrayLike,
     *,
     n_cells: int = 2048,
@@ -481,8 +483,11 @@ def conditional_wait_time(
         ImportError: Without the ``population`` extra.
 
     Notes:
-        A ``RenewalProcess`` goes through pyrox-xtreme's −log(1 − F), which saturates
-        where S(age) falls below 1e-30; a Weibull gap law uses (a/η)^k exactly.
+        Weibull and exponential gap laws use their exact cumulative hazard. Any other
+        gap law of a ``RenewalProcess`` goes through pyrox-xtreme's −log(1 − F), which
+        saturates where S falls below 1e-30; if that happens within the grid's
+        ``MAX_WAIT`` the tail estimate divides by a zero rate and the wait comes out
+        infinite.
 
     Examples:
         Right after an event a Hawkes source is excited, so the wait is shorter
@@ -638,8 +643,8 @@ def posterior_metric(
 
 def posterior_conditional_occurrence_probability(
     posterior: eqx.Module,
-    event_times: Float[Array, " event"],
-    mask: Bool[Array, " event"],
+    event_times: Float[ArrayLike, " event"],
+    mask: Bool[ArrayLike, " event"],
     t: ArrayLike,
     horizon: ArrayLike,
     *,
@@ -689,8 +694,8 @@ def posterior_conditional_occurrence_probability(
 
 def posterior_conditional_wait_time(
     posterior: eqx.Module,
-    event_times: Float[Array, " event"],
-    mask: Bool[Array, " event"],
+    event_times: Float[ArrayLike, " event"],
+    mask: Bool[ArrayLike, " event"],
     t: ArrayLike,
     *,
     quantiles: Sequence[float] = (0.05, 0.5, 0.95),
@@ -704,7 +709,7 @@ def posterior_conditional_wait_time(
 
     Args:
         posterior: A process whose parameters carry a leading draw axis, such as
-            ``WeibullRenewalIntensity(scale=η⁽ᵉ⁾, shape=k⁽ᵉ⁾)``.
+            ``RenewalProcess(Weibull(η⁽ᵉ⁾, k⁽ᵉ⁾), observation_window=T)``.
         event_times: Event times tᵢ, padded [days].
         mask: True for the real events of the buffer.
         t: Time t of the outlook [days].
@@ -716,10 +721,10 @@ def posterior_conditional_wait_time(
 
     Examples:
         >>> import jax.numpy as jnp
-        >>> from plumax.population.intensity import WeibullRenewalIntensity
-        >>> draws = WeibullRenewalIntensity(
-        ...     scale=jnp.array([0.8, 1.0, 1.2]), shape=jnp.array([2.0, 2.0, 2.0])
-        ... )
+        >>> import numpyro.distributions as dist
+        >>> from pyrox_xtreme.point_processes.operators import RenewalProcess
+        >>> gaps = dist.Weibull(jnp.array([0.8, 1.0, 1.2]), jnp.full(3, 2.0))
+        >>> draws = RenewalProcess(gaps, observation_window=10.0)
         >>> times, mask = jnp.array([3.0]), jnp.array([True])
         >>> result = posterior_conditional_wait_time(draws, times, mask, 3.2)
         >>> bool(jnp.all(jnp.diff(result["samples"]) > 0))
