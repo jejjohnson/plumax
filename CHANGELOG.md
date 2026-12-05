@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.2](https://github.com/jejjohnson/plumax/compare/v0.7.1...v0.7.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** declare gaussx-linalg and gaussx-infer in place of gaussx ([#481](https://github.com/jejjohnson/plumax/issues/481)) ([f7fdc8c](https://github.com/jejjohnson/plumax/commit/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35)), closes [#473](https://github.com/jejjohnson/plumax/issues/473)
+
 ## [0.7.1](https://github.com/jejjohnson/plumax/compare/v0.7.0...v0.7.1) (2026-12-05)
 
 
