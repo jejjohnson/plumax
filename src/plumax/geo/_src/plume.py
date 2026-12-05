@@ -38,6 +38,7 @@ declare ``fill_value=NaN``, and label images use ``0`` (see
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable, Iterator, Sequence
 from typing import TYPE_CHECKING, Any, ClassVar, Literal
 
@@ -45,7 +46,7 @@ import einx
 import jax.numpy as jnp
 import numpy as np
 from integrix import rule as integrix_rule
-from jaxtyping import Float
+from jaxtyping import ArrayLike, Float
 from pipekit_ops import import_optional
 
 from plumax._src.constants import P_STANDARD, T_STANDARD
@@ -160,36 +161,81 @@ def _masked_mass(enhancement: np.ndarray, mask: np.ndarray, area: float) -> floa
     return float(total.value)
 
 
-# N_Γ, the nodes of each transect's line rule; the design's prototype measured
-# flux / Q within 10⁻³ with 400 at 0° and 30° winds, 200 and 500 m downwind
-_TRANSECT_NODES = 400
+# N_Γ at least: the design's prototype measured flux / Q within 10⁻³ with 400
+# nodes at 0° and 30° winds, 200 and 500 m downwind
+_MIN_TRANSECT_NODES = 400
+
+# the trace's policies: the scene ends at its pixels' outer edges, where the
+# edge pixels are read as they are, and a node beyond it reads zero
+_TRACE_POLICIES = Policies(
+    outside="nan", extent="cells", boundary="edge", fill_value=0.0
+)
+
+
+def _hat_reach(transform: Any, direction: Float[np.ndarray, " 2"]) -> float:
+    """How far a pixel's bilinear hat reaches from its centre along ``direction``.
+
+    The hat of a pixel covers its centre plus s (a, d) + t (b, e) for
+    |s|, |t| < 1, the steps of one column and one row, so along a unit
+    vector e it reaches |(a, d) · e| + |(b, e) · e|.
+    """
+    column_step = abs(transform.a * direction[0] + transform.d * direction[1])
+    row_step = abs(transform.b * direction[0] + transform.e * direction[1])
+    return float(column_step + row_step)
+
+
+def _transect_nodes(transform: Any, length: float) -> int:
+    """N_Γ for a transect of ``length``, nodes at most a quarter pixel apart.
+
+    The pixel is its shorter side, min(‖(a, d)‖, ‖(b, e)‖).
+    """
+    side = min(
+        math.hypot(transform.a, transform.d), math.hypot(transform.b, transform.e)
+    )
+    return max(_MIN_TRANSECT_NODES, math.ceil(4.0 * length / side))
 
 
 def _transect_rule(
     transform: Any,
-    centre: Float[np.ndarray, " 2"],
-    e_perp: Float[np.ndarray, " 2"],
-    half_length: float,
+    centre: Float[ArrayLike, " 2"],
+    e_perp: Float[ArrayLike, " 2"],
+    first: float,
+    last: float,
+    count: int,
 ) -> CurveRule:
     """Γ_k across the wind: nodes in pixel (row, col), Δs_q and n_q in metres.
 
-    The midpoint rule runs from c + h e_⊥ to c − h e_⊥, so its normal (the
-    tangent turned left) is e_∥ and a downwind flux is positive. It is laid
-    out in metres about the centre c, so its arc lengths and normals are the
-    scene's; its nodes are then moved to fractional (row, col), pixel centres
-    at integers, where the trace reads them. On that index grid the trace
-    needs no 64-bit transform and works on any affine pixel grid.
+    The midpoint rule of ``count`` nodes runs from c + last e_⊥ to
+    c + first e_⊥, so its normal (the tangent turned left) is e_∥ and a
+    downwind flux is positive. It is laid out in metres about the centre c,
+    so its arc lengths and normals are the scene's; its nodes are then moved
+    to fractional (row, col), pixel centres at integers, where the trace
+    reads them. On that index grid the trace needs no 64-bit transform and
+    works on any affine pixel grid. The centre is mapped on its own and the
+    offsets through the linear part of the transform, so a centre given in
+    float64 keeps its precision; the rule traces and differentiates in
+    ``centre`` and ``e_perp``.
     """
-    # Γ_k − c, from h e_⊥ to −h e_⊥: arc lengths Δs_q and normals n_q = e_∥
-    ends = np.stack([half_length * e_perp, -half_length * e_perp])
-    local = polyline(ends, _TRANSECT_NODES)
-    # x_q = c + (x_q − c), in the carrier's CRS, on the host in float64
-    world = centre + np.asarray(local.nodes, dtype=float)
-    # (row, col) of each node, (N_Γ, 2)
-    row_col = to_pixel(
-        (transform.a, transform.b, transform.c, transform.d, transform.e, transform.f),
-        world,
+    # Γ_k − c, from last e_⊥ to first e_⊥: arc lengths Δs_q and normals n_q = e_∥
+    ends = einx.id(
+        "dim, dim -> (1 + 1) dim",
+        last * jnp.asarray(e_perp),
+        first * jnp.asarray(e_perp),
     )
+    local = polyline(ends, count)
+    coefficients = (
+        transform.a,
+        transform.b,
+        transform.c,
+        transform.d,
+        transform.e,
+        transform.f,
+    )
+    linear = (transform.a, transform.b, 0.0, transform.d, transform.e, 0.0)
+    # (row, col) of c, and of each offset x_q − c through A⁻¹ (to_pixel takes ½ off)
+    centre_index = to_pixel(coefficients, einx.id("dim -> 1 dim", centre))
+    offset_index = to_pixel(linear, local.nodes) + 0.5
+    row_col = einx.add("1 dim, node dim -> node dim", centre_index, offset_index)
     return CurveRule(jnp.asarray(row_col), local.weights, local.normals)
 
 
@@ -950,17 +996,17 @@ class CrossSectionalFlux(Operator):
         wind = jnp.asarray([self.wind_u, self.wind_v])
         mask, enhancement = _mask_and_enhancement(geo_array, plume_mask)
         transform = affine_of(geo_array)
-        width = float(np.sqrt(pixel_area(transform)))
         easting, northing = pixel_centers(mask.shape, transform)
-        # c = (−Δx v + Δy u) / ‖w‖, the across-wind offset of each pixel centre
-        across = (
-            -(easting - self.source[0]) * self.wind_v
-            + (northing - self.source[1]) * self.wind_u
-        ) / wind_norm
-        half_len = max(
-            float(np.max(np.abs(across[mask]))) if mask.any() else width,
-            width,
-        )
+        # Δx = x − x_source, Δy = y − y_source
+        offset_x = easting - self.source[0]
+        offset_y = northing - self.source[1]
+        # a = (Δx u + Δy v) / ‖w‖, the along-wind distance of each pixel centre
+        along = (offset_x * self.wind_u + offset_y * self.wind_v) / wind_norm
+        # c = (−Δx v + Δy u) / ‖w‖, its across-wind offset
+        across = (-offset_x * self.wind_v + offset_y * self.wind_u) / wind_norm
+        # how far a pixel's bilinear hat reaches along and across the wind
+        reach_along = _hat_reach(transform, e_par)
+        reach_across = _hat_reach(transform, e_perp)
         # ΔΩ with the pixels outside the plume and the nodata pixels at zero
         kept = mask & np.isfinite(enhancement)
         field = jnp.asarray(
@@ -971,25 +1017,28 @@ class CrossSectionalFlux(Operator):
         index_grid = RectilinearGrid(
             [Axis(jnp.arange(float(n_row))), Axis(jnp.arange(float(n_col)))]
         )
-        # the scene reaches half a pixel past its outer centres, where the edge
-        # pixels are read as they are; a node off the scene reads zero
-        off_scene = Policies(
-            outside="nan", extent="cells", boundary="edge", fill_value=0.0
-        )
         rows: list[dict[str, Any]] = []
         for idx in range(self.n_transects):
             distance = (idx + 1) * self.transect_spacing_m
             # s_c = s₀ + d e_∥
             centre = np.asarray(self.source, dtype=float) + distance * e_par
-            # Γ_k reaches one pixel past the plume, where its edge pixels' column
-            # interpolates to zero
-            transect = _transect_rule(transform, centre, e_perp, half_len + width)
-            plan = trace_plan(index_grid, transect, policies=off_scene)
+            # the plume pixels whose hat can reach the line a = d
+            near = mask & (np.abs(along - distance) < reach_along)
+            # Γ_k spans their across-wind offsets plus the hat's reach, so the
+            # column of the edge pixels is counted in full
+            first = float(np.min(across[near])) if near.any() else 0.0
+            last = float(np.max(across[near])) if near.any() else 0.0
+            first -= reach_across
+            last += reach_across
+            count = _transect_nodes(transform, last - first)
+            transect = _transect_rule(transform, centre, e_perp, first, last, count)
+            plan = trace_plan(index_grid, transect, policies=_TRACE_POLICIES)
             flux = float(_transect_flux(plan, transect, wind, field))
             # the plume pixels with a nonzero weight in some row of γ
-            weights = np.asarray(plan.adjoint(jnp.ones(_TRANSECT_NODES)))
+            weights = np.asarray(plan.adjoint(jnp.ones(count)))
             read = einx.id("(row col) -> row col", weights > 0.0, row=n_row)
-            line = transect_line(centre, e_perp, -half_len, half_len)
+            # the line the flux is integrated over
+            line = transect_line(centre, e_perp, first, last)
             rows.append(
                 {
                     "geometry": line,
