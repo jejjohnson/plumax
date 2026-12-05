@@ -14,7 +14,9 @@ follows a power law above an initial width,
 
 :class:`ColumnPlume` evaluates the column per unit line density at a set of
 receptors for a :class:`PlumeGeometry`; :class:`ColumnPlumeSource` wraps the
-two as a ``coupled.TransportBackend``. A geometry with a centreline bends the
+two as a ``coupled.TransportBackend``, and :class:`ColumnPlumeKernel` as a
+Green's function G(x, x_s) = r / U that ``integrix.green.green_operator``
+turns into the plume operator 𝒢 over a field of sources, with its adjoint. A geometry with a centreline bends the
 ridge: m(d) is interpolated linearly between knots ``knot_spacing`` apart
 (:func:`centreline_offset`). The design is on the image-fit page of the docs
 (``design/01_tier1_image_fit.md``).
@@ -497,6 +499,69 @@ class ColumnPlume(eqx.Module):
         return cls(**config)
 
 
+class ColumnPlumeKernel(eqx.Module):
+    """G(x, x_s) = r(x; geometry moved to x_s) / U, the column per unit emission rate.
+
+    A ``KernelLike`` view of :class:`ColumnPlume` for ``integrix``: the
+    column at a receptor x of a source at x_s emitting 1 kg s⁻¹, in s m⁻¹,
+    so ΔΩ = G Q. The geometry's direction, widths and centreline are kept
+    and its location is replaced by x_s, so every source carries the same
+    plume shape. ``integrix.green.green_operator`` sums it against a rule of
+    sources, u(xᵢ) = ∑ⱼ G(xᵢ, sⱼ) wⱼ Qⱼ, and gives the plume operator 𝒢 with
+    its adjoint, so a gradient in Q costs one forward and one reverse
+    application.
+
+    Attributes:
+        plume: The column plume r, with its fixed choices.
+        geometry: The plume geometry; its ``location`` is not used.
+        wind_speed: The wind speed U [m s⁻¹], positive.
+
+    Examples:
+        One source of Q = 2 kg s⁻¹ in a 4 m s⁻¹ wind gives q r with
+        q = Q / U:
+
+        >>> import jax.numpy as jnp
+        >>> from functax.quad import Rule
+        >>> from integrix.green import green_operator
+        >>> geometry = PlumeGeometry(
+        ...     location=jnp.zeros(2),
+        ...     direction=0.0,
+        ...     reference_width=150.0,
+        ...     width_exponent=0.9,
+        ... )
+        >>> kernel = ColumnPlumeKernel(ColumnPlume(), geometry, wind_speed=4.0)
+        >>> source = Rule(jnp.zeros((1, 2)), jnp.ones(1))
+        >>> receptors = jnp.array([[1000.0, 0.0], [1000.0, 150.0]])
+        >>> column = green_operator(kernel, source, receptors)(jnp.array([2.0]))
+        >>> expected = 2.0 / 4.0 * ColumnPlume()(receptors, geometry)
+        >>> bool(jnp.allclose(column, expected))
+        True
+    """
+
+    plume: ColumnPlume
+    geometry: PlumeGeometry
+    wind_speed: Float[Array, ""] = eqx.field(converter=jnp.asarray)
+
+    def pairwise(
+        self, x: Float[Array, " axis"], x_prime: Float[Array, " axis"]
+    ) -> Float[Array, ""]:
+        """G(x, x′) at one receptor x and one source x′.
+
+        Args:
+            x: Receptor position [m].
+            x_prime: Source position [m].
+
+        Returns:
+            G = r(x; geometry at x′) / U [s m⁻¹].
+        """
+        # the geometry with its source at x′
+        moved = eqx.tree_at(lambda geometry: geometry.location, self.geometry, x_prime)
+        # r(x), one receptor: (axis,) → (1, axis) → (1,)
+        response = self.plume(einx.id("axis -> 1 axis", x), moved)
+        # G = r / U
+        return einx.sum("[obs]", response) / self.wind_speed
+
+
 class ColumnPlumeSource(AbstractControlledSource):
     """A column plume as a controlled ``coupled`` transport backend.
 
@@ -639,6 +704,7 @@ class ColumnPlumeSource(AbstractControlledSource):
 
 __all__ = [
     "ColumnPlume",
+    "ColumnPlumeKernel",
     "ColumnPlumeSource",
     "PlumeGeometry",
     "centreline_offset",

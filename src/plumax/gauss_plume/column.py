@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from plumax.gauss_plume._src.column import (
     ColumnPlume,
+    ColumnPlumeKernel,
     ColumnPlumeSource,
     PlumeGeometry,
     centreline_offset,
@@ -15,6 +16,7 @@ from plumax.gauss_plume._src.column import (
 
 __all__ = [
     "ColumnPlume",
+    "ColumnPlumeKernel",
     "ColumnPlumeSource",
     "PlumeGeometry",
     "centreline_offset",

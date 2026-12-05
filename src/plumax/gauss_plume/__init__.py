@@ -35,6 +35,7 @@ from plumax.gauss_plume import (
 from plumax.gauss_plume.centreline_prior import CentrelinePrior
 from plumax.gauss_plume.column import (
     ColumnPlume,
+    ColumnPlumeKernel,
     ColumnPlumeSource,
     PlumeGeometry,
     centreline_offset,
@@ -117,6 +118,7 @@ __all__ = [
     "CentrelinePrior",
     "ColumnObservation",
     "ColumnPlume",
+    "ColumnPlumeKernel",
     "ColumnPlumeSource",
     "EmissionRateSamples",
     "GaussianNoise",

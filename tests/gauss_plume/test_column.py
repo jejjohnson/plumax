@@ -9,12 +9,15 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
+from functax.quad import Rule
 from hypothesis import given, settings, strategies as st
+from integrix.green import green_operator
 
 from plumax._src.errors import ParameterError
 from plumax.coupled import Instrument, TransportBackend, build_coupled_forward
 from plumax.gauss_plume.column import (
     ColumnPlume,
+    ColumnPlumeKernel,
     ColumnPlumeSource,
     PlumeGeometry,
     plume_frame,
@@ -366,3 +369,95 @@ def test_config_round_trips():
         pixel_size=PIXEL,
     )
     assert ColumnPlume.from_config(plume.get_config()) == plume
+
+
+# ── ColumnPlumeKernel: the plume operator 𝒢 through integrix.green ───────────
+
+WIND_SPEED = 3.0
+
+
+def _kernel(direction: float = 0.4) -> ColumnPlumeKernel:
+    return ColumnPlumeKernel(
+        ColumnPlume(initial_width=INITIAL_WIDTH),
+        _geometry(direction=direction),
+        wind_speed=WIND_SPEED,
+    )
+
+
+def _sources() -> Rule:
+    # five sources on a short line across the scene, unit weights
+    nodes = einx.id(
+        "source, source -> source (1 + 1)",
+        jnp.linspace(-200.0, 200.0, 5),
+        jnp.linspace(-100.0, 300.0, 5),
+    )
+    return Rule(nodes, jnp.ones(5))
+
+
+def _pixels() -> jax.Array:
+    x, y = jnp.meshgrid(
+        jnp.linspace(-500.0, 3000.0, 15), jnp.linspace(-800.0, 1200.0, 11)
+    )
+    return einx.id("row col, row col -> (row col) (1 + 1)", x, y)
+
+
+def test_one_source_operator_is_the_column_plume_over_u():
+    kernel = _kernel()
+    location = jnp.array([120.0, -40.0])
+    source = Rule(einx.id("axis -> 1 axis", location), jnp.ones(1))
+    pixels = _pixels()
+    rate = 2.5
+    column = green_operator(kernel, source, pixels)(jnp.array([rate]))
+    geometry = PlumeGeometry(
+        location=location,
+        direction=kernel.geometry.direction,
+        reference_width=kernel.geometry.reference_width,
+        width_exponent=kernel.geometry.width_exponent,
+    )
+    # ΔΩ = Q / U r
+    expected = rate / WIND_SPEED * kernel.plume(pixels, geometry)
+    np.testing.assert_allclose(column, expected, rtol=1e-12, atol=1e-18)
+
+
+@pytest.mark.parametrize("distance", [300.0, 1000.0, 4000.0])
+def test_crosswind_integral_times_u_is_the_emission_rate(distance):
+    kernel = _kernel(direction=0.0)
+    source = Rule(jnp.zeros((1, 2)), jnp.ones(1))
+    # receptors on the line d = distance, c ∈ [−6 km, 6 km], 1 m apart
+    crosswind = jnp.linspace(-6000.0, 6000.0, 12001)
+    receptors = einx.id(
+        "obs, obs -> obs (1 + 1)", jnp.full_like(crosswind, distance), crosswind
+    )
+    rate = 0.7
+    column = green_operator(kernel, source, receptors)(jnp.array([rate]))
+    # U ∫ ΔΩ dc by the trapezoid rule, 1 m spacing
+    integral = einx.sum("[obs]", column) - 0.5 * (column[0] + column[-1])
+    np.testing.assert_allclose(WIND_SPEED * integral, rate, rtol=1e-9)
+
+
+def test_plume_operator_adjoint_passes_the_dot_product_test():
+    operator = green_operator(_kernel(), _sources(), _pixels())
+    rates = jax.random.uniform(jax.random.key(0), (5,))
+    residual = jax.random.normal(jax.random.key(1), (operator.targets.shape[0],))
+    # ⟨𝒢Q, r⟩ = ⟨Q, 𝒢ᵀr⟩
+    forward = jnp.vdot(operator(rates), residual)
+    backward = jnp.vdot(rates, operator.adjoint(residual))
+    np.testing.assert_allclose(forward, backward, rtol=1e-12)
+
+
+def test_misfit_gradient_in_q_matches_finite_differences():
+    operator = green_operator(_kernel(), _sources(), _pixels())
+    observed = operator(jnp.array([0.5, 1.0, 1.5, 0.2, 0.8]))
+
+    def misfit(rates):
+        # ½ ‖𝒢Q − y‖²
+        return 0.5 * jnp.sum(jnp.square(operator(rates) - observed))
+
+    rates = jnp.array([0.4, 1.2, 1.1, 0.3, 0.9])
+    direction = jax.random.normal(jax.random.key(2), (5,))
+    step = 1e-5
+    directional = jnp.vdot(jax.grad(misfit)(rates), direction)
+    central = (misfit(rates + step * direction) - misfit(rates - step * direction)) / (
+        2.0 * step
+    )
+    np.testing.assert_allclose(directional, central, rtol=1e-7)
