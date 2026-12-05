@@ -43,10 +43,11 @@ from collections.abc import Callable, Iterator, Sequence
 from typing import TYPE_CHECKING, Any, ClassVar, Literal
 
 import einx
+import jax
 import jax.numpy as jnp
 import numpy as np
 from integrix import rule as integrix_rule
-from jaxtyping import ArrayLike, Float
+from jaxtyping import Array, ArrayLike, Bool, Float
 from pipekit_ops import import_optional
 
 from plumax._src.constants import P_STANDARD, T_STANDARD
@@ -187,20 +188,22 @@ def _hat_reach(transform: Any, direction: Float[np.ndarray, " 2"]) -> float:
 def _transect_nodes(transform: Any, length: float) -> int:
     """N_Γ for a transect of ``length``, nodes at most a quarter pixel apart.
 
-    The pixel is its shorter side, min(‖(a, d)‖, ‖(b, e)‖).
+    The pixel is its shorter side, min(‖(a, d)‖, ‖(b, e)‖). The count is a
+    multiple of ``_MIN_TRANSECT_NODES``, so scenes share few compiled shapes.
     """
     side = min(
         math.hypot(transform.a, transform.d), math.hypot(transform.b, transform.e)
     )
-    return max(_MIN_TRANSECT_NODES, math.ceil(4.0 * length / side))
+    blocks = max(1, math.ceil(4.0 * length / side / _MIN_TRANSECT_NODES))
+    return blocks * _MIN_TRANSECT_NODES
 
 
 def _transect_rule(
-    transform: Any,
-    centre: Float[ArrayLike, " 2"],
+    linear: Float[ArrayLike, " 6"],
+    centre_index: Float[ArrayLike, " 2"],
     e_perp: Float[ArrayLike, " 2"],
-    first: float,
-    last: float,
+    first: Float[ArrayLike, ""],
+    last: Float[ArrayLike, ""],
     count: int,
 ) -> CurveRule:
     """Γ_k across the wind: nodes in pixel (row, col), Δs_q and n_q in metres.
@@ -211,10 +214,11 @@ def _transect_rule(
     so its arc lengths and normals are the scene's; its nodes are then moved
     to fractional (row, col), pixel centres at integers, where the trace
     reads them. On that index grid the trace needs no 64-bit transform and
-    works on any affine pixel grid. The centre is mapped on its own and the
-    offsets through the linear part of the transform, so a centre given in
-    float64 keeps its precision; the rule traces and differentiates in
-    ``centre`` and ``e_perp``.
+    works on any affine pixel grid. The caller maps the centre to its
+    (row, col) itself, in float64 on the host, and the offsets go through
+    the linear part (a, b, 0, d, e, 0) of the transform, so the rule keeps
+    the centre's precision and traces and differentiates in every argument
+    but ``count``.
     """
     # Γ_k − c, from last e_⊥ to first e_⊥: arc lengths Δs_q and normals n_q = e_∥
     ends = einx.id(
@@ -223,20 +227,10 @@ def _transect_rule(
         first * jnp.asarray(e_perp),
     )
     local = polyline(ends, count)
-    coefficients = (
-        transform.a,
-        transform.b,
-        transform.c,
-        transform.d,
-        transform.e,
-        transform.f,
-    )
-    linear = (transform.a, transform.b, 0.0, transform.d, transform.e, 0.0)
-    # (row, col) of c, and of each offset x_q − c through A⁻¹ (to_pixel takes ½ off)
-    centre_index = to_pixel(coefficients, einx.id("dim -> 1 dim", centre))
-    offset_index = to_pixel(linear, local.nodes) + 0.5
-    row_col = einx.add("1 dim, node dim -> node dim", centre_index, offset_index)
-    return CurveRule(jnp.asarray(row_col), local.weights, local.normals)
+    # (row, col) of each offset x_q − c through A⁻¹ (to_pixel takes ½ off)
+    offset_index = to_pixel(jnp.asarray(linear), local.nodes) + 0.5
+    row_col = einx.add("dim, node dim -> node dim", centre_index, offset_index)
+    return CurveRule(row_col, local.weights, local.normals)
 
 
 def _transect_flux(
@@ -262,6 +256,44 @@ def _transect_flux(
     return integrix_rule.integrate(
         transect, on_transect * (transect.normals @ wind)
     ).value
+
+
+def _transect_table(
+    linear: Float[Array, " 6"],
+    centre_index: Float[Array, "transect 2"],
+    e_perp: Float[Array, " 2"],
+    first: Float[Array, " transect"],
+    last: Float[Array, " transect"],
+    wind: Float[Array, " 2"],
+    enhancement: Float[Array, " pixel"],
+    *,
+    shape: tuple[int, int],
+    count: int,
+) -> tuple[Float[Array, " transect"], Bool[Array, "transect pixel"]]:
+    """Q_k of every transect, and the pixels each one's trace reads.
+
+    The JAX core of `CrossSectionalFlux`, mapped over the transects: the
+    rule, the trace plan on the ``shape`` pixel-index grid, the flux and the
+    plan's adjoint of ones, whose nonzero entries are the pixels read.
+    """
+    n_row, n_col = shape
+    index_grid = RectilinearGrid(
+        [Axis(jnp.arange(float(n_row))), Axis(jnp.arange(float(n_col)))]
+    )
+
+    def one(centre, start, stop):
+        transect = _transect_rule(linear, centre, e_perp, start, stop, count)
+        plan = trace_plan(index_grid, transect, policies=_TRACE_POLICIES)
+        flux = _transect_flux(plan, transect, wind, enhancement)
+        read = plan.adjoint(jnp.ones(count, dtype=enhancement.dtype)) > 0.0
+        return flux, read
+
+    return jax.vmap(one)(centre_index, first, last)
+
+
+# CrossSectionalFlux reads NumPy and GeoArrays, so no caller can trace it: it
+# compiles its core once per scene shape and node count (AGENTS.md)
+_transect_table_jit = jax.jit(_transect_table, static_argnames=("shape", "count"))
 
 
 def _instance_labels(array: GeoArray | np.ndarray) -> np.ndarray:
@@ -1015,40 +1047,56 @@ class CrossSectionalFlux(Operator):
         field = jnp.asarray(
             einx.id("row col -> (row col)", np.where(kept, enhancement, 0.0))
         )
-        # the trace reads the image on its pixel-index grid, centres at integers
-        n_row, n_col = mask.shape
-        index_grid = RectilinearGrid(
-            [Axis(jnp.arange(float(n_row))), Axis(jnp.arange(float(n_col)))]
-        )
-        rows: list[dict[str, Any]] = []
-        for idx in range(self.n_transects):
-            distance = (idx + 1) * self.transect_spacing_m
-            # s_c = s₀ + d e_∥
-            centre = np.asarray(self.source, dtype=float) + distance * e_par
+        distances = self.transect_spacing_m * np.arange(1, self.n_transects + 1)
+        # s_c = s₀ + d e_∥, (K, 2), in float64 on the host
+        centres = np.asarray(self.source, dtype=float) + np.outer(distances, e_par)
+        firsts = []
+        lasts = []
+        for distance in distances:
             # the plume pixels whose hat can reach the line a = d
             near = mask & (np.abs(along - distance) < reach_along)
             # Γ_k spans their across-wind offsets plus the hat's reach, so the
             # column of the edge pixels is counted in full
-            first = float(np.min(across[near])) if near.any() else 0.0
-            last = float(np.max(across[near])) if near.any() else 0.0
-            first -= reach_across
-            last += reach_across
-            count = _transect_nodes(transform, last - first)
-            transect = _transect_rule(transform, centre, e_perp, first, last, count)
-            plan = trace_plan(index_grid, transect, policies=_TRACE_POLICIES)
-            flux = float(_transect_flux(plan, transect, wind, field))
-            # the plume pixels with a nonzero weight in some row of γ
-            weights = np.asarray(plan.adjoint(jnp.ones(count)))
-            read = einx.id("(row col) -> row col", weights > 0.0, row=n_row)
-            # the line the flux is integrated over
-            line = transect_line(centre, e_perp, first, last)
+            firsts.append((np.min(across[near]) if near.any() else 0.0) - reach_across)
+            lasts.append((np.max(across[near]) if near.any() else 0.0) + reach_across)
+        first = np.asarray(firsts, dtype=float)
+        last = np.asarray(lasts, dtype=float)
+        # one node count for every transect, at most a quarter pixel apart
+        count = _transect_nodes(transform, float(np.max(last - first)))
+        coefficients = (
+            transform.a,
+            transform.b,
+            transform.c,
+            transform.d,
+            transform.e,
+            transform.f,
+        )
+        linear = (transform.a, transform.b, 0.0, transform.d, transform.e, 0.0)
+        fluxes, read = _transect_table_jit(
+            jnp.asarray(linear),
+            jnp.asarray(to_pixel(coefficients, centres)),
+            jnp.asarray(e_perp),
+            jnp.asarray(first),
+            jnp.asarray(last),
+            wind,
+            field,
+            shape=mask.shape,
+            count=count,
+        )
+        # the plume pixels each trace reads, (K, N_row N_col)
+        read_kept = np.asarray(read) & einx.id("row col -> (row col)", kept)
+        rows: list[dict[str, Any]] = []
+        for idx, distance in enumerate(distances):
             rows.append(
                 {
-                    "geometry": line,
+                    # the line the flux is integrated over
+                    "geometry": transect_line(
+                        centres[idx], e_perp, first[idx], last[idx]
+                    ),
                     "transect_id": idx + 1,
                     "distance_m": float(distance),
-                    "flux_kg_s": flux,
-                    "n_pixels": int(np.count_nonzero(read & kept)),
+                    "flux_kg_s": float(fluxes[idx]),
+                    "n_pixels": int(np.count_nonzero(read_kept[idx])),
                 }
             )
         return gpd.GeoDataFrame(rows, geometry="geometry", crs=geo_array.crs)
