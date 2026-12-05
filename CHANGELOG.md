@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.7.1](https://github.com/jejjohnson/plumax/compare/v0.7.0...v0.7.1) (2026-12-05)
+
+
+### Features
+
+* **gauss_plume:** add ColumnPlumeKernel, a KernelLike view of ColumnPlume ([#480](https://github.com/jejjohnson/plumax/issues/480)) ([5ff235a](https://github.com/jejjohnson/plumax/commit/5ff235a391bd58a5885138494ac7f1c0c8d3483d)), closes [#475](https://github.com/jejjohnson/plumax/issues/475)
+* **geo:** read CrossSectionalFlux transects through functax's trace_plan ([#479](https://github.com/jejjohnson/plumax/issues/479)) ([499399b](https://github.com/jejjohnson/plumax/commit/499399b9f4d12450e404079e337dffd1fcba8588)), closes [#474](https://github.com/jejjohnson/plumax/issues/474)
+* **population:** add conditional persistency for Hawkes and renewal intensities ([#477](https://github.com/jejjohnson/plumax/issues/477)) ([1ebe36b](https://github.com/jejjohnson/plumax/commit/1ebe36b171b1998d658294a393ed7717eb8fee60)), closes [#476](https://github.com/jejjohnson/plumax/issues/476)
+
 ## [0.7.0](https://github.com/jejjohnson/plumax/compare/v0.6.0...v0.7.0) (2026-11-28)
 
 
