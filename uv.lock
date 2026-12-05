@@ -18,7 +18,7 @@ resolution-markers = [
 
 [manifest]
 overrides = [
-    { name = "functax", git = "https://github.com/jejjohnson/functax?tag=v0.0.15" },
+    { name = "functax", git = "https://github.com/jejjohnson/functax?tag=v0.0.18" },
     { name = "gaussx", git = "https://github.com/jejjohnson/gaussx?rev=v0.6.12" },
     { name = "geonnax", git = "https://github.com/jejjohnson/geonnax?tag=v0.0.10" },
     { name = "integrix", git = "https://github.com/jejjohnson/integrix?tag=v0.0.13" },
@@ -1144,8 +1144,8 @@ wheels = [
 
 [[package]]
 name = "functax"
-version = "0.0.15"
-source = { git = "https://github.com/jejjohnson/functax?tag=v0.0.15#b1086f4ad4596669b9be4bb4335976c43511bfa7" }
+version = "0.0.18"
+source = { git = "https://github.com/jejjohnson/functax?tag=v0.0.18#ea7f2bf563382c8329a97612b9e3e54f8f7b71c0" }
 dependencies = [
     { name = "numpy" },
 ]
@@ -3455,8 +3455,8 @@ requires-dist = [
     { name = "diffrax", specifier = ">=0.6" },
     { name = "einx", specifier = ">=0.4" },
     { name = "equinox", specifier = ">=0.11" },
-    { name = "functax", git = "https://github.com/jejjohnson/functax?tag=v0.0.15" },
-    { name = "functax", marker = "extra == 'geo'", git = "https://github.com/jejjohnson/functax?tag=v0.0.15" },
+    { name = "functax", git = "https://github.com/jejjohnson/functax?tag=v0.0.18" },
+    { name = "functax", marker = "extra == 'geo'", git = "https://github.com/jejjohnson/functax?tag=v0.0.18" },
     { name = "gaussx", git = "https://github.com/jejjohnson/gaussx?rev=v0.6.12" },
     { name = "geophysix", git = "https://github.com/jejjohnson/geophysix?tag=v0.0.10" },
     { name = "georeader-spaceml", marker = "extra == 'geo'", specifier = ">=2.4.1" },

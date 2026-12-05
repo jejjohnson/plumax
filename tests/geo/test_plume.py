@@ -10,9 +10,14 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 
+import einx
+import jax
+import jax.numpy as jnp
 import numpy as np
 import pytest
 import rasterio
+from functax.geometry import Axis, RectilinearGrid, to_pixel
+from functax.transfer import trace_plan
 from geoarray import GeoArray
 from geoops.segment import resolve_threshold
 from geophysix.constants import CO2
@@ -20,6 +25,12 @@ from pipekit_ops import Operator
 
 from plumax import geo
 from plumax.geo import convert_column_units
+from plumax.geo._src.plume import (
+    _TRACE_POLICIES,
+    _transect_flux,
+    _transect_nodes,
+    _transect_rule,
+)
 from tests.geo import _carriers
 from tests.geo._carriers import fill_pixel_mask, time_stack, toy_geoarray
 
@@ -625,12 +636,14 @@ def test_cross_sectional_flux_matches_uniform_plume_analytical() -> None:
     assert (gdf["n_pixels"] == 1).all()
 
 
-def test_cross_sectional_flux_counts_a_boundary_pixel_once() -> None:
-    """A transect on a pixel boundary takes one column, not both (#177 review).
+def test_cross_sectional_flux_between_pixel_centres_reads_both() -> None:
+    """A transect between two pixel centres reads each at half weight.
 
     With the source at x = 0 on the 10 m grid, the transect at 50 m lies
-    between the pixel centres at 45 m and 55 m. The old inclusive test took
-    both and returned 20 kg/s for a one-row plume of 1 kg/m² in a 1 m/s wind.
+    between the pixel centres at 45 m and 55 m. The bilinear trace reads
+    both columns, each with weight ½, so a one-row plume of 1 kg/m² in a
+    1 m/s wind still carries 10 kg/s (the strip it replaced took one column,
+    and before #177 both, for 20 kg/s).
     """
     enhancement = np.zeros((11, 21), dtype=float)
     enhancement[5, :] = 1.0
@@ -643,8 +656,188 @@ def test_cross_sectional_flux_counts_a_boundary_pixel_once() -> None:
         n_transects=3,
         transect_spacing_m=50.0,
     )(_gt(enhancement), _gt(mask_arr))
-    assert gdf["n_pixels"].tolist() == [1, 1, 1]
+    assert gdf["n_pixels"].tolist() == [2, 2, 2]
     assert gdf["flux_kg_s"].tolist() == pytest.approx([10.0, 10.0, 10.0])
+
+
+# Q = 1,000 kg h⁻¹ in kg s⁻¹, U = 3 m s⁻¹ and 20 m pixels: the plume column of
+# the missing-operators design page (geostack docs/design/missing_operators.md, §5)
+_PLUME_RATE = 1000.0 / 3600.0
+_PLUME_WIND = 3.0
+_PLUME_PIXEL = 20.0
+
+
+def _gaussian_plume_column(degrees: float, n: int = 60) -> tuple[GeoArray, GeoArray]:
+    """ΔΩ of a Gaussian plume from (0, 0) with the wind ``degrees`` off east.
+
+    ΔΩ(a, c) = Q / (√(2π) U σ(a)) exp(−c² / (2σ(a)²)) for a > 0, with
+    σ(a) = 0.22 a^0.9 m, a and c the along- and across-wind distances, on a
+    n × n grid of 20 m pixels; its flux through any transect is Q.
+    """
+    west, north = -200.0, 600.0
+    transform = rasterio.Affine(_PLUME_PIXEL, 0.0, west, 0.0, -_PLUME_PIXEL, north)
+    col, row = np.meshgrid(np.arange(n), np.arange(n))
+    x = west + (col + 0.5) * _PLUME_PIXEL
+    y = north - (row + 0.5) * _PLUME_PIXEL
+    theta = np.deg2rad(degrees)
+    along = x * np.cos(theta) + y * np.sin(theta)
+    across = -x * np.sin(theta) + y * np.cos(theta)
+    sigma = 0.22 * np.clip(along, 1e-6, None) ** 0.9
+    column = np.where(
+        along > 0.0,
+        _PLUME_RATE
+        / (np.sqrt(2.0 * np.pi) * _PLUME_WIND * sigma)
+        * np.exp(-(across**2) / (2.0 * sigma**2)),
+        0.0,
+    )
+    carrier = GeoArray(
+        column,
+        transform=transform,
+        crs="EPSG:32629",
+        fill_value=-9999.0,
+        dims=("y", "x"),
+    )
+    mask = GeoArray(
+        np.ones((n, n), dtype=bool),
+        transform=transform,
+        crs="EPSG:32629",
+        fill_value=None,
+        dims=("y", "x"),
+    )
+    return carrier, mask
+
+
+def _flux_over_rate(degrees: float, distance: float, n: int = 60) -> float:
+    carrier, mask = _gaussian_plume_column(degrees, n)
+    theta = np.deg2rad(degrees)
+    gdf = geo.CrossSectionalFlux(
+        source=(0.0, 0.0),
+        wind_u=_PLUME_WIND * np.cos(theta),
+        wind_v=_PLUME_WIND * np.sin(theta),
+        n_transects=1,
+        transect_spacing_m=distance,
+    )(carrier, mask)
+    return float(gdf["flux_kg_s"].iloc[0]) / _PLUME_RATE
+
+
+@pytest.mark.parametrize("degrees", [0.0, 30.0])
+@pytest.mark.parametrize("distance", [200.0, 500.0])
+def test_cross_sectional_flux_recovers_q_at_any_wind_angle(
+    degrees: float, distance: float
+) -> None:
+    """flux / Q within 10⁻³ (design §5: the trace gives 1.0000 where a one-pixel
+    strip gave 1.124 at 200 m and 1.025 at 500 m with the wind at 30°)."""
+    assert _flux_over_rate(degrees, distance) == pytest.approx(1.0, abs=1e-3)
+
+
+@pytest.mark.parametrize("degrees", [0.0, 30.0])
+@pytest.mark.parametrize("n", [200, 400])
+def test_cross_sectional_flux_recovers_q_on_large_scenes(
+    degrees: float, n: int
+) -> None:
+    """flux / Q within 10⁻³ when the all-ones mask makes the transects long.
+
+    With 400 nodes on every transect, the node spacing passed the pixel size
+    on these scenes (review of #479): 1.0143 and 1.0077 at 200 × 200, 0.9950
+    and 0.9830 at 400 × 400.
+    """
+    assert _flux_over_rate(degrees, 200.0, n) == pytest.approx(1.0, abs=1e-3)
+
+
+def test_cross_sectional_flux_counts_the_whole_hat_of_an_oblique_edge_pixel() -> None:
+    """One plume pixel at 45°: its bilinear hat reaches 2 × 10 / √2 across.
+
+    The column on a line through the pixel centre is the hat's section, a
+    tent of height 1 and half-width 10 √2 m along the 45° line … truncated by
+    the square's diagonal geometry, whose integral is 20 √2 / 3 m. A margin of
+    one pixel side cut it to 9.3095.
+    """
+    enhancement = np.zeros((21, 21))
+    enhancement[9, 9] = 1.0
+    mask = np.zeros((21, 21), dtype=bool)
+    mask[9, 9] = True
+    # the centre of pixel (9, 9) is (95, 5); the transect passes through it
+    e_par = np.array([1.0, 1.0]) / np.sqrt(2.0)
+    source = np.array([95.0, 5.0]) - 50.0 * e_par
+    gdf = geo.CrossSectionalFlux(
+        source=tuple(source),
+        wind_u=float(e_par[0]),
+        wind_v=float(e_par[1]),
+        n_transects=1,
+        transect_spacing_m=50.0,
+    )(_gt(enhancement), _gt(mask))
+    np.testing.assert_allclose(
+        gdf["flux_kg_s"].iloc[0], 20.0 * np.sqrt(2.0) / 3.0, rtol=1e-4
+    )
+
+
+def test_cross_sectional_flux_on_rectangular_pixels() -> None:
+    """10 m × 40 m pixels, wind east: one plume pixel carries 40 kg/s, not 35."""
+    transform = rasterio.Affine(10.0, 0.0, 0.0, 0.0, -40.0, 400.0)
+
+    def carrier(values: np.ndarray) -> GeoArray:
+        return GeoArray(
+            values,
+            transform=transform,
+            crs="EPSG:32629",
+            fill_value=None if values.dtype == bool else -9999,
+            dims=("y", "x"),
+        )
+
+    enhancement = np.zeros((21, 21))
+    enhancement[7, 10] = 1.0
+    mask = np.zeros((21, 21), dtype=bool)
+    mask[5, 10] = True
+    mask[7, 10] = True
+    # pixel (7, 10) is centred at (105, 100); the transect at 50 m is x = 105
+    gdf = geo.CrossSectionalFlux(
+        source=(55.0, 180.0),
+        wind_u=1.0,
+        wind_v=0.0,
+        n_transects=1,
+        transect_spacing_m=50.0,
+    )(carrier(enhancement), carrier(mask))
+    np.testing.assert_allclose(gdf["flux_kg_s"].iloc[0], 40.0, rtol=1e-9)
+
+
+def test_transect_flux_gradient_in_the_wind_direction_matches_finite_differences() -> (
+    None
+):
+    """dQ/dφ through the trace and the rule, against a central difference.
+
+    The wind direction φ moves the transect's centre and turns its nodes and
+    normals, so Q(φ) is nonlinear; the plan, the policies and the node count
+    are the operator's. The transect's extent is held fixed, as the operator
+    sets it on the host.
+    """
+    carrier, _ = _gaussian_plume_column(20.0)
+    transform = rasterio.Affine(_PLUME_PIXEL, 0.0, -200.0, 0.0, -_PLUME_PIXEL, 600.0)
+    field = jnp.asarray(np.asarray(carrier).ravel())
+    grid = RectilinearGrid([Axis(jnp.arange(60.0)), Axis(jnp.arange(60.0))])
+    count = _transect_nodes(transform, 800.0)
+
+    coefficients = jnp.asarray(
+        [transform.a, transform.b, transform.c, transform.d, transform.e, transform.f]
+    )
+    linear = jnp.asarray([transform.a, transform.b, 0.0, transform.d, transform.e, 0.0])
+
+    def flux(direction):
+        e_par = jnp.stack([jnp.cos(direction), jnp.sin(direction)])
+        e_perp = jnp.stack([-jnp.sin(direction), jnp.cos(direction)])
+        # Γ at 300 m downwind, ±400 m across; its centre in (row, col)
+        centre_index = to_pixel(coefficients, einx.id("dim -> 1 dim", 300.0 * e_par))
+        transect = _transect_rule(linear, centre_index[0], e_perp, -400.0, 400.0, count)
+        plan = trace_plan(grid, transect, policies=_TRACE_POLICIES)
+        return _transect_flux(plan, transect, _PLUME_WIND * e_par, field)
+
+    direction = jnp.asarray(np.deg2rad(37.0))
+    step = 1e-6
+    # the test is the caller, so it jits once at the top
+    derivative = jax.jit(jax.grad(flux))(direction)
+    flux_at = jax.jit(flux)
+    central = (flux_at(direction + step) - flux_at(direction - step)) / (2.0 * step)
+    assert abs(float(derivative)) > 1e-3
+    np.testing.assert_allclose(derivative, central, rtol=1e-5)
 
 
 def test_cross_sectional_flux_rejects_zero_wind() -> None:

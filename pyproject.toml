@@ -135,7 +135,9 @@ population = ["numpyro>=0.21", "pyyaml>=6", "pyrox-xtreme>=0.0.4"]
 # declaring them; scikit-learn's DBSCAN counts clumps in PlumeQNDFeatures.
 # Imported lazily, so the base install stays carrier-free (gate P5).
 geo = [
-    "functax>=0.0.13",
+    # functax 0.0.18 is the first release with functax.transfer.trace_plan,
+    # which CrossSectionalFlux reads its transects through (plumax#474).
+    "functax>=0.0.18",
     "georeader-spaceml>=2.4.1",
     "geotoolz-ops[morph]>=0.18.1",
     "scikit-learn>=1.4",
@@ -158,8 +160,10 @@ override-dependencies = [
     "geonnax @ git+https://github.com/jejjohnson/geonnax@v0.0.10",
     # vardax sources its own integrix; hold the graph on plumax's v0.0.13.
     "integrix @ git+https://github.com/jejjohnson/integrix@v0.0.13",
-    # radtrax sources functax v0.0.6; hold the graph on integrix's v0.0.15.
-    "functax @ git+https://github.com/jejjohnson/functax@v0.0.15",
+    # radtrax sources functax v0.0.6 and integrix v0.0.13 pins v0.0.15; hold
+    # the graph on v0.0.18, the release with functax.transfer (plumax#474).
+    # 0.0.16 to 0.0.18 only add modules, so integrix v0.0.13 runs on it.
+    "functax @ git+https://github.com/jejjohnson/functax@v0.0.18",
 ]
 
 # Unpublished sibling packages resolve from git; everything else from PyPI.
@@ -211,12 +215,13 @@ argminax = { git = "https://github.com/jejjohnson/argminax", rev = "v0.0.4" }
 # commit, 543ad57 on main, the releases geotoolz-ops 0.20.1, geotoolz-array
 # 0.6.1, xrtoolz-ops 0.7.2 and xrtoolz-products 0.5.1, which are on the pipekit
 # tag above. functax is geoarray's own git dependency; plumax holds it on
-# v0.0.15, the tag integrix v0.0.13 pins.
+# v0.0.18, the release with functax.transfer (plumax#474), over the v0.0.15
+# that integrix v0.0.13 pins.
 geotoolz-ops = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = "packages/geotoolz-ops", rev = "543ad577824dc28e2997c450e413cc7018c7f7cc" }
 geotoolz-array = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = "packages/geotoolz-array", rev = "543ad577824dc28e2997c450e413cc7018c7f7cc" }
 xrtoolz-ops = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = "packages/xrtoolz-ops", rev = "543ad577824dc28e2997c450e413cc7018c7f7cc" }
 xrtoolz-products = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = "packages/xrtoolz-products", rev = "543ad577824dc28e2997c450e413cc7018c7f7cc" }
-functax = { git = "https://github.com/jejjohnson/functax", tag = "v0.0.15" }
+functax = { git = "https://github.com/jejjohnson/functax", tag = "v0.0.18" }
 
 [dependency-groups]
 dev = [
