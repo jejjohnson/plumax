@@ -52,11 +52,11 @@ dependencies = [
     # operators of les_fvm. Its base install is enough: the `jax` extra (gaussx
     # >= 0.8.1, spectraldiffx) is for its elliptic solvers.
     "gridax>=0.3.4",
-    # gaussx supplies the structured linear-algebra primitives (LowRankUpdate +
-    # Woodbury solve) used by the radtran matched-filter retrieval. >= 0.0.25
-    # for `symmetrize`, a reverse-mode-differentiable `safe_cholesky`,
-    # and the state-space layer (MaternSDE / MarkovGaussian) Tier IV builds on.
-    "gaussx>=0.6.5",
+    # gaussx-linalg supplies the structured linear-algebra primitives
+    # (BlockDiag, Kronecker, `safe_cholesky`, `symmetrize`) and gaussx-infer the
+    # ensemble covariance, Gauss-Hermite points and information diagnostics.
+    "gaussx-linalg>=0.10.0",
+    "gaussx-infer>=0.10.0",
     # optimistix powers the variational retrieval module (assimilation):
     # LBFGS / GaussNewton / LevenbergMarquardt + implicit-adjoint gradients.
     "optimistix>=0.0.10",
@@ -155,7 +155,10 @@ Documentation = "https://jejjohnson.github.io/plumax"
 # as a conflicting direct URL even where it names the same version. Force the
 # whole graph onto plumax's gaussx (the pattern somax uses).
 override-dependencies = [
-    "gaussx @ git+https://github.com/jejjohnson/gaussx@v0.6.12",
+    # Every gaussx package names the one tag gaussx-v0.10.0.
+    "gaussx-sketch @ git+https://github.com/jejjohnson/gaussx@gaussx-v0.10.0#subdirectory=packages/gaussx-sketch",
+    "gaussx-linalg @ git+https://github.com/jejjohnson/gaussx@gaussx-v0.10.0#subdirectory=packages/gaussx-linalg",
+    "gaussx-infer @ git+https://github.com/jejjohnson/gaussx@gaussx-v0.10.0#subdirectory=packages/gaussx-infer",
     # radtrax sources geonnax v0.0.9 and vardax (the `assim` extra) v0.0.10;
     # hold the graph on v0.0.10, which radtrax's geonnax imports still match.
     "geonnax @ git+https://github.com/jejjohnson/geonnax@v0.0.10",
@@ -170,9 +173,8 @@ override-dependencies = [
 # Unpublished sibling packages resolve from git; everything else from PyPI.
 # Every source is pinned to a tag or rev so `uv lock --upgrade` cannot pull
 # unreviewed upstream changes: pipekit has no tags yet (rev = its 0.0.2
-# release commit); gaussx is pinned to the v0.6.12 tag (the one argminax
-# v0.0.4 requires); radtrax to its v0.2.1
-# tag (the release on the pipekit tag below; `radtrax.retrieval.absorption`,
+# release commit); the gaussx packages are pinned to the gaussx-v0.10.0 tag;
+# radtrax to its v0.2.1 tag (the release on the pipekit tag below; `radtrax.retrieval.absorption`,
 # which `plumax.vetting` needs, came in v0.1.0; radtrax is not on PyPI).
 # geonnax is radtrax's own git dependency, which uv does not read from
 # radtrax's sources.
@@ -193,7 +195,11 @@ gridax = { git = "https://github.com/jejjohnson/gridax", subdirectory = "package
 pipekit-cycle = { git = "https://github.com/jejjohnson/pipekit", subdirectory = "packages/pipekit-cycle", tag = "pipekit-array-v0.3.0" }
 # pipekit-train (the `emulate` extra) is not on PyPI.
 pipekit-train = { git = "https://github.com/jejjohnson/pipekit", subdirectory = "packages/pipekit-train", tag = "pipekit-array-v0.3.0" }
-gaussx = { git = "https://github.com/jejjohnson/gaussx", rev = "v0.6.12" }
+# Every gaussx package names the one tag gaussx-v0.10.0 (by `rev =`, as the
+# direct URLs of the dependencies below name it).
+gaussx-sketch = { git = "https://github.com/jejjohnson/gaussx", rev = "gaussx-v0.10.0", subdirectory = "packages/gaussx-sketch" }
+gaussx-linalg = { git = "https://github.com/jejjohnson/gaussx", rev = "gaussx-v0.10.0", subdirectory = "packages/gaussx-linalg" }
+gaussx-infer = { git = "https://github.com/jejjohnson/gaussx", rev = "gaussx-v0.10.0", subdirectory = "packages/gaussx-infer" }
 radtrax = { git = "https://github.com/jejjohnson/radtrax", tag = "v0.2.1" }
 diagnostix = { git = "https://github.com/jejjohnson/diagnostix", tag = "v0.0.8" }
 geophysix = { git = "https://github.com/jejjohnson/geophysix", tag = "v0.0.10" }
@@ -209,7 +215,7 @@ geonnax = { git = "https://github.com/jejjohnson/geonnax", tag = "v0.0.10" }
 vardax = { git = "https://github.com/jejjohnson/vardax", tag = "v0.3.10" }
 # argminax v0.0.4 (the `assim` extra): the first release with
 # argminax.curvature.Laplace, which the 4D-Var Laplace posterior is built as.
-# It and gaussx are pinned by `rev =`, as radtrax v0.2.1 pins them: uv reads
+# It and the gaussx packages are pinned by `rev =`, as radtrax v0.2.1 pins them: uv reads
 # `tag =` and `rev =` of one tag as two URLs.
 argminax = { git = "https://github.com/jejjohnson/argminax", rev = "v0.0.4" }
 # The geotoolz packages (the `geo` and `io` extras) are pinned to one geotoolz
