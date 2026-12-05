@@ -503,7 +503,7 @@ class ColumnPlumeKernel(eqx.Module):
     """G(x, x_s) = r(x; geometry moved to x_s) / U, the column per unit emission rate.
 
     A ``KernelLike`` view of :class:`ColumnPlume` for ``integrix``: the
-    column at a receptor x of a source at x_s emitting 1 kg s⁻¹, in s m⁻¹,
+    column at a receptor x of a source at x_s emitting 1 kg s⁻¹, in s m⁻²,
     so ΔΩ = G Q. The geometry's direction, widths and centreline are kept
     and its location is replaced by x_s, so every source carries the same
     plume shape. ``integrix.green.green_operator`` sums it against a rule of
@@ -552,7 +552,7 @@ class ColumnPlumeKernel(eqx.Module):
             x_prime: Source position [m].
 
         Returns:
-            G = r(x; geometry at x′) / U [s m⁻¹].
+            G = r(x; geometry at x′) / U [s m⁻²].
         """
         # the geometry with its source at x′
         moved = eqx.tree_at(lambda geometry: geometry.location, self.geometry, x_prime)
