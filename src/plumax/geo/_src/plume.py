@@ -44,6 +44,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, Literal
 import jax.numpy as jnp
 import numpy as np
 from integrix import rule as integrix_rule
+from jaxtyping import Float
 from pipekit_ops import import_optional
 
 from plumax._src.constants import P_STANDARD, T_STANDARD
@@ -68,6 +69,10 @@ from plumax.geo.plume_array import (
 try:
     import geopandas as gpd
     import pandas as pd
+    from functax.geometry import Axis, RectilinearGrid, to_pixel
+    from functax.interp import Plan, Policies
+    from functax.quad import CurveRule, polyline
+    from functax.transfer import trace_plan
     from geoops.carrier import (
         Coupling,
         affine_of,
@@ -152,6 +157,64 @@ def _masked_mass(enhancement: np.ndarray, mask: np.ndarray, area: float) -> floa
         pixel_areas, enhancement, axis=(0, 1), where=mask, nan_policy="omit"
     )
     return float(total.value)
+
+
+# N_Γ, the nodes of each transect's line rule; the design's prototype measured
+# flux / Q within 10⁻³ with 400 at 0° and 30° winds, 200 and 500 m downwind
+_TRANSECT_NODES = 400
+
+
+def _transect_rule(
+    transform: Any,
+    centre: Float[np.ndarray, " 2"],
+    e_perp: Float[np.ndarray, " 2"],
+    half_length: float,
+) -> CurveRule:
+    """Γ_k across the wind: nodes in pixel (row, col), Δs_q and n_q in metres.
+
+    The midpoint rule runs from c + h e_⊥ to c − h e_⊥, so its normal (the
+    tangent turned left) is e_∥ and a downwind flux is positive. It is laid
+    out in metres about the centre c, so its arc lengths and normals are the
+    scene's; its nodes are then moved to fractional (row, col), pixel centres
+    at integers, where the trace reads them. On that index grid the trace
+    needs no 64-bit transform and works on any affine pixel grid.
+    """
+    # Γ_k − c, from h e_⊥ to −h e_⊥: arc lengths Δs_q and normals n_q = e_∥
+    ends = np.stack([half_length * e_perp, -half_length * e_perp])
+    local = polyline(ends, _TRANSECT_NODES)
+    # x_q = c + (x_q − c), in the carrier's CRS, on the host in float64
+    world = centre + np.asarray(local.nodes, dtype=float)
+    # (row, col) of each node, (N_Γ, 2)
+    row_col = to_pixel(
+        (transform.a, transform.b, transform.c, transform.d, transform.e, transform.f),
+        world,
+    )
+    return CurveRule(jnp.asarray(row_col), local.weights, local.normals)
+
+
+def _transect_flux(
+    plan: Plan,
+    transect: CurveRule,
+    wind: Float[Any, " 2"],
+    enhancement: Float[Any, " pixel"],
+) -> Any:
+    """Q_k = ∑_q Δs_q γ(ΔΩ)_q (u · n_q), traceable and differentiable in ΔΩ.
+
+    Args:
+        plan: The trace γ onto the transect's nodes, from `trace_plan`.
+        transect: Γ_k, from `_transect_rule`.
+        wind: u = (u, v) in m s⁻¹.
+        enhancement: ΔΩ in kg m⁻², flat in row-major order, nodata as zero.
+
+    Returns:
+        Q_k in kg s⁻¹, a scalar.
+    """
+    # ΔΩ on Γ_k: (N_row N_col,) → (N_Γ,)
+    on_transect = plan(enhancement)
+    # Q_k = ∑_q Δs_q ΔΩ_q (u · n_q)
+    return integrix_rule.integrate(
+        transect, on_transect * (transect.normals @ wind)
+    ).value
 
 
 def _instance_labels(array: GeoArray | np.ndarray) -> np.ndarray:
@@ -784,29 +847,34 @@ class IMEEstimate(Operator):
 class CrossSectionalFlux(Operator):
     r"""Estimate cross-sectional flux at downwind transects.
 
-    For each transect at downwind distance :math:`d_k`, the operator
-    integrates column mass across the plume:
+    For each transect :math:`\Gamma_k` across the wind at downwind distance
+    :math:`d_k`, the operator integrates the column mass carried through it:
 
     .. math::
 
-        Q_k \;=\; U \int_{-\infty}^{\infty}
-                       \Omega(d_k, y) \, dy
-            \;\approx\; U \sum_{i \in \mathrm{strip}_k}
-                       \Omega_i \,\Delta y_i
+        Q_k \;=\; \int_{\Gamma_k} \gamma(\Omega) \,
+                     (\mathbf{u} \cdot \mathbf{n}) \, d\ell
+            \;\approx\; \sum_{q} \Delta s_q \, \gamma(\Omega)_q
+                     \, (\mathbf{u} \cdot \mathbf{n}_q)
 
-    where :math:`\mathrm{strip}_k` is the set of plume pixels whose
-    along-wind distance to the source falls in the half-open interval
-    :math:`[d_k - \Delta y / 2,\, d_k + \Delta y / 2)`, so a pixel whose
-    centre lies on a strip boundary is counted once. This is the cross-section method of Krings et al. (2011)
-    and Varon et al. (2018, appendix); a flat downwind profile of
-    :math:`Q_k` versus :math:`d_k` confirms a steady-state estimate.
+    where :math:`\gamma` is the trace (:func:`functax.transfer.trace_plan`),
+    which reads the column by bilinear interpolation at the 400 midpoint
+    nodes of a line rule along :math:`\Gamma_k`, and the sum is integrix's
+    rule sum. Reading the column on the line, rather than summing a strip of
+    pixels, keeps the flux unbiased when the wind is oblique to the pixel
+    grid. This is the cross-section method of Krings et al. (2011) and
+    Varon et al. (2018, appendix); a flat downwind profile of :math:`Q_k`
+    versus :math:`d_k` confirms a steady-state estimate.
 
     The enhancement carrier MUST be in kg/m^2 (see :class:`ColumnToMass`).
-    Nodata enhancement pixels (non-finite or equal to the fill value) add
-    nothing to a transect's flux.
-    The implementation assumes (approximately) square pixels: it uses
-    :math:`\Delta y = \sqrt{\mathrm{pixel\_area}}` as the across-wind
-    pixel size. For strongly anisotropic pixel grids, reproject first.
+    Pixels outside the plume mask and nodata enhancement pixels (non-finite
+    or equal to the fill value) are read as zero, so they add nothing to a
+    transect's flux, and nodes off the scene read zero too. Each transect
+    reaches one pixel beyond the plume's widest across-wind extent, so the
+    interpolated column of the edge pixels is counted in full. Arc lengths
+    and normals are in metres, so the flux does not assume square pixels;
+    the pixel size :math:`\sqrt{\mathrm{pixel\_area}}` only sets that
+    one-pixel margin.
 
     Geo-dependent: transect placement and pixel size come from the
     carrier's transform and CRS, so the input must be a georeferenced
@@ -827,7 +895,8 @@ class CrossSectionalFlux(Operator):
 
     The call returns a ``geopandas.GeoDataFrame`` with one row per
     transect: ``geometry`` (across-wind ``LineString``), ``transect_id``,
-    ``distance_m``, ``flux_kg_s``, ``n_pixels``.
+    ``distance_m``, ``flux_kg_s``, ``n_pixels`` (the plume pixels that
+    the transect's trace reads).
 
     Examples:
         Evaluate fluxes at 100 m, 200 m, 300 m downwind::
@@ -876,36 +945,42 @@ class CrossSectionalFlux(Operator):
         wind_norm = float(np.hypot(self.wind_u, self.wind_v))
         # e_∥, e_⊥ of the wind; raises on a zero wind vector
         e_par, e_perp = wind_frame(self.wind_u, self.wind_v)
+        wind = jnp.asarray([self.wind_u, self.wind_v])
         mask, enhancement = _mask_and_enhancement(geo_array, plume_mask)
-        area = pixel_area(affine_of(geo_array))
-        width = float(np.sqrt(area))
-        easting, northing = pixel_centers(mask.shape, affine_of(geo_array))
-        # Δx = x − x_source
-        offset_x = easting - self.source[0]
-        # Δy = y − y_source
-        offset_y = northing - self.source[1]
-        # a = (Δx u + Δy v) / ‖w‖, written out and divided last: a matmul, or a
-        # dot with the unit axes e_∥, rounds differently and moves a pixel centre
-        # on a strip edge into the next strip
-        along = (offset_x * self.wind_u + offset_y * self.wind_v) / wind_norm
-        # c = (−Δx v + Δy u) / ‖w‖
-        across = (-offset_x * self.wind_v + offset_y * self.wind_u) / wind_norm
+        transform = affine_of(geo_array)
+        width = float(np.sqrt(pixel_area(transform)))
+        easting, northing = pixel_centers(mask.shape, transform)
+        # c = (−Δx v + Δy u) / ‖w‖, the across-wind offset of each pixel centre
+        across = (
+            -(easting - self.source[0]) * self.wind_v
+            + (northing - self.source[1]) * self.wind_u
+        ) / wind_norm
+        half_len = max(
+            float(np.max(np.abs(across[mask]))) if mask.any() else width,
+            width,
+        )
+        # ΔΩ with the pixels outside the plume and the nodata pixels at zero
+        kept = mask & np.isfinite(enhancement)
+        field = jnp.asarray(np.where(kept, enhancement, 0.0).ravel())
+        # the trace reads the image on its pixel-index grid, centres at integers
+        n_row, n_col = mask.shape
+        index_grid = RectilinearGrid(
+            [Axis(jnp.arange(float(n_row))), Axis(jnp.arange(float(n_col)))]
+        )
+        # a node off the scene reads zero, as a nodata pixel does
+        off_scene = Policies(outside="nan", fill_value=0.0)
         rows: list[dict[str, Any]] = []
         for idx in range(self.n_transects):
             distance = (idx + 1) * self.transect_spacing_m
-            # Half-open strips [d − w/2, d + w/2) tile the along-wind axis,
-            # so a pixel centre on a strip boundary counts in one strip only.
-            offset = along - distance
-            in_strip = (offset >= -width / 2.0) & (offset < width / 2.0)
-            on_transect = mask & in_strip
-            # Q_k = (U / w) ∑ over the strip of Ωᵢ ΔA, which is U ∑ Ωᵢ w
-            flux = _masked_mass(enhancement, on_transect, area) * wind_norm / width
-            half_len = max(
-                float(np.max(np.abs(across[mask]))) if mask.any() else width,
-                width,
-            )
             # s_c = s₀ + d e_∥
             centre = np.asarray(self.source, dtype=float) + distance * e_par
+            # Γ_k reaches one pixel past the plume, where its edge pixels' column
+            # interpolates to zero
+            transect = _transect_rule(transform, centre, e_perp, half_len + width)
+            plan = trace_plan(index_grid, transect, policies=off_scene)
+            flux = float(_transect_flux(plan, transect, wind, field))
+            # the plume pixels with a nonzero weight in some row of γ
+            read = np.asarray(plan.adjoint(jnp.ones(_TRANSECT_NODES))) > 0.0
             line = transect_line(centre, e_perp, -half_len, half_len)
             rows.append(
                 {
@@ -913,7 +988,7 @@ class CrossSectionalFlux(Operator):
                     "transect_id": idx + 1,
                     "distance_m": float(distance),
                     "flux_kg_s": flux,
-                    "n_pixels": int(on_transect.sum()),
+                    "n_pixels": int((read.reshape(mask.shape) & kept).sum()),
                 }
             )
         return gpd.GeoDataFrame(rows, geometry="geometry", crs=geo_array.crs)
