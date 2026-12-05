@@ -730,7 +730,6 @@ def test_cross_sectional_flux_recovers_q_at_any_wind_angle(
     assert _flux_over_rate(degrees, distance) == pytest.approx(1.0, abs=1e-3)
 
 
-@pytest.mark.slow
 @pytest.mark.parametrize("degrees", [0.0, 30.0])
 @pytest.mark.parametrize("n", [200, 400])
 def test_cross_sectional_flux_recovers_q_on_large_scenes(
