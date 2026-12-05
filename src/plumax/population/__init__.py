@@ -88,9 +88,13 @@ from plumax.population.paradox import (
     simulate_paradox,
 )
 from plumax.population.persistency import (
+    conditional_occurrence_probability,
+    conditional_wait_time,
     expected_count,
     expected_wait_time,
     occurrence_probability,
+    posterior_conditional_occurrence_probability,
+    posterior_conditional_wait_time,
     posterior_metric,
 )
 from plumax.population.pod import (
@@ -203,6 +207,8 @@ __all__ = [
     "calibration_prior",
     "catalog_evidence",
     "compute_E_Pd",
+    "conditional_occurrence_probability",
+    "conditional_wait_time",
     "detection_process",
     "ess_report",
     "event_evidence",
@@ -225,6 +231,8 @@ __all__ = [
     "padded_event_buffer",
     "pod_powerlaw_model",
     "pod_union",
+    "posterior_conditional_occurrence_probability",
+    "posterior_conditional_wait_time",
     "posterior_metric",
     "power_law",
     "run_mcmc",
