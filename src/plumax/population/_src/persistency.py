@@ -136,8 +136,9 @@ class _HawkesNoEventIntensity(eqx.Module):
 
     def __call__(self, time: Array) -> Array:
         # α e^(−β(s − tᵢ)) per past event, s on the leading axes
-        excitation = self.kernel.kernel(jnp.expand_dims(time, -1) - self.event_times)
-        return self.mu + jnp.sum(jnp.where(self.past, excitation, 0.0), axis=-1)
+        lags = einx.subtract("..., event -> ... event", time, self.event_times)
+        excitation = jnp.where(self.past, self.kernel.kernel(lags), 0.0)
+        return self.mu + einx.sum("... [event]", excitation)
 
     def integrate(self, start: Array, stop: Array) -> Array:
         # ∫ₐᵇ α e^(−β(s − tᵢ)) ds per past event, without the cancellation of Λ(b) − Λ(a)
