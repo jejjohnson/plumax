@@ -10,12 +10,13 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 
+import einx
 import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
 import rasterio
-from functax.geometry import Axis, RectilinearGrid
+from functax.geometry import Axis, RectilinearGrid, to_pixel
 from functax.transfer import trace_plan
 from geoarray import GeoArray
 from geoops.segment import resolve_threshold
@@ -816,13 +817,17 @@ def test_transect_flux_gradient_in_the_wind_direction_matches_finite_differences
     grid = RectilinearGrid([Axis(jnp.arange(60.0)), Axis(jnp.arange(60.0))])
     count = _transect_nodes(transform, 800.0)
 
+    coefficients = jnp.asarray(
+        [transform.a, transform.b, transform.c, transform.d, transform.e, transform.f]
+    )
+    linear = jnp.asarray([transform.a, transform.b, 0.0, transform.d, transform.e, 0.0])
+
     def flux(direction):
         e_par = jnp.stack([jnp.cos(direction), jnp.sin(direction)])
         e_perp = jnp.stack([-jnp.sin(direction), jnp.cos(direction)])
-        # Γ at 300 m downwind, ±400 m across
-        transect = _transect_rule(
-            transform, 300.0 * e_par, e_perp, -400.0, 400.0, count
-        )
+        # Γ at 300 m downwind, ±400 m across; its centre in (row, col)
+        centre_index = to_pixel(coefficients, einx.id("dim -> 1 dim", 300.0 * e_par))
+        transect = _transect_rule(linear, centre_index[0], e_perp, -400.0, 400.0, count)
         plan = trace_plan(grid, transect, policies=_TRACE_POLICIES)
         return _transect_flux(plan, transect, _PLUME_WIND * e_par, field)
 
