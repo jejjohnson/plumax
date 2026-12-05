@@ -176,7 +176,7 @@ def test_events_after_t_are_ignored():
         np.testing.assert_array_equal(with_future, without)
 
 
-def test_posterior_versions_map_over_the_draws():
+def test_posterior_occurrence_probability_maps_over_the_draws():
     mu = jnp.array([0.3, 0.4, 0.5])
     draws = _hawkes(mu=mu, alpha=HAWKES["alpha"], beta=HAWKES["beta"])
     result = posterior_conditional_occurrence_probability(
@@ -194,6 +194,9 @@ def test_posterior_versions_map_over_the_draws():
     ]
     np.testing.assert_allclose(result["samples"], each, rtol=1e-12)
 
+
+@pytest.mark.slow
+def test_posterior_wait_time_maps_over_the_draws():
     scale = jnp.array([0.8, 1.0])
     gaps = dist.Weibull(scale, jnp.full(2, 2.5))
     sources = RenewalProcess(gaps, observation_window=10.0)
