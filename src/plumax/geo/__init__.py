@@ -12,6 +12,8 @@
 - :mod:`plumax.geo.transects`: cross-plume transects of a column image
   (`cross_plume_transects`, `CrossPlumeProfile`), each one's line density,
   centre and width, the smoothed centreline and the width law.
+- :mod:`plumax.geo.wind`: `EffectiveWindSpeed`, the calibration from the 10 m
+  wind to the IME method's U_eff.
 - :mod:`plumax.geo.vetting`: `PlumeVetting`, :mod:`plumax.vetting`'s
   candidate vetting and scene null on GeoArrays, as one Dataset (#157).
 
@@ -39,6 +41,7 @@ _LAZY = {
     "PlumeVetting": "vetting",
     "TransectProfiles": "transects",
     "WindAdvectionCone": "plume",
+    "EffectiveWindSpeed": "wind",
     "convert_column_units": "plume_array",
     "cross_plume_transects": "transects",
     "fit_transect_gaussians": "transects",
@@ -94,12 +97,14 @@ if TYPE_CHECKING:
         transect_moments,
     )
     from plumax.geo.vetting import PlumeVetting
+    from plumax.geo.wind import EffectiveWindSpeed
 
 
 __all__ = [
     "ColumnToMass",
     "CrossPlumeProfile",
     "CrossSectionalFlux",
+    "EffectiveWindSpeed",
     "IMEEstimate",
     "PlumeColumnStats",
     "PlumeContours",

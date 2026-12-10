@@ -24,6 +24,17 @@ Plume post-processing on GeoArrays, behind the `[geo]` extra (`pip install 'plum
         - CrossSectionalFlux
         - ColumnToMass
 
+## `wind`: the effective wind speed
+
+`EffectiveWindSpeed` turns the 10 m wind into the U_eff that `IMEEstimate` takes as `wind_speed`, with the calibration's coefficients and source as configuration.
+
+::: plumax.geo.wind
+    options:
+      show_root_heading: false
+      heading_level: 3
+      members:
+        - EffectiveWindSpeed
+
 ## `vetting`: plume vetting on carriers
 
 `PlumeVetting` runs [plume vetting](vetting.md) (`vet_candidate` and the scene null) on every candidate of a scene and returns the scores as one `xarray.Dataset`; the decision rule is left to the caller.
