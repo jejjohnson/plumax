@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.7.2](https://github.com/jejjohnson/plumax/compare/v0.7.1...v0.7.2) (2026-12-11)
+
+
+### Features
+
+* **geo:** add EffectiveWindSpeed for the IME effective wind speed ([#491](https://github.com/jejjohnson/plumax/issues/491)) ([87c256e](https://github.com/jejjohnson/plumax/commit/87c256ec43a69293334a3aed4b75556e199b2b13))
+* **population:** add OverpassObservation, the probability of each overpass's outcome given the source's hidden state ([#500](https://github.com/jejjohnson/plumax/issues/500)) ([15a20cb](https://github.com/jejjohnson/plumax/commit/15a20cb5935e8874d0e7bcb40422eb837feed750)), closes [#489](https://github.com/jejjohnson/plumax/issues/489)
+* **population:** add selection-corrected likelihoods that condition on the discovery or on at least one detection ([#501](https://github.com/jejjohnson/plumax/issues/501)) ([a9e584d](https://github.com/jejjohnson/plumax/commit/a9e584d856c9c08998c7234422fa96b4daf1c941)), closes [#490](https://github.com/jejjohnson/plumax/issues/490)
+
+
+### Bug Fixes
+
+* **deps:** declare gaussx-linalg and gaussx-infer in place of gaussx ([#481](https://github.com/jejjohnson/plumax/issues/481)) ([f7fdc8c](https://github.com/jejjohnson/plumax/commit/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35)), closes [#473](https://github.com/jejjohnson/plumax/issues/473)
+* **geo:** the pipeline hash of PlumeVetting sees its table, column grid and key, on pipekit-ops 0.4.3 and radtrax 0.2.4 ([#502](https://github.com/jejjohnson/plumax/issues/502)) ([854d271](https://github.com/jejjohnson/plumax/commit/854d271f4082aa304075e917e7bda76cf154ba60)), closes [#487](https://github.com/jejjohnson/plumax/issues/487)
+
 ## [0.7.1](https://github.com/jejjohnson/plumax/compare/v0.7.0...v0.7.1) (2026-12-05)
 
 
