@@ -22,6 +22,9 @@ products:
 * :mod:`~plumax.population.observation` — the overpass observation model of an
   on–off source, p(observation | hidden state) per overpass, for pyrox-xtreme's
   ``OnOffRateSource`` (the panel scheme).
+* :mod:`~plumax.population.selection` — selection-corrected likelihoods of an
+  overpass record, conditioned on the discovery detection or on at least one
+  detection.
 * :mod:`~plumax.population.persistency` — V.C wait time, occurrence probability
   and expected count of a fitted intensity, with their posterior samples.
 * :mod:`~plumax.population.paradox` — V.D missing-mass paradox Monte Carlo.
@@ -135,6 +138,10 @@ from plumax.population.processes import (
     make_process,
     padded_event_buffer,
 )
+from plumax.population.selection import (
+    log_prob_given_detected,
+    log_prob_given_discovery,
+)
 from plumax.population.totals import TotalEmission, total_emission
 
 
@@ -230,6 +237,8 @@ __all__ = [
     "fit_size_distribution_iw",
     "load_pod_calibrations",
     "log_pod_union",
+    "log_prob_given_detected",
+    "log_prob_given_discovery",
     "logistic_pod",
     "lognorm_cdf",
     "lognormal_pdf",
