@@ -131,7 +131,9 @@ def log_prob_given_discovery(
     log_all = source.log_prob(times, obs_probs, mask)
     safe_index = jnp.clip(index, 0, obs_probs.shape[0] - 1)
     # π e_d, the probability of the discovery observation at a stationary look
-    discovery_prob = einx.dot("m, m ->", source.stationary_state_probs(), obs_probs[safe_index])
+    discovery_prob = einx.dot(
+        "m, m ->", source.stationary_state_probs(), obs_probs[safe_index]
+    )
     log_prob = log_all - jnp.log(discovery_prob)
     if _is_traced(bad):
         log_prob = eqx.error_if(log_prob, bad, _DISCOVERY_MESSAGE)
