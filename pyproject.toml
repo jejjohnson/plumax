@@ -126,8 +126,9 @@ assim = ["argminax", "vardax"]
 emulate = ["pipekit-train[equinox,cache]"]
 # Tier V point-process layer: plumax.population builds its generative and
 # likelihood machinery on pyrox_xtreme.point_processes (Poisson, marked and
-# thinned processes), imported lazily so `import plumax.population` stays light.
-population = ["numpyro>=0.21", "pyyaml>=6", "pyrox-xtreme>=0.0.4"]
+# thinned processes, and from 0.0.5 the on-off source seen at overpasses),
+# imported lazily so `import plumax.population` stays light.
+population = ["numpyro>=0.21", "pyyaml>=6", "pyrox-xtreme>=0.0.5"]
 # Plume post-processing on GeoArrays (plumax.geo): the ten plume operators
 # ported from geotoolz's `plume` (#134) and the vetting operator (#157), as
 # pipekit Operators built with geoops's public carrier helpers; geoops's
@@ -182,9 +183,10 @@ override-dependencies = [
 # which `plumax.vetting` needs, came in v0.1.0; radtrax is not on PyPI).
 # geonnax is radtrax's own git dependency, which uv does not read from
 # radtrax's sources.
-# pyrox-xtreme (the `population` extra) is not on PyPI and has no release tag
-# in the pyrox workspace yet; it is pinned to the pyrox main commit that holds
-# it (xtremax, its archived predecessor, moved there in jejjohnson/pyrox#463).
+# pyrox-xtreme (the `population` extra) is not on PyPI; it is pinned to its
+# tag pyrox-xtreme-v0.0.5 in the pyrox workspace (1a0fe2c), the first release
+# with OnOffRateSource and panel_forward_filter, which plumax.population's
+# overpass observation model and selection-corrected likelihoods build on.
 [tool.uv.sources]
 # Every pipekit package is pinned to the one tag pipekit-array-v0.3.0 (8213f3a),
 # which carries each package's current release; per-package tags make uv
@@ -210,7 +212,7 @@ geophysix = { git = "https://github.com/jejjohnson/geophysix", tag = "v0.0.10" }
 integrix = { git = "https://github.com/jejjohnson/integrix", tag = "v0.0.17" }
 tracerax = { git = "https://github.com/jejjohnson/tracerax", tag = "v0.2.0" }
 kernellib = { git = "https://github.com/jejjohnson/kernellib", tag = "v0.0.22" }
-pyrox-xtreme = { git = "https://github.com/jejjohnson/pyrox", subdirectory = "packages/pyrox-xtreme", rev = "05e38f84305374a68700c06c834b99546bddc64c" }
+pyrox-xtreme = { git = "https://github.com/jejjohnson/pyrox", subdirectory = "packages/pyrox-xtreme", tag = "pyrox-xtreme-v0.0.5" }
 geonnax = { git = "https://github.com/jejjohnson/geonnax", tag = "v0.0.10" }
 # vardax v0.3.10 pins pipekit at the tag above. It keeps
 # MinimiseResult.converged (FourDVarResult.converged reports it) and the

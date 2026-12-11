@@ -3524,7 +3524,7 @@ requires-dist = [
     { name = "pipekit-ops", git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-ops&tag=pipekit-array-v0.3.0" },
     { name = "pipekit-train", extras = ["equinox", "cache"], marker = "extra == 'emulate'", git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-train&tag=pipekit-array-v0.3.0" },
     { name = "pyproj", marker = "extra == 'io'" },
-    { name = "pyrox-xtreme", marker = "extra == 'population'", git = "https://github.com/jejjohnson/pyrox?subdirectory=packages%2Fpyrox-xtreme&rev=05e38f84305374a68700c06c834b99546bddc64c" },
+    { name = "pyrox-xtreme", marker = "extra == 'population'", git = "https://github.com/jejjohnson/pyrox?subdirectory=packages%2Fpyrox-xtreme&tag=pyrox-xtreme-v0.0.5" },
     { name = "pyyaml", marker = "extra == 'population'", specifier = ">=6" },
     { name = "radtrax", git = "https://github.com/jejjohnson/radtrax?tag=v0.2.1" },
     { name = "scikit-learn", marker = "extra == 'geo'", specifier = ">=1.4" },
@@ -3550,7 +3550,7 @@ dev = [
     { name = "pipekit-cycle", git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-cycle&tag=pipekit-array-v0.3.0" },
     { name = "pipekit-train", extras = ["equinox", "cache"], git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-train&tag=pipekit-array-v0.3.0" },
     { name = "pre-commit", specifier = ">=4.5.1" },
-    { name = "pyrox-xtreme", git = "https://github.com/jejjohnson/pyrox?subdirectory=packages%2Fpyrox-xtreme&rev=05e38f84305374a68700c06c834b99546bddc64c" },
+    { name = "pyrox-xtreme", git = "https://github.com/jejjohnson/pyrox?subdirectory=packages%2Fpyrox-xtreme&tag=pyrox-xtreme-v0.0.5" },
     { name = "pytest", specifier = ">=9.0.3" },
     { name = "pytest-cov", specifier = ">=7.1.0" },
     { name = "pytest-xdist", specifier = ">=3.5" },
@@ -3974,11 +3974,12 @@ wheels = [
 
 [[package]]
 name = "pyrox-xtreme"
-version = "0.0.4"
-source = { git = "https://github.com/jejjohnson/pyrox?subdirectory=packages%2Fpyrox-xtreme&rev=05e38f84305374a68700c06c834b99546bddc64c#05e38f84305374a68700c06c834b99546bddc64c" }
+version = "0.0.5"
+source = { git = "https://github.com/jejjohnson/pyrox?subdirectory=packages%2Fpyrox-xtreme&tag=pyrox-xtreme-v0.0.5#1a0fe2c9fc828e21ab04b2553a095fa62db86a28" }
 dependencies = [
     { name = "einops" },
     { name = "equinox" },
+    { name = "integrix" },
     { name = "jax" },
     { name = "jaxlib" },
     { name = "jaxtyping" },
