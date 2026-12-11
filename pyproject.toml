@@ -181,9 +181,9 @@ override-dependencies = [
     "radiomax @ git+https://github.com/jejjohnson/radiomax@v0.0.16",
     "geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.12",
     # Every pipekit package at the one tag pipekit-ops-v0.4.3 (a19f7ff), the
-    # release with Operator.fingerprint (pipekit#433), which no sibling pins
-    # yet: radtrax, geophysix, geotoolz, diagnostix, vardax and tracerax
-    # source older pipekit tags. The extras are those the siblings ask for,
+    # release with Operator.fingerprint (pipekit#433). radtrax v0.2.4 pins it
+    # too; geophysix, geotoolz, diagnostix, vardax and tracerax still source
+    # older pipekit tags. The extras are those the siblings ask for,
     # which an override would otherwise drop.
     "pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.3#subdirectory=packages/pipekit-ops",
     "pipekit-array[compat,numpy,xarray] @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.3#subdirectory=packages/pipekit-array",
