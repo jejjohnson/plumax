@@ -33,8 +33,8 @@ from typing import TYPE_CHECKING
 
 import einx
 import equinox as eqx
-import jax
 import jax.numpy as jnp
+from jax.core import Tracer
 from jaxtyping import Array, ArrayLike, Bool, Float, Int
 
 
@@ -55,7 +55,7 @@ def _log1mexp(log_p: Float[Array, ""]) -> Float[Array, ""]:
 
 
 def _is_traced(*values: object) -> bool:
-    return any(isinstance(value, jax.core.Tracer) for value in values)
+    return any(isinstance(value, Tracer) for value in values)
 
 
 def _discovery_problem(
