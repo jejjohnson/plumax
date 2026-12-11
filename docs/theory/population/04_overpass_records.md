@@ -67,3 +67,32 @@ The persistency proposal's blind tests put the retrieval error near 45 % mean ab
 **Several sensors.** A record that mixes sensors takes one `OverpassObservation` per sensor; [`record_obs_probs`](xref:api#plumax.population.observation.record_obs_probs) picks each row from the model of the sensor that made it.
 
 **Reference.** The detection term is the abundance–occupancy identity of Royle and Nichols (2003), Ecology 84(3), doi:10.1890/0012-9658(2003)084[0777:EAFRPA]2.0.CO;2.
+
+(overpass-selection)=
+## Selection-corrected likelihoods
+
+A source enters a monitoring watchlist because it was detected once, and a retrospective catalogue holds only sources detected at least once. Counting the selecting detection as an ordinary draw biases the duty cycle upward: a source found on its only detection and then seen clear and empty on ten overpasses looks like 1 in 11 if the discovery counts, and like a possible one-off if it does not. Each likelihood below conditions on the selection event. Both run the forward filter of `OnOffRateSource.log_prob`, which starts from the stationary distribution $\pi$.
+
+**Prospective monitoring: condition on the discovery.** Let overpass $d$ be the discovery, a valid detection (a monitoring pipeline records it as the source's discovery plume). The likelihood of the whole record given the discovery observation is
+
+$$
+\log p(\text{obs} \mid \text{obs}_d) = \log p(\text{obs}) - \log(\pi e_d)
+$$ (overpass-given-discovery)
+
+where $\pi e_d$ is the probability of the discovery observation at one overpass of a stationary source. When the discovery is the first overpass this is the filter started from the discovery state,
+
+$$
+\phi_0 = \frac{\pi\, \mathrm{diag}(e_0)}{\pi e_0}, \qquad \log p(\text{obs}_{1:n} \mid \text{obs}_0) = \sum_{k \ge 1} \log c_k
+$$ (overpass-discovery-start)
+
+so the discovery sets the starting state and adds no likelihood. {eq}`overpass-given-discovery` also keeps any overpasses before the discovery, as a backfill of the archive gives them, as ordinary data. [`log_prob_given_discovery`](xref:api#plumax.population.selection.log_prob_given_discovery) computes it and refuses a `discovery_index` that is not a valid detected overpass; a record that holds only the discovery has log-likelihood 0.
+
+**Retrospective catalogues: condition on at least one detection.** With $e^0_k$ the observation vector of a non-detection at overpass $k$ (1 where invalid), the probability of no detection over the record is the forward pass on $e^0$, $P(\text{no detection}) = \prod_k c^0_k$, and
+
+$$
+\log p(\text{obs} \mid \ge 1 \text{ detection}) = \sum_k \log c_k - \log\left(1 - \prod_k c^0_k\right)
+$$ (overpass-given-detected)
+
+[`log_prob_given_detected`](xref:api#plumax.population.selection.log_prob_given_detected) computes the denominator as $\log(1 - e^{x})$ with Mächler's switch at $x = -\ln 2$, accurate both near 0 (persistent, visible sources, where the correction vanishes) and near $-\infty$ (faint sources). `OverpassObservation.obs_probs` with `detected` all `False` gives $e^0$.
+
+**Which to use.** Use the prospective form for a source followed from its discovery on (a watchlist), where the selection is one known look. Use the retrospective form for a catalogue assembled after the fact from every source detected at least once in a window, where the selection is the whole record's having a detection. Neither is needed for a source chosen without looking at its detections, such as a facility list.
