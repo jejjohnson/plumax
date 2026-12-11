@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any
 
 from pipekit_ops import Operator
 
+from plumax._src.fingerprint import value_digest
 from plumax.gauss_plume import simulate_plume
 from plumax.gauss_puff import simulate_puff
 from plumax.lagrangian import simulate_lagrangian
@@ -133,6 +134,14 @@ class GaussianPuff(Operator):
             turbulence_seed=self.turbulence_seed,
         )
 
+    def fingerprint(self) -> dict[str, str]:
+        """The digest of ``time_array``, which the debug config shows as a repr.
+
+        A repr of more than 1000 times elides the middle, so two time axes
+        that differ there would share a ``pipeline_hash`` without it.
+        """
+        return {"time_array": value_digest(self.time_array)}
+
 
 class EulerianDispersion(Operator):
     """Eulerian finite-volume dispersion runner as a pipekit operator.
@@ -163,6 +172,16 @@ class EulerianDispersion(Operator):
 
     def get_config(self) -> dict[str, Any]:
         return {"config_keys": sorted(self.config)}
+
+    def fingerprint(self) -> dict[str, str]:
+        """The digest of every configured value, which `get_config` leaves out.
+
+        Arrays and Equinox objects (a ``WindSchedule``, a wind field) are
+        digested by their contents; a bare callable (an ``emission_rate``
+        function) is ``"unhashable:<name>"``, which ``pipeline_hash`` warns
+        about.
+        """
+        return {key: value_digest(value) for key, value in self.config.items()}
 
 
 class LagrangianDispersion(Operator):
@@ -251,6 +270,10 @@ class LagrangianDispersion(Operator):
             "background_conc": self.background_conc,
             "seed": self.seed,
         }
+
+    def fingerprint(self) -> dict[str, str]:
+        """The digest of ``turbulence``, which `get_config` leaves out."""
+        return {"turbulence": value_digest(self.turbulence)}
 
 
 __all__ = [

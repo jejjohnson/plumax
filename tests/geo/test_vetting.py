@@ -226,3 +226,41 @@ def test_plumax_vetting_imports_no_carrier_library() -> None:
                 continue
             found += [f"{path.name}: {n}" for n in names if n.split(".")[0] in carriers]
     assert not found, found
+
+
+def test_issue_487_the_hash_sees_the_table_grid_and_key() -> None:
+    """The reproduction of plumax#487, and gate H of geostack#426.
+
+    Two vetting steps with a different table, column grid and key gave one
+    ``pipeline_hash``; each of the three now changes it.
+    """
+    from pipekit_ops import pipeline_hash
+    from pipekit_ops.testing import assert_hash_sees
+    from radtrax.retrieval.absorption import AbsorptionWindow
+
+    window = AbsorptionWindow.ch4_emit()
+    grid = np.linspace(0.0, 1.0, 5)
+    vet_a = PlumeVetting(window=window, table=np.ones((5, 4)), delta_grid=grid)
+    vet_b = PlumeVetting(
+        window=window,
+        table=np.full((5, 4), 0.5),
+        delta_grid=2 * grid,
+        key=jax.random.key(7),
+    )
+    assert pipeline_hash(vet_a) != pipeline_hash(vet_b)
+    assert sorted(vet_a.get_config()) == [
+        "box",
+        "degree",
+        "k",
+        "keep",
+        "n_null",
+        "window",
+    ]
+    assert_hash_sees(vet_a, "table", np.full((5, 4), 0.5))
+    assert_hash_sees(vet_a, "delta_grid", 2 * grid)
+    assert_hash_sees(vet_a, "key", jax.random.key(7))
+    # a legacy uint32 key is digested by the same key data as a typed one
+    legacy = PlumeVetting(
+        window=window, table=np.ones((5, 4)), delta_grid=grid, key=jax.random.PRNGKey(0)
+    )
+    assert pipeline_hash(legacy) == pipeline_hash(vet_a)

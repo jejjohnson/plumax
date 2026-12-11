@@ -46,7 +46,7 @@ try:
         single_band,
         valid_pixels,
     )
-    from pipekit_ops import Operator
+    from pipekit_ops import Operator, array_digest
 except ModuleNotFoundError as err:  # pragma: no cover - the base-install gate
     raise MissingExtraError(
         "plumax.geo.vetting needs the [geo] extra: pip install 'plumax[geo]'"
@@ -320,6 +320,20 @@ class PlumeVetting(Operator):
             "keep": self.keep,
             "degree": self.degree,
             "box": self.box,
+        }
+
+    def fingerprint(self) -> dict[str, str]:
+        """Digests of the arrays `get_config` leaves out, for ``pipeline_hash``.
+
+        ``table`` E(λ; ΔX_d) ``(D, Bf)``, ``delta_grid`` ΔX_d ``(D,)`` and the
+        null's ``key`` (by its ``uint32`` key data) are each digested by
+        pipekit's ``array_digest``, so a new table, grid or key, which change
+        every ``p_null``, change the hash (plumax#487).
+        """
+        return {
+            "table": array_digest(self.table),
+            "delta_grid": array_digest(self.delta_grid),
+            "key": array_digest(_key_data(self.key)),
         }
 
     @classmethod
