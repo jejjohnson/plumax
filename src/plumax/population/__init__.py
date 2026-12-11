@@ -19,6 +19,9 @@ products:
 * :mod:`~plumax.population.processes` — the intensity and POD registries as
   ``pyrox_xtreme.point_processes`` Poisson, marked and detection-thinned processes
   (the ``population`` extra).
+* :mod:`~plumax.population.observation` — the overpass observation model of an
+  on–off source, p(observation | hidden state) per overpass, for pyrox-xtreme's
+  ``OnOffRateSource`` (the panel scheme).
 * :mod:`~plumax.population.persistency` — V.C wait time, occurrence probability
   and expected count of a fitted intensity, with their posterior samples.
 * :mod:`~plumax.population.paradox` — V.D missing-mass paradox Monte Carlo.
@@ -76,6 +79,11 @@ from plumax.population.marks import (
     MixtureLognormalMark,
     PowerLawMark,
     make_mark,
+)
+from plumax.population.observation import (
+    OverpassObservation,
+    record_log_obs_probs,
+    record_obs_probs,
 )
 from plumax.population.paradox import (
     FacilityConfig,
@@ -185,6 +193,7 @@ __all__ = [
     "MixtureLognormalMark",
     "OffshorePlatformIntensity",
     "OperationalScheduleIntensity",
+    "OverpassObservation",
     "PODRetention",
     "ParadoxResult",
     "PerEventPosterior",
@@ -235,6 +244,8 @@ __all__ = [
     "posterior_conditional_wait_time",
     "posterior_metric",
     "power_law",
+    "record_log_obs_probs",
+    "record_obs_probs",
     "run_mcmc",
     "run_scenario_grid",
     "simulate_paradox",
