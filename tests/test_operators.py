@@ -7,7 +7,12 @@ import pytest
 import xarray as xr
 from pipekit_ops import Lambda, Operator, Sequential
 
-from plumax.operators import EulerianDispersion, GaussianPlume, GaussianPuff
+from plumax.operators import (
+    EulerianDispersion,
+    GaussianPlume,
+    GaussianPuff,
+    LagrangianDispersion,
+)
 
 
 @pytest.fixture
@@ -97,3 +102,33 @@ def test_eulerian_operator_config_reports_keys():
     assert op.forbid_in_yaml is True
     cfg = op.get_config()
     assert cfg["config_keys"] == ["domain_x", "save_interval", "t_end", "t_start"]
+
+
+# ── fingerprints (plumax#487) ────────────────────────────────────────────────
+
+
+def test_the_hash_sees_what_the_dispersion_configs_leave_out(small_domain):
+    """Each value kept out of get_config (or elided in it) changes pipeline_hash."""
+    import jax.numpy as jnp
+    from pipekit_ops.testing import assert_hash_sees
+
+    from plumax.lagrangian import HomogeneousTurbulence
+
+    # more than 1000 times: the repr in the debug config elides the middle
+    times = np.linspace(0.0, 600.0, 1201)
+    shifted = times.copy()
+    shifted[600] += 0.25
+    puff = GaussianPuff(stability_class="D", time_array=times, **small_domain)
+    assert_hash_sees(puff, "time_array", shifted)
+
+    def turbulence(sigma_u: float) -> HomogeneousTurbulence:
+        values = (sigma_u, 1.0, 1.0, 10.0, 10.0, 10.0)
+        return HomogeneousTurbulence(*(jnp.asarray(v) for v in values))
+
+    lagrangian = LagrangianDispersion(turbulence=turbulence(1.0), **small_domain)
+    assert_hash_sees(lagrangian, "turbulence", turbulence(2.0))
+
+    eulerian = EulerianDispersion(t_start=0.0, t_end=10.0, save_interval=5.0)
+    assert_hash_sees(
+        eulerian, "config", {"t_start": 0.0, "t_end": 20.0, "save_interval": 5.0}
+    )
