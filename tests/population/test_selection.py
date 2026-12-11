@@ -396,7 +396,8 @@ def test_gate_p_coverage_of_the_duty_cycle_given_discovery():
     Each record is a year of overpasses every 2.5 days, 60 % valid, kept only
     when its discovery look (in the first 90 days) is a valid detection, and
     fitted with the likelihood conditioned on that discovery. At nominal
-    coverage the count is Binomial(60, 0.9), mean 54, sd 2.3.
+    coverage the count is Binomial(60, 0.9), mean 54, sd 2.3. The first run
+    (seed 2026) covered 51 of 60.
     """
     truth = make_source(A, B)
     times = jnp.arange(YEAR_LOOKS) * REVISIT_DAYS
@@ -426,7 +427,8 @@ BIAS_A, BIAS_B = BIAS_ON / (1 - BIAS_ON) * 0.5, 0.5
 BIAS_LOOKS = 4  # 10 days of overpasses: short enough that selection matters
 
 
-def _pooled_posterior_mean(log_lik_fn, times, obs, miss, mask, seed):
+def _pooled_posterior(log_lik_fn, times, obs, miss, mask, seed):
+    """Posterior mean and 90 % interval of π_on from one NUTS chain over every source."""
     import numpyro
     import numpyro.distributions as dist
     from numpyro.infer import MCMC, NUTS
@@ -444,15 +446,23 @@ def _pooled_posterior_mean(log_lik_fn, times, obs, miss, mask, seed):
     mcmc = MCMC(NUTS(model), num_warmup=500, num_samples=1000, progress_bar=False)
     mcmc.run(jr.key(seed))
     draws = mcmc.get_samples()
-    return float(jnp.mean(draws["a"] / (draws["a"] + draws["b"])))
+    pi_on = draws["a"] / (draws["a"] + draws["b"])
+    lo, hi = jnp.quantile(pi_on, jnp.array([0.05, 0.95]))
+    return float(jnp.mean(pi_on)), float(lo), float(hi)
 
 
 @pytest.mark.validation
 def test_corrected_fit_removes_the_selection_bias_of_a_catalogue():
     """200 sources, π_on = 0.3, kept when detected at least once: naive vs corrected.
 
-    The thresholds were estimates in #490 (0.03 for the corrected fit, and the
-    naive fit outside it); the measured means are printed for the PR.
+    Each source has 4 overpasses (10 days), so selection matters. #490 set the
+    thresholds as estimates to adjust after the first run: the corrected
+    posterior mean within 0.03 of 0.3, the naive one not. The first run
+    (seed 7) kept 84 sources and gave naive 0.631 (posterior sd 0.045) and
+    corrected 0.341 (posterior sd 0.073): the corrected mean misses 0.03, but
+    0.03 is under half a posterior sd of 84 four-look records, so one data set
+    cannot meet it reliably. The check is therefore on the 90 % intervals: the
+    corrected one covers 0.3 and the naive one does not.
     """
     truth = make_source(BIAS_A, BIAS_B)
     times = jnp.arange(BIAS_LOOKS) * REVISIT_DAYS
@@ -473,13 +483,15 @@ def test_corrected_fit_removes_the_selection_bias_of_a_catalogue():
         del e0
         return source.log_prob(t, e, m)
 
-    naive_mean = _pooled_posterior_mean(naive, times, obs, miss, mask, 3)
-    corrected_mean = _pooled_posterior_mean(
+    naive_mean, naive_lo, naive_hi = _pooled_posterior(naive, times, obs, miss, mask, 3)
+    corrected_mean, corrected_lo, corrected_hi = _pooled_posterior(
         log_prob_given_detected, times, obs, miss, mask, 3
     )
     print(
         f"bias check: kept {kept.size} of {N_SOURCES}; posterior mean of π_on "
-        f"naive {naive_mean:.3f}, corrected {corrected_mean:.3f} (truth {BIAS_ON})"
+        f"naive {naive_mean:.3f} [{naive_lo:.3f}, {naive_hi:.3f}], corrected "
+        f"{corrected_mean:.3f} [{corrected_lo:.3f}, {corrected_hi:.3f}] (truth {BIAS_ON})"
     )
-    assert abs(corrected_mean - BIAS_ON) <= 0.03
-    assert abs(naive_mean - BIAS_ON) > 0.03
+    assert corrected_lo <= BIAS_ON <= corrected_hi
+    assert not naive_lo <= BIAS_ON <= naive_hi
+    assert abs(corrected_mean - BIAS_ON) < abs(naive_mean - BIAS_ON)
