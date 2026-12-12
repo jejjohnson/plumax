@@ -28,6 +28,7 @@ from pyrox_xtreme.point_processes import OnOffRateSource
 from plumax.population import (
     LogLogisticPOD,
     OverpassObservation,
+    fit_persistence,
     log_prob_given_detected,
     log_prob_given_discovery,
 )
@@ -331,71 +332,14 @@ def discovered_records(key, source, times, n_records, n_candidates):
     return obs, detected[kept], index[kept]
 
 
-def fit_duty_cycle(model, times, obs, mask, extra, n_warmup, n_samples, seed=1):
-    """π_on draws of each record: NumPyro's functional NUTS, vmap-ed over the records."""
-    from numpyro.infer import init_to_median
-    from numpyro.infer.hmc import hmc
-    from numpyro.infer.util import initialize_model
-
-    first = jax.tree.map(lambda x: x[0], (obs, mask, extra))
-    init, potential_gen, postprocess_gen, _ = initialize_model(
-        jr.key(0),
-        model,
-        model_args=(times, *first),
-        dynamic_args=True,
-        init_strategy=init_to_median,
-    )
-    init_kernel, sample_kernel = hmc(potential_fn_gen=potential_gen, algo="NUTS")
-
-    def fit(key, record_obs, record_mask, record_extra):
-        args = (times, record_obs, record_mask, record_extra)
-        state = init_kernel(
-            init.z, n_warmup, dense_mass=True, model_args=args, rng_key=key
-        )
-
-        def step(state, _):
-            state = sample_kernel(state, model_args=args)
-            return state, state.z
-
-        _, draws = jax.lax.scan(step, state, None, length=n_warmup + n_samples)
-        draws = jax.tree.map(lambda x: x[n_warmup:], draws)
-        values = jax.vmap(postprocess_gen(*args))(draws)
-        return values["a"] / (values["a"] + values["b"])
-
-    keys = jr.split(jr.key(seed), obs.shape[0])
-    return jax.jit(jax.vmap(fit))(keys, obs, mask, extra)
-
-
-def onoff_priors():
-    import numpyro
-    import numpyro.distributions as dist
-
-    a = numpyro.sample("a", dist.LogNormal(jnp.log(A), 1.0))
-    b = numpyro.sample("b", dist.LogNormal(jnp.log(B), 1.0))
-    w = numpyro.sample("w", dist.Dirichlet(jnp.ones(len(LEVEL_PROBS))))
-    return make_source(a, b, w)
-
-
-def discovery_model(times, obs, mask, discovery):
-    import numpyro
-
-    source = onoff_priors()
-    index, detected = discovery
-    numpyro.factor(
-        "log_lik",
-        log_prob_given_discovery(
-            source, times, obs, mask, discovery_index=index, detected=detected
-        ),
-    )
-
-
 @pytest.mark.validation
 def test_gate_p_coverage_of_the_duty_cycle_given_discovery():
     """90 % intervals on π_on cover the truth in at least 50 of 60 discovered records.
 
     Each record is a year of overpasses every 2.5 days, 60 % valid, kept only
     when its discovery look (in the first 90 days) is a valid detection, and
-    fitted with the likelihood conditioned on that discovery. At nominal
+    fitted with the likelihood conditioned on that discovery, through
+    ``fit_persistence``. At nominal
     coverage the count is Binomial(60, 0.9), mean 54, sd 2.3. The first run
     (seed 2026) covered 51 of 60.
     """
@@ -405,10 +349,19 @@ def test_gate_p_coverage_of_the_duty_cycle_given_discovery():
         jr.key(2026), truth, times, N_RECORDS, 2000
     )
     mask = jnp.ones((N_RECORDS, YEAR_LOOKS), dtype=bool)
-    pi_on = fit_duty_cycle(
-        discovery_model, times, obs, mask, (index, detected), N_WARMUP, N_SAMPLES
+    # the prior of the first run, now PersistencePrior's defaults: a ~ LN(ln 1/18, 1), b ~ LN(ln 1/2, 1)
+    fit = fit_persistence(
+        jnp.broadcast_to(times, mask.shape),
+        obs,
+        mask,
+        detected,
+        index,
+        levels_kg_h=truth.levels_kg_h,
+        num_warmup=N_WARMUP,
+        num_samples=N_SAMPLES,
+        key=jr.key(1),
     )
-    lo, hi = jnp.quantile(pi_on, jnp.array([0.05, 0.95]), axis=1)
+    lo, hi = fit.pi_on_lo, fit.pi_on_hi
     truth_on = A / (A + B)
     covered = int(jnp.sum((lo <= truth_on) & (hi >= truth_on)))
     print(
