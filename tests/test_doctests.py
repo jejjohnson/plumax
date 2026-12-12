@@ -32,6 +32,7 @@ DOCTESTED_MODULES = (
     "plumax.obs._src.ingest",
     "plumax.population._src.marks",
     "plumax.population._src.observation",
+    "plumax.population._src.persistence_fit",
     "plumax.population._src.processes",
     "plumax.priors._src.background",
 )

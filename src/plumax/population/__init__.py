@@ -25,6 +25,8 @@ products:
 * :mod:`~plumax.population.selection` — selection-corrected likelihoods of an
   overpass record, conditioned on the discovery detection or on at least one
   detection.
+* :mod:`~plumax.population.persistence_fit` — π_on of an on–off source from its
+  overpass records, by NUTS on the likelihood conditioned on each discovery.
 * :mod:`~plumax.population.persistency` — V.C wait time, occurrence probability
   and expected count of a fitted intensity, with their posterior samples.
 * :mod:`~plumax.population.paradox` — V.D missing-mass paradox Monte Carlo.
@@ -97,6 +99,11 @@ from plumax.population.paradox import (
     lognormal_pdf,
     run_scenario_grid,
     simulate_paradox,
+)
+from plumax.population.persistence_fit import (
+    PersistenceFit,
+    PersistencePrior,
+    fit_persistence,
 )
 from plumax.population.persistency import (
     conditional_occurrence_probability,
@@ -205,6 +212,8 @@ __all__ = [
     "ParadoxResult",
     "PerEventPosterior",
     "PeriodicBatchIntensity",
+    "PersistenceFit",
+    "PersistencePrior",
     "PoissonRatePosterior",
     "PowerLawMark",
     "ProbitPOD",
@@ -233,6 +242,7 @@ __all__ = [
     "expected_wait_time",
     "fit_inhomogeneous_intensity",
     "fit_lognormal_size_distribution",
+    "fit_persistence",
     "fit_poisson_rate",
     "fit_size_distribution_iw",
     "load_pod_calibrations",

@@ -92,6 +92,7 @@ Library code is not jitted inside: a function or module stays un-jitted, and the
 
 - `lagrangian.FootprintSimulator` compiles its case map (`_receptor_footprints` of the case's wind) with `jax.jit` at construction, since `step` hashes the NumPy context into the particle seed.
 - `geo.CrossSectionalFlux` compiles its transect core (`_transect_table`, the rules, trace plans, fluxes and read pixels of all transects under one `jax.vmap`) with `jax.jit`, since it reads GeoArrays and NumPy masks; it compiles once per scene shape and node count.
+- `population.fit_persistence` compiles its NUTS chains (one per record, under `jax.vmap`) with `jax.jit` once per call, since NumPyro's `initialize_model` traces the model eagerly on the first record and the chains then run as one `lax.scan`.
 - `lagrangian.ensemble_footprints` maps every member wind through one module-level `eqx.filter_jit` of `_receptor_footprints`, since it reads the receptors with NumPy and loops over a Python list of winds; members of one wind structure share one compilation.
 
 The `@jit` and `eqx.filter_jit` decorators in `gauss_plume`, `gauss_puff` and `les_fvm` predate this rule and are not a pattern to copy.
