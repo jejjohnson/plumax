@@ -1,0 +1,413 @@
+{
+ "$defs": {
+  "Candidate": {
+   "description": "One plume the chain kept: its outline, its origin and its marks (``PlumeMarks``).",
+   "properties": {
+    "geometry": {
+     "additionalProperties": true,
+     "description": "GeoJSON outline (lon, lat), or a Point",
+     "title": "Geometry",
+     "type": "object"
+    },
+    "origin": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "GeoJSON Point of the source",
+     "title": "Origin"
+    },
+    "marks": {
+     "$ref": "#/$defs/PlumeMarks"
+    },
+    "location_id": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "The watch area it lies in, if any",
+     "title": "Location Id"
+    },
+    "pixel_size_m": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pixel Size M"
+    },
+    "attrs": {
+     "additionalProperties": true,
+     "description": "Vetting scores and the like",
+     "title": "Attrs",
+     "type": "object"
+    }
+   },
+   "required": [
+    "geometry",
+    "marks"
+   ],
+   "title": "Candidate",
+   "type": "object"
+  },
+  "Look": {
+   "description": "One watch area seen in the scene, with or without a plume: what persistence counts.",
+   "properties": {
+    "location_id": {
+     "title": "Location Id",
+     "type": "integer"
+    },
+    "valid_fraction": {
+     "description": "Share of the area's pixels usable",
+     "maximum": 1,
+     "minimum": 0,
+     "title": "Valid Fraction",
+     "type": "number"
+    },
+    "invalid_reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Why the look is unusable (cloud, glint, edge of swath, …)",
+     "title": "Invalid Reason"
+    },
+    "detection_limit": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Smallest flux this look could see here, kg h⁻¹",
+     "title": "Detection Limit"
+    },
+    "pixel_size_m": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pixel Size M"
+    },
+    "conditions": {
+     "additionalProperties": true,
+     "description": "Wind u₁₀, v₁₀ (m s⁻¹), albedo and the like",
+     "title": "Conditions",
+     "type": "object"
+    }
+   },
+   "required": [
+    "location_id",
+    "valid_fraction"
+   ],
+   "title": "Look",
+   "type": "object"
+  },
+  "RecipeRef": {
+   "description": "The chain that ran: h_chain = SHA-256(h_pre ‖ h_model ‖ h_post ‖ h(κ)), and its parts.",
+   "properties": {
+    "content_hash": {
+     "description": "h_chain, hex",
+     "maxLength": 64,
+     "minLength": 64,
+     "title": "Content Hash",
+     "type": "string"
+    },
+    "definition": {
+     "additionalProperties": true,
+     "description": "The parts' hashes and names: h_pre, h_model, h_post",
+     "title": "Definition",
+     "type": "object"
+    },
+    "params": {
+     "additionalProperties": true,
+     "description": "κ, the chain's settings",
+     "title": "Params",
+     "type": "object"
+    },
+    "model_kind": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "The detector's kind in its registry",
+     "title": "Model Kind"
+    },
+    "model_hash": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "The detector's registry hash",
+     "title": "Model Hash"
+    }
+   },
+   "required": [
+    "content_hash"
+   ],
+   "title": "RecipeRef",
+   "type": "object"
+  },
+  "SnapshotRef": {
+   "description": "A pinned version of a data repository: an Icechunk repository and one of its snapshots.",
+   "properties": {
+    "repo": {
+     "description": "The repository URI, e.g. s3://bucket/emit-scenes",
+     "title": "Repo",
+     "type": "string"
+    },
+    "snapshot_id": {
+     "description": "The snapshot the chain read or wrote",
+     "title": "Snapshot Id",
+     "type": "string"
+    },
+    "group": {
+     "description": "The array group inside it, e.g. the granule id",
+     "title": "Group",
+     "type": "string"
+    }
+   },
+   "required": [
+    "repo",
+    "snapshot_id",
+    "group"
+   ],
+   "title": "SnapshotRef",
+   "type": "object"
+  },
+  "PlumeMarks": {
+   "description": "What one trace-gas plume detection measures.\n\nA plume can be detected before it is quantified, so the flux is optional;\nan unquantified plume ranks as if Q̂ = Q_ref in the queue.",
+   "properties": {
+    "q_kg_h": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Flux estimate Q̂, kg h⁻¹",
+     "title": "Q Kg H"
+    },
+    "q_sigma_kg_h": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Flux uncertainty σ_Q, kg h⁻¹",
+     "title": "Q Sigma Kg H"
+    },
+    "p": {
+     "description": "Calibrated probability the plume is real",
+     "maximum": 1,
+     "minimum": 0,
+     "title": "P",
+     "type": "number"
+    },
+    "viability": {
+     "default": 1.0,
+     "description": "Scene viability v_d",
+     "maximum": 1,
+     "minimum": 0,
+     "title": "Viability",
+     "type": "number"
+    },
+    "wind_u_m_s": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Eastward wind u₁₀, m s⁻¹",
+     "title": "Wind U M S"
+    },
+    "wind_v_m_s": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Northward wind v₁₀, m s⁻¹",
+     "title": "Wind V M S"
+    },
+    "wind_speed_m_s": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Wind speed |u₁₀|, m s⁻¹",
+     "title": "Wind Speed M S"
+    },
+    "total_emission_t": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Total mass of a transient event, t",
+     "title": "Total Emission T"
+    },
+    "total_emission_sigma_t": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Its uncertainty, t",
+     "title": "Total Emission Sigma T"
+    }
+   },
+   "required": [
+    "p"
+   ],
+   "title": "PlumeMarks",
+   "type": "object"
+  }
+ },
+ "description": "Everything one chain run over one scene produced that geoapps records.",
+ "properties": {
+  "scene_id": {
+   "description": "The granule id, e.g. EMIT_L1B_RAD_001_20260901T170512_…",
+   "title": "Scene Id",
+   "type": "string"
+  },
+  "sensor": {
+   "default": "EMIT (NASA)",
+   "title": "Sensor",
+   "type": "string"
+  },
+  "observed_at": {
+   "format": "date-time",
+   "title": "Observed At",
+   "type": "string"
+  },
+  "stac_item_id": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "title": "Stac Item Id"
+  },
+  "recipe": {
+   "$ref": "#/$defs/RecipeRef"
+  },
+  "scene": {
+   "$ref": "#/$defs/SnapshotRef",
+   "description": "The pinned L1B the chain read"
+  },
+  "evidence": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/SnapshotRef"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "description": "Where the chain wrote its evidence arrays (enhancement, masks)"
+  },
+  "looks": {
+   "items": {
+    "$ref": "#/$defs/Look"
+   },
+   "title": "Looks",
+   "type": "array"
+  },
+  "candidates": {
+   "items": {
+    "$ref": "#/$defs/Candidate"
+   },
+   "title": "Candidates",
+   "type": "array"
+  }
+ },
+ "required": [
+  "scene_id",
+  "observed_at",
+  "recipe",
+  "scene",
+  "looks"
+ ],
+ "title": "SceneResult",
+ "type": "object"
+}

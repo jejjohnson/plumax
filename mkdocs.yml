@@ -102,6 +102,7 @@ nav:
       - Calibration harnesses: population_validation.md
   - Plume vetting: vetting.md
   - Plume operators (geo): geo.md
+  - Pipelines: pipelines.md
   - pipekit integration:
       - Operators: operators.md
       - Adapters: adapters.md
