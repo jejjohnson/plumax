@@ -33,6 +33,7 @@ NumPyro. Radiative transfer, the matched filter and the 3D-Var retrieval are in 
 | V | [Population](population.md) | source populations and forecasting |
 | - | [Plume vetting](vetting.md) | `vet_candidate`, `select_seeds`, `background_pool`, `null_masks`, `null_pvalue` on radtrax's absorption-shape test |
 | - | [Plume operators (geo)](geo.md) | `PlumeMask`, `PlumeFootprint`, `IMEEstimate`, `CrossSectionalFlux`, `ColumnToMass` and five more, and `PlumeVetting`, on GeoArrays, behind `[geo]` |
+| - | [Pipelines](pipelines.md) | `EmitPlumes`: the EMIT methane chain v1, from a gridded radiance scene to the plumes kept, a look per watch area and the chain's hashes, behind `[geo]` |
 | - | [Operators](operators.md) · [Adapters](adapters.md) | `pipekit` integration |
 
 ## Package overview

@@ -21,6 +21,8 @@ Sub-packages
                      that feeds it to the Eulerian solver as wind.
 - ``obs``          : satellite L2 methane products (TROPOMI, EMIT, GHGSat)
                      as ``coupled.Instrument``s with observed enhancements.
+- ``pipelines``    : packaged chains of operators: ``EmitPlumes``, the EMIT
+                     methane chain v1, behind the ``[geo]`` extra.
 - ``population``   : source-population products assembled from per-event
                      posteriors: catalogs, point processes, size
                      distributions (Tier V).
@@ -47,6 +49,7 @@ from plumax import (
     les_fvm,
     met,
     obs,
+    pipelines,
     population,
     priors,
     vetting,
@@ -64,6 +67,7 @@ __all__ = [
     "les_fvm",
     "met",
     "obs",
+    "pipelines",
     "population",
     "priors",
     "vetting",

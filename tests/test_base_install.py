@@ -144,7 +144,7 @@ def test_no_geo_carrier_without_extra():
     result = _run(
         """
         import sys
-        import plumax, plumax.geo
+        import plumax, plumax.geo, plumax.pipelines
         loaded = {m.partition(".")[0] for m in sys.modules}
         assert not loaded & {"geoops", "georeader", "geotoolz"}, loaded
         """
@@ -161,6 +161,24 @@ def test_geo_operator_without_extra_names_it():
         from plumax.errors import MissingExtraError
         try:
             from plumax.geo import PlumeMask
+        except MissingExtraError as exc:
+            assert "plumax[geo]" in str(exc), exc
+        else:
+            raise AssertionError("no MissingExtraError")
+        """
+    )
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.slow
+def test_pipeline_without_extra_names_it():
+    result = _run(
+        """
+        block("geoops", "georeader")
+        import plumax
+        from plumax.errors import MissingExtraError
+        try:
+            from plumax.pipelines import EmitPlumes
         except MissingExtraError as exc:
             assert "plumax[geo]" in str(exc), exc
         else:
