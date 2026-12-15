@@ -1,0 +1,42 @@
+name: Environments
+
+# What plumax does installed alone, without the development environment around it. ci.yml
+# tests the development environment.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  scope:
+    uses: ./.github/workflows/stack-top.yml
+    permissions:
+      contents: read
+      pull-requests: read
+
+  # Gate P5: `pip install plumax` (no extras) pulls in no geo carrier, and
+  # every plumax module imports without the optional dependencies.
+  base-install:
+    name: base install
+    needs: scope
+    if: needs.scope.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - name: Install plumax without extras into a fresh venv
+        run: |
+          uv venv /tmp/base
+          VIRTUAL_ENV=/tmp/base uv pip install .
+      - name: Check gate P5
+        run: /tmp/base/bin/python scripts/check_base_install.py

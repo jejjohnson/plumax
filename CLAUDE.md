@@ -21,11 +21,12 @@ inference → amortized predictor). The full roadmap lives in
 
 ```bash
 make install              # Install all deps (uv sync --all-groups) + pre-commit hooks
-make test                 # Fast tests only: uv run pytest -n 4 --dist loadfile
-make test-slow            # Only the tests marked slow
-make test-validation      # Only the tests marked validation (nightly in CI, 2 workers)
-make test-all             # Everything: fast, slow and validation
-make test-cov             # Fast and slow, with the 80 % coverage gate
+make test                 # The unit tier: unmarked tests, no coverage
+make test-docs            # The tests that read a README, a page or a notebook
+make test-extended        # The slow and integration tests (CI runs them after the merge)
+make test-validation      # Only the tests marked validation (weekly in CI, 2 workers)
+make test-all             # Every tier
+make test-cov             # Every test but validation, with the 80 % coverage gate
 make format               # Auto-fix: ruff format . && ruff check --fix .
 make lint                 # Lint code: ruff check .
 make typecheck            # Type check: ty check src/plumax
@@ -38,13 +39,26 @@ make docs-serve           # Build, then serve the assembled site at :8000
 
 ```bash
 uv run pytest tests/gauss_plume/test_plume.py::test_name -v
-uv run pytest tests/gauss_plume/test_plume.py -m "not validation" -v   # include slow tests
+uv run pytest tests/gauss_plume/test_plume.py -v   # every test of the file, slow ones included
 uv run pytest tests/population/test_validation.py -m validation -v    # only validation tests
 ```
 
-Plain `pytest` skips tests marked `slow` and `validation`. A `validation` test is statistical validation or anything else too long for every PR: mark it `validation` alone, not `slow` as well, so `-m slow` stays free of it. CI runs that tier nightly on main and on `workflow_dispatch` (`.github/workflows/validation.yml`), never on a PR.
+The tiers, their names and the workflows are the same in every repository of the stack; the rules are in geostack's [testing strategy](https://github.com/jejjohnson/geostack/blob/main/docs/design/testing_strategy.md).
 
-An unmarked test must stay fast. CI's fast job sets `PLUMAX_FAST_BUDGET=5`, and `tests/conftest.py` then fails any unmarked test whose call takes longer than that many seconds. Shrink such a test, or mark it `slow` if it is deterministic and `validation` if it is statistical. Set the variable locally to run the same check.
+- **Unmarked (unit):** offline, deterministic, at most 5 s. CI fails an unmarked test that takes longer when the pull request changes its file, and lists the others in the job summary, because the first test to need a compiled JAX function pays for it.
+- **`@pytest.mark.docs`:** reads a README, a docs page, a notebook or a skill card. A docs-only pull request runs only these, so CI fails an unmarked test that opens such a file.
+- **`@pytest.mark.slow`:** correct but over 5 s. Make it smaller first.
+- **`@pytest.mark.integration`:** an end-to-end workflow, or several stack libraries together.
+- **`@pytest.mark.validation`:** statistical validation or a comparison with a reference outside the repository. Mark it `validation` alone, not `slow` as well, so `-m slow` stays free of it.
+
+| Event | Tiers |
+|---|---|
+| Pull request | unit and docs, by what changed |
+| Pull request with the `ci:full` label | slow and integration too |
+| Push to main, or `gh workflow run ci.yml --ref <branch>` | unit, docs, slow, integration |
+| Weekly (`full-tests.yml`) | all, validation included, on the lowest and the newest Python |
+
+Plain `pytest` runs every test, because the default carries no marker filter; `make test` selects the unit tier the way CI does. `uv run --script .github/scripts/ci.py plan origin/main` shows what a branch would run. What differs from other repositories goes in `[tool.geostack.ci]` in `pyproject.toml`; `ci.yml` and the `ci*.py` scripts are synced from pypackage_template and are never edited here.
 
 ### Pre-commit checklist (all four must pass)
 

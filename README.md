@@ -283,11 +283,12 @@ make install      # uv sync --all-groups + pre-commit hooks
 | Command | Description |
 |---|---|
 | `make install` | Install all dependency groups + pre-commit hooks |
-| `make test` | Run the fast tests (everything not marked `slow` or `validation`) |
-| `make test-slow` | Run only the tests marked `slow` |
-| `make test-validation` | Run only the tests marked `validation`: statistical validation and other tests too long for every PR, which CI runs nightly on main |
-| `make test-all` | Run everything: fast, slow and validation |
-| `make test-cov` | Run the fast and slow tests with the 80 % coverage gate |
+| `make test` | Run the unit tier: unmarked tests, no coverage |
+| `make test-docs` | Run the tests that read a README, a page or a notebook |
+| `make test-extended` | Run the slow and integration tests, which CI runs after the merge |
+| `make test-validation` | Run only the tests marked `validation`: statistical validation and other tests too long for every PR, which CI runs weekly |
+| `make test-all` | Run every tier |
+| `make test-cov` | Run every test but validation with the 80 % coverage gate |
 | `make lint` / `make format` | Lint / format with ruff (entire repo) |
 | `make typecheck` | Type-check `src/plumax` with ty |
 | `make docs` / `make docs-serve` | Build (and preview) the docs: mystmd prose + MkDocs API reference |
