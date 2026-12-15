@@ -271,7 +271,7 @@ assume methane and are the work left to make that true everywhere:
 # Prerequisites: uv (https://github.com/astral-sh/uv)
 git clone https://github.com/jejjohnson/plumax.git
 cd plumax
-make install      # uv sync --all-groups + pre-commit hooks
+uv run poe install      # uv sync --all-groups + pre-commit hooks
 ```
 
 - The core install pulls JAX, xarray, diffrax/Equinox, einx, gridax, tracerax, diagnostix, gaussx-linalg, gaussx-infer, optimistix, pipekit and radtrax.
@@ -282,16 +282,16 @@ make install      # uv sync --all-groups + pre-commit hooks
 
 | Command | Description |
 |---|---|
-| `make install` | Install all dependency groups + pre-commit hooks |
-| `make test` | Run the unit tier: unmarked tests, no coverage |
-| `make test-docs` | Run the tests that read a README, a page or a notebook |
-| `make test-extended` | Run the slow and integration tests, which CI runs after the merge |
-| `make test-validation` | Run only the tests marked `validation`: statistical validation and other tests too long for every PR, which CI runs weekly |
-| `make test-all` | Run every tier |
-| `make test-cov` | Run every test but validation with the 80 % coverage gate |
-| `make lint` / `make format` | Lint / format with ruff (entire repo) |
-| `make typecheck` | Type-check `src/plumax` with ty |
-| `make docs` / `make docs-serve` | Build (and preview) the docs: mystmd prose + MkDocs API reference |
+| `uv run poe install` | Install all dependency groups + pre-commit hooks |
+| `uv run poe test` | Run the unit tier: unmarked tests, no coverage |
+| `uv run poe test-docs` | Run the tests that read a README, a page or a notebook |
+| `uv run poe test-extended` | Run the slow and integration tests, which CI runs after the merge |
+| `uv run poe test-validation` | Run only the tests marked `validation`: statistical validation and other tests too long for every PR, which CI runs weekly |
+| `uv run poe test-all` | Run every tier |
+| `uv run poe test-cov` | Run every test but validation with the 80 % coverage gate |
+| `uv run poe lint` / `uv run poe format` | Lint / format with ruff (entire repo) |
+| `uv run poe typecheck` | Type-check `src/plumax` with ty |
+| `uv run poe docs` / `uv run poe docs-serve` | Build (and preview) the docs: mystmd prose + Zensical API reference |
 
 The pre-commit checklist (tests, `ruff check .`, `ruff format --check .`,
 `ty check src/plumax`) must pass before every commit.

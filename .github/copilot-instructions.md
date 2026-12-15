@@ -7,20 +7,20 @@
 - **Core stack**: JAX, NumPyro, diffrax/equinox, xarray
 - **Layout**: `src/` layout (`src/plumax/`)
 - **Testing**: pytest
-- **Docs**: mystmd (prose) + MkDocs Material/mkdocstrings (API reference), assembled by `scripts/build_docs.py`
+- **Docs**: mystmd (prose) + Zensical/mkdocstrings (API reference), assembled by `scripts/build_docs.py`
 
 ## Build & Test Commands
 
 ```bash
-make install     # Install all dependencies (uv sync --all-groups)
-make test        # Run the unit tier (uv run --script .github/scripts/ci.py run unit)
-make test-docs   # Run the tests that read docs
-make test-validation  # Run the statistical validation tier (weekly in CI)
-make lint        # Lint code (ruff check)
-make format      # Format code (ruff format + ruff check --fix)
-make typecheck   # Type check (ty check)
-make precommit   # Run pre-commit on all files
-make docs-serve  # Build + serve the docs site locally
+uv run poe install     # Install all dependencies (uv sync --all-groups)
+uv run poe test        # Run the unit tier (uv run --script .github/scripts/ci.py run unit)
+uv run poe test-docs   # Run the tests that read docs
+uv run poe test-validation  # Run the statistical validation tier (weekly in CI)
+uv run poe lint        # Lint code (ruff check)
+uv run poe format      # Format code (ruff format + ruff check --fix)
+uv run poe typecheck   # Type check (ty check)
+uv run poe precommit   # Run pre-commit on all files
+uv run poe docs-serve  # Build + serve the docs site locally
 ```
 
 ## Before Every Commit — Mandatory Checklist
@@ -49,7 +49,7 @@ uv run --group typecheck ty check src/plumax
 |------|---------|
 | `src/plumax/` | Main package source code |
 | `tests/` | Test suite |
-| `docs/` | Documentation (mystmd prose + MkDocs API in `docs/api/`) |
+| `docs/` | Documentation (mystmd prose + Zensical API in `docs/api/`) |
 | `notebooks/` | Jupyter notebooks |
 | `scripts/` | Example scripts |
 

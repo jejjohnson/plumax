@@ -57,7 +57,7 @@ No separate `images/` directory — figures live inside the `.ipynb` cell output
    entry:
 
    ```bash
-   make docs
+   uv run poe docs
    ```
 
    This builds both halves of the site, assembles them, and verifies that
@@ -244,7 +244,7 @@ The `[docs]` dependency group pulls in `watermark`, so under the documented auth
 
 ## Markdown Paragraph Wrapping
 
-**Each paragraph in a `# %% [markdown]` block must be a single long line.** Do not soft-wrap paragraph text across multiple `#` lines. jupytext preserves source newlines as soft breaks, which mkdocs-jupyter renders as awkward visual breaks.
+**Each paragraph in a `# %% [markdown]` block must be a single long line.** Do not soft-wrap paragraph text across multiple `#` lines. jupytext preserves source newlines as soft breaks, which mystmd renders as awkward visual breaks.
 
 Right:
 
@@ -280,7 +280,7 @@ Display:
 $$f(x) = \sum_{i=1}^{N} w_i \phi_i(x)$$
 ```
 
-MathJax is configured in `mkdocs.yml` — both inline and display math render in the docs.
+mystmd renders both inline and display math in the docs with KaTeX.
 
 ## Checklist for New Notebooks
 
@@ -297,7 +297,7 @@ MathJax is configured in `mkdocs.yml` — both inline and display math render in
 - [ ] `.py` deleted; `.ipynb` with embedded outputs committed
 - [ ] Listed in the `toc` in `docs/myst.yml`
 - [ ] Basename unique across `docs/`
-- [ ] `make docs` passes (both halves build, all links resolve)
+- [ ] `uv run poe docs` passes (both halves build, all links resolve)
 - [ ] Every numeric claim in the prose matches the executed output — if a cell
       prints a table, the paragraph describing it must agree with the numbers
       actually printed, not the ones you expected
