@@ -61,7 +61,7 @@ check-env-%:
 # ---------------------------------------------------------------------------
 # Phony declarations
 # ---------------------------------------------------------------------------
-.PHONY: help install lint format typecheck test test-slow test-all test-cov \
+.PHONY: help install lint format typecheck test test-docs test-extended test-all test-cov \
         precommit build clean version docs docs-check docs-api docs-serve
 
 .DEFAULT_GOAL := help
@@ -127,28 +127,33 @@ typecheck: ## 🔬 Type-check with ty
 ##@ Testing
 # ===========================================================================
 
-test: ## 🧪 Run the fast tests (everything not marked slow or validation)
-	@printf "$(YELLOW)>>> Running fast tests...$(RESET)\n"
-	uv run pytest -n 4 --dist loadfile
-	@printf "$(GREEN)>>> ✅ Tests passed!$(RESET)\n"
+test: ## 🧪 Run the unit tier: unmarked tests, no coverage
+	@printf "$(YELLOW)>>> Running the unit tests...$(RESET)\n"
+	uv run --script .github/scripts/ci.py run unit
+	@printf "$(GREEN)>>> ✅ Passed!$(RESET)\n"
 
-test-slow: ## 🐢 Run only the tests marked slow
-	@printf "$(YELLOW)>>> Running slow tests...$(RESET)\n"
-	uv run pytest -n 4 --dist loadfile -m slow
-	@printf "$(GREEN)>>> ✅ Tests passed!$(RESET)\n"
+test-docs: ## 📚 Run the tests that read a README, a page or a notebook
+	@printf "$(YELLOW)>>> Running the docs tests...$(RESET)\n"
+	uv run --script .github/scripts/ci.py run docs
+	@printf "$(GREEN)>>> ✅ Passed!$(RESET)\n"
 
-test-validation: ## 🔬 Run only the tests marked validation (statistical, nightly in CI)
+test-extended: ## 🐢 Run the slow and integration tests (CI runs them after the merge)
+	@printf "$(YELLOW)>>> Running the extended tests...$(RESET)\n"
+	uv run --script .github/scripts/ci.py run extended
+	@printf "$(GREEN)>>> ✅ Passed!$(RESET)\n"
+
+test-all: ## 🧪 Run every tier, validation included
+	@printf "$(YELLOW)>>> Running every test...$(RESET)\n"
+	uv run --script .github/scripts/ci.py run all
+	@printf "$(GREEN)>>> ✅ Passed!$(RESET)\n"
+
+test-validation: ## 🔬 Run only the tests marked validation (statistical, weekly in CI)
 	@printf "$(YELLOW)>>> Running validation tests...$(RESET)\n"
 	uv run pytest -n 2 --dist loadfile -m validation
 	@printf "$(GREEN)>>> ✅ Tests passed!$(RESET)\n"
 
-test-all: ## 🧪 Run everything: fast, slow and validation
-	@printf "$(YELLOW)>>> Running all tests...$(RESET)\n"
-	uv run pytest -n 4 --dist loadfile -m ""
-	@printf "$(GREEN)>>> ✅ Tests passed!$(RESET)\n"
-
-test-cov: ## 📊 Run the fast and slow tests with a coverage report, as CI's full job does
-	@printf "$(YELLOW)>>> Running fast and slow tests with coverage...$(RESET)\n"
+test-cov: ## 📊 Run every test but validation with a coverage report
+	@printf "$(YELLOW)>>> Running the tests with coverage...$(RESET)\n"
 	uv run pytest -n 4 --dist loadfile -m "not validation" --cov=src/plumax --cov-report=term-missing --cov-report=xml:coverage.xml
 	@printf "$(GREEN)>>> ✅ Coverage report generated!$(RESET)\n"
 

@@ -121,3 +121,5 @@ public/
 
 # Claude Code agent worktrees (transient, auto-cleaned)
 .claude/worktrees/
+ci-reports/
+.jax-cache/

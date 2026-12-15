@@ -13,8 +13,9 @@
 
 ```bash
 make install     # Install all dependencies (uv sync --all-groups)
-make test        # Run the fast tests (uv run pytest -n 4 --dist loadfile)
-make test-validation  # Run the statistical validation tier (nightly on main in CI)
+make test        # Run the unit tier (uv run --script .github/scripts/ci.py run unit)
+make test-docs   # Run the tests that read docs
+make test-validation  # Run the statistical validation tier (weekly in CI)
 make lint        # Lint code (ruff check)
 make format      # Format code (ruff format + ruff check --fix)
 make typecheck   # Type check (ty check)

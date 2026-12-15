@@ -175,7 +175,7 @@ override-dependencies = [
     "functax @ git+https://github.com/jejjohnson/functax@v0.0.18",
     # radtrax v0.2.4 (plumax#487) requires argminax v0.1.1, radiomax v0.0.16
     # and geophysix v0.0.12, where vardax v0.3.10 still sources argminax
-    # v0.0.4, geotoolz 543ad57 radiomax v0.0.13, and diagnostix v0.0.8 and
+    # v0.0.4, geotoolz geotoolz-ops-v0.20.1 radiomax v0.0.13, and diagnostix v0.0.8 and
     # geotoolz geophysix v0.0.10; hold the graph on radtrax's three.
     "argminax @ git+https://github.com/jejjohnson/argminax@v0.1.1",
     "radiomax @ git+https://github.com/jejjohnson/radiomax@v0.0.16",
@@ -243,15 +243,15 @@ vardax = { git = "https://github.com/jejjohnson/vardax", tag = "v0.3.10" }
 # `tag =` and `rev =` of one tag as two URLs.
 argminax = { git = "https://github.com/jejjohnson/argminax", rev = "v0.1.1" }
 # The geotoolz packages (the `geo` and `io` extras) are pinned to one geotoolz
-# commit, 543ad57 on main, the releases geotoolz-ops 0.20.1, geotoolz-array
-# 0.6.1, xrtoolz-ops 0.7.2 and xrtoolz-products 0.5.1; their pipekit, radiomax
+# tag, geotoolz-ops-v0.20.1 (543ad57 on main), the releases geotoolz-ops 0.20.1,
+# geotoolz-array 0.6.1, xrtoolz-ops 0.7.2 and xrtoolz-products 0.5.1; their pipekit, radiomax
 # and geophysix pins are overridden above. functax is geoarray's own git dependency; plumax holds it on
 # v0.0.18, the release with functax.transfer (plumax#474), over the v0.0.15
 # that integrix v0.0.17 pins.
-geotoolz-ops = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = "packages/geotoolz-ops", rev = "543ad577824dc28e2997c450e413cc7018c7f7cc" }
-geotoolz-array = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = "packages/geotoolz-array", rev = "543ad577824dc28e2997c450e413cc7018c7f7cc" }
-xrtoolz-ops = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = "packages/xrtoolz-ops", rev = "543ad577824dc28e2997c450e413cc7018c7f7cc" }
-xrtoolz-products = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = "packages/xrtoolz-products", rev = "543ad577824dc28e2997c450e413cc7018c7f7cc" }
+geotoolz-ops = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = "packages/geotoolz-ops", tag = "geotoolz-ops-v0.20.1" }
+geotoolz-array = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = "packages/geotoolz-array", tag = "geotoolz-ops-v0.20.1" }
+xrtoolz-ops = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = "packages/xrtoolz-ops", tag = "geotoolz-ops-v0.20.1" }
+xrtoolz-products = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = "packages/xrtoolz-products", tag = "geotoolz-ops-v0.20.1" }
 functax = { git = "https://github.com/jejjohnson/functax", tag = "v0.0.18" }
 
 [dependency-groups]
@@ -373,16 +373,24 @@ unresolved-reference = "ignore"
 unsupported-operator = "ignore"
 
 [tool.pytest.ini_options]
+xfail_strict = true
+strict_markers = true
 testpaths = ["tests"]
-addopts = "-m 'not slow and not validation'"
 markers = [
-    "slow: deterministic and over about 2 s (solves, compiles of a large model, long simulations); skipped by default, run with -m slow, or -m 'not validation' for fast and slow. An unmarked test must stay under the budget CI sets in PLUMAX_FAST_BUDGET",
-    "validation: statistical (coverage, recovery under MCMC, Monte Carlo tolerances) or too long for every PR; skipped by default, runs nightly on main and on workflow_dispatch, run with -m validation, or -m '' for everything",
+    "docs: reads a README, a docs page, a notebook or a skill card",
+    "slow: correct but over the 5 s unit budget; runs after the merge",
+    "integration: an end-to-end workflow, or several stack libraries together; runs after the merge",
+    "validation: compares with a reference outside the repository; runs weekly",
 ]
 filterwarnings = [
     "ignore::DeprecationWarning",
     "ignore::UserWarning",
 ]
+
+# What this repository's CI does differently from the rest of the stack; the
+# options are listed in .github/scripts/ci.py.
+[tool.geostack.ci]
+pytest = ["-n", "auto", "--dist", "loadfile"]
 
 [tool.coverage.run]
 source = ["src/plumax"]
