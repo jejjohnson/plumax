@@ -75,16 +75,16 @@ For multi-step tasks, state a brief plan:
 
 **All agents must** verify that every one of the following passes before creating a commit or reporting progress. No exceptions.
 
-1. **Tests** – `make test` and `make test-docs` (the unit and docs tiers) must have 0 failures. A pull request runs only those two tiers; the tests marked `slow` or `integration` run after the merge, or on a pull request with the `ci:full` label, and `make test-extended` runs them locally. Tests marked `validation` run weekly: `make test-validation` runs them, and `make test-all` runs every tier.
-2. **Lint** – `uv run --group lint ruff check .` (or `make lint`) must report no issues.
+1. **Tests** – `uv run poe test` and `uv run poe test-docs` (the unit and docs tiers) must have 0 failures. A pull request runs only those two tiers; the tests marked `slow` or `integration` run after the merge, or on a pull request with the `ci:full` label, and `uv run poe test-extended` runs them locally. Tests marked `validation` run weekly: `uv run poe test-validation` runs them, and `uv run poe test-all` runs every tier.
+2. **Lint** – `uv run --group lint ruff check .` (or `uv run poe lint`) must report no issues.
 3. **Format** – `uv run --group lint ruff format --check .` must report no files to reformat.
-4. **Type checks** – `uv run --group typecheck ty check src/plumax` (or `make typecheck`) must report no errors in changed files.
+4. **Type checks** – `uv run --group typecheck ty check src/plumax` (or `uv run poe typecheck`) must report no errors in changed files.
 
 > **Common pitfall**: Running `ruff check src/plumax/` instead of `ruff check .` misses lint errors in `tests/` and `scripts/`. CI runs `ruff check .` on the entire repo — always use `.` (repo root), not a subdirectory.
 
 ## Development Environment
 
-**IMPORTANT**: Always use `uv run` when running Python tools or scripts (e.g., `pytest`, `python`, `ruff`, `ty`, `mkdocs`, `pre-commit`) so they run in the project environment. You do **not** need `uv run` for non-Python shell commands (e.g., `git`, `ls`, `cat`). Do NOT use the system Python directly.
+**IMPORTANT**: Always use `uv run` when running Python tools or scripts (e.g., `pytest`, `python`, `ruff`, `ty`, `zensical`, `pre-commit`) so they run in the project environment. You do **not** need `uv run` for non-Python shell commands (e.g., `git`, `ls`, `cat`). Do NOT use the system Python directly.
 
 ## Compilation
 
@@ -160,12 +160,12 @@ Plans and design documents go in `.plans/` (gitignored, never committed). If a p
 
 The docs are built by **two tools** and deployed as one site (see `docs/README.md`):
 **mystmd** builds the prose (home page, design roadmap, theory) from `docs/myst.yml`,
-and **MkDocs + mkdocstrings** builds the API reference from `docs/api/`, mounted at `/reference/`.
+and **Zensical + mkdocstrings** builds the API reference from `docs/api/`, mounted at `/reference/`.
 
-- **Build + verify**: `make docs` (runs `scripts/build_docs.py`: both builds, assembly into `public/`, and a link check across both halves)
-- **Preview**: `make docs-serve` (build, then serve `public/` at :8000)
-- **Validate only**: `make docs-check` (no themed HTML; no network needed for the theme)
-- **API only**: `make docs-api`
+- **Build + verify**: `uv run poe docs` (runs `scripts/build_docs.py`: both builds, assembly into `public/`, and a link check across both halves)
+- **Preview**: `uv run poe docs-serve` (build, then serve `public/` at :8000)
+- **Validate only**: `uv run poe docs-check` (no themed HTML; no network needed for the theme)
+- **API only**: `uv run poe docs-api`
 - **Auto-deploy**: the `pages.yml` workflow deploys on every push to `main`; `docs.yml` builds and link-checks every PR
 
 mystmd is a Node CLI: `npm install -g mystmd`. Prose pages are **MyST Markdown** (`:::{note}`, `::::{tab-set}`, `(label)=`), not MkDocs-Material syntax.

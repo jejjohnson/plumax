@@ -5,20 +5,20 @@ This project's documentation is built by two tools, deployed as one site.
 | Half | Tool | Source | Deployed at |
 |---|---|---|---|
 | Prose: home, design roadmap, theory, notebooks | [mystmd](https://mystmd.org) | `docs/*.md`, `docs/design/`, `docs/theory/`, `docs/notebooks/` | `/` |
-| API reference | MkDocs + mkdocstrings | `docs/api/` | `/reference/` |
+| API reference | Zensical + mkdocstrings | `docs/api/` | `/reference/` |
 
 Build both and assemble them with:
 
 ```bash
-make docs          # build + assemble into public/
-make docs-serve    # assemble, then serve public/ locally
+uv run poe docs          # build + assemble into public/
+uv run poe docs-serve    # assemble, then serve public/ locally
 ```
 
 ## Why the split
 
 mystmd is much better at prose, with real cross-references, first-class notebook execution, exports to PDF/LaTeX and MyST's directive syntax. However, it has no autodoc equivalent, and there is no mature way to render Python docstrings into a MyST site today.
 
-MkDocs + mkdocstrings already does that well, and it publishes a Sphinx-compatible `objects.inv`, which is what mystmd needs to cross-reference *into* it. So each tool does the half it is good at.
+Zensical + mkdocstrings already does that well, and it publishes a Sphinx-compatible `objects.inv`, which is what mystmd needs to cross-reference *into* it. So each tool does the half it is good at.
 
 ## Site-nav URLs must be absolute
 

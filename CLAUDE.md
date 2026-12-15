@@ -10,7 +10,7 @@ forward models and source inversions for any passive tracer, built on JAX
 the carrier-agnostic `Operator` primitives from
 [`pipekit`](https://github.com/jejjohnson/pipekit) and plugs into data
 assimilation via the `pipekit_cycle` protocols. Built with Python 3.12+,
-uv, pytest, mystmd, and MkDocs.
+uv, pytest, mystmd, and Zensical.
 
 The architecture is organised as a five-tier **data-driven modeling
 cycle** (simple model → model-based inference → emulator → emulator-based
@@ -20,19 +20,19 @@ inference → amortized predictor). The full roadmap lives in
 ## Common Commands
 
 ```bash
-make install              # Install all deps (uv sync --all-groups) + pre-commit hooks
-make test                 # The unit tier: unmarked tests, no coverage
-make test-docs            # The tests that read a README, a page or a notebook
-make test-extended        # The slow and integration tests (CI runs them after the merge)
-make test-validation      # Only the tests marked validation (weekly in CI, 2 workers)
-make test-all             # Every tier
-make test-cov             # Every test but validation, with the 80 % coverage gate
-make format               # Auto-fix: ruff format . && ruff check --fix .
-make lint                 # Lint code: ruff check .
-make typecheck            # Type check: ty check src/plumax
-make precommit            # Run pre-commit on all files
-make docs                 # Build both doc halves, assemble into public/, verify links
-make docs-serve           # Build, then serve the assembled site at :8000
+uv run poe install              # Install all deps (uv sync --all-groups) + pre-commit hooks
+uv run poe test                 # The unit tier: unmarked tests, no coverage
+uv run poe test-docs            # The tests that read a README, a page or a notebook
+uv run poe test-extended        # The slow and integration tests (CI runs them after the merge)
+uv run poe test-validation      # Only the tests marked validation (weekly in CI, 2 workers)
+uv run poe test-all             # Every tier
+uv run poe test-cov             # Every test but validation, with the 80 % coverage gate
+uv run poe format               # Auto-fix: ruff format . && ruff check --fix .
+uv run poe lint                 # Lint code: ruff check .
+uv run poe typecheck            # Type check: ty check src/plumax
+uv run poe precommit            # Run pre-commit on all files
+uv run poe docs                 # Build both doc halves, assemble into public/, verify links
+uv run poe docs-serve           # Build, then serve the assembled site at :8000
 ```
 
 ### Running a single test
@@ -58,7 +58,7 @@ The tiers, their names and the workflows are the same in every repository of the
 | Push to main, or `gh workflow run ci.yml --ref <branch>` | unit, docs, slow, integration |
 | Weekly (`full-tests.yml`) | all, validation included, on the lowest and the newest Python |
 
-Plain `pytest` runs every test, because the default carries no marker filter; `make test` selects the unit tier the way CI does. `uv run --script .github/scripts/ci.py plan origin/main` shows what a branch would run. What differs from other repositories goes in `[tool.geostack.ci]` in `pyproject.toml`; `ci.yml` and the `ci*.py` scripts are synced from pypackage_template and are never edited here.
+Plain `pytest` runs every test, because the default carries no marker filter; `uv run poe test` selects the unit tier the way CI does. `uv run --script .github/scripts/ci.py plan origin/main` shows what a branch would run. What differs from other repositories goes in `[tool.geostack.ci]` in `pyproject.toml`; `ci.yml` and the `ci*.py` scripts are synced from pypackage_template and are never edited here.
 
 ### Pre-commit checklist (all four must pass)
 
@@ -123,9 +123,9 @@ The docs are built by **two tools** and deployed as one site — see
 | Half | Tool | Source | Deployed at |
 |---|---|---|---|
 | Prose — home, design roadmap, theory | mystmd | `docs/*.md`, `docs/design/`, `docs/theory/` (toc in `docs/myst.yml`) | `/` |
-| API reference | MkDocs + mkdocstrings | `docs/api/` | `/reference/` |
+| API reference | Zensical + mkdocstrings | `docs/api/` | `/reference/` |
 
-`scripts/build_docs.py` (`make docs`) serves the freshly built `site/` on
+`scripts/build_docs.py` (`uv run poe docs`) serves the freshly built `site/` on
 port 8910 so mystmd can read its `objects.inv`, rewrites those localhost
 URLs to `/reference/`, and fails if any internal link in the assembled site
 — including across the two halves — does not resolve. Its pure functions
