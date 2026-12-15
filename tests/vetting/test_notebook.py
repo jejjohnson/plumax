@@ -53,6 +53,7 @@ def _printed() -> str:
     )
 
 
+@pytest.mark.docs
 def test_the_notebook_defines_no_vetting_name() -> None:
     defined = {
         node.name
@@ -62,6 +63,7 @@ def test_the_notebook_defines_no_vetting_name() -> None:
     assert not defined & (PLUMAX_ALL | RADTRAX | {"_grow", "VettingWindow"})
 
 
+@pytest.mark.docs
 def test_the_notebook_imports_from_plumax_vetting_and_radtrax_absorption() -> None:
     imported: dict[str, set[str]] = {}
     for node in ast.walk(_code()):
@@ -78,12 +80,14 @@ def test_the_notebook_imports_from_plumax_vetting_and_radtrax_absorption() -> No
             assert not names & (PLUMAX_ALL | RADTRAX), module
 
 
+@pytest.mark.docs
 def test_no_stored_output_is_an_error() -> None:
     outputs = [o for c in _cells("code") for o in c.get("outputs", [])]
     assert outputs
     assert all(o["output_type"] != "error" for o in outputs)
 
 
+@pytest.mark.docs
 @pytest.mark.parametrize(
     ("printed", "on_page"),
     [
