@@ -304,7 +304,7 @@ These keep one meaning through the whole series. A bold small letter is a vector
 | --- | --- | --- |
 | $x$, $y$, $z$ | numbers | a place: downwind, across the wind and up, in m |
 | $t$ | a number | time, in s, hours or days as the chapter says |
-| $Q$ | a number | the emission rate: how much gas leaves the source, in kg/h |
+| $Q$ | a number | the emission rate: how much gas leaves the source, in kg/s in every equation and quoted in kg/h, with 1 kg/s = 3,600 kg/h |
 | $\mathbf{q}$ | $(D_q,)$ | the rates of several sources, one entry per source or per patch of ground |
 | $\mathbf{u} = (u, v, w)$, $U$ | $(3,)$, a number | the wind, and its speed, in m s⁻¹ |
 | $C(x, y, z)$ | a number at each place | extra methane in the air, in kg m⁻³ |
@@ -839,7 +839,7 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 - The picture of a pixel: $\mathbf{y} = \boldsymbol{\mu} + \alpha \mathbf{t} + \boldsymbol{\varepsilon}$ with $\boldsymbol{\varepsilon} \sim \mathcal{N}(\mathbf{0}, \boldsymbol{\Sigma})$
 - The score: $\hat{\alpha} = \frac{(\mathbf{y} - \boldsymbol{\mu})^\top \boldsymbol{\Sigma}^{-1} \mathbf{t}}{\mathbf{t}^\top \boldsymbol{\Sigma}^{-1} \mathbf{t}}$
 - Its noise: $\sigma_\alpha = (\mathbf{t}^\top \boldsymbol{\Sigma}^{-1} \mathbf{t})^{-1/2}$
-- The target: $\mathbf{t} = \frac{\partial \ln \mathbf{y}}{\partial \Delta X}$ for faint gas, and a finite step of the light model for strong gas
+- The target: $\mathbf{t} = \boldsymbol{\mu} \odot \frac{\partial \ln \mathbf{y}}{\partial \Delta X}$ for faint gas, or $\frac{\partial \ln \mathbf{y}}{\partial \Delta X}$ alone with the filter run on $\ln \mathbf{y}$, and a finite step of the light model for strong gas
 - Shrinkage: $\boldsymbol{\Sigma}_\gamma = (1 - \gamma) \hat{\boldsymbol{\Sigma}} + \gamma \frac{\text{tr} \hat{\boldsymbol{\Sigma}}}{D_b} \mathbf{I}$
 - The threshold: $\hat{\alpha} > z_\text{fa} \sigma_\alpha$
 
@@ -1059,7 +1059,7 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 - An ensemble: $P(m_i = 1 \mid \mathbf{s}) \approx \frac{1}{K} \sum_{k=1}^{K} \hat{m}^{(k)}_i$
 - An excursion set: $P(z_i > u \text{ for every } i \in \mathcal{R} \mid \mathbf{s})$
 
-**Under the hood.** `PlumeMask` in `plumax.geo` cuts a map at a fixed, percentile or Otsu threshold and keeps the connected pieces above an area. `PlumeContours` and `PlumeFootprint` draw their outlines, and `WindAdvectionCone` makes the cone. In geotoolz, `geoops.segment` has `threshold_mask`, `otsu_threshold`, `merge_nearby_instances` and `mask_nms`, and `geoops.measure` has `label_components` and `skeleton_length`. xrops has `gaussian_smooth` and, in `xrops.metrics`, `mask_iou_matrix` and `match_instances`. Hysteresis, watershed, total variation, morphology and level sets come from scikit-image. geonnax has the `UNet` and BatchEnsemble layers, and pyrox fits ensembles. A network with one mask per plume, Markov random fields on masks and excursion sets are open, and are in [the list at the end](#ftm-build-list).
+**Under the hood.** `PlumeMask` in `plumax.geo` cuts a map at a fixed, percentile or Otsu threshold and keeps the connected pieces above an area. `PlumeContours` and `PlumeFootprint` draw their outlines, and `WindAdvectionCone` makes the cone. In geotoolz, `geoops.segment` has `threshold_mask`, `otsu_threshold`, `merge_nearby_instances` and `mask_nms`, and wraps `Watershed`, `ChanVese` level sets, `RandomWalker` and three kinds of superpixels as operators. `geoops.mask` has `DilateMask`, `ErodeMask`, `remove_small_objects` and `remove_small_holes`, `geoops.restore` has `GaussianDenoise`, `MedianDenoise` and `BilateralDenoise`, and `geoops.measure` has `label_components` and `skeleton_length`. xrops has `gaussian_smooth` and, in `xrops.metrics`, `mask_iou_matrix` and `match_instances`. Hysteresis and total variation come from scikit-image. geonnax has the `UNet` and BatchEnsemble layers, and pyrox fits ensembles. A network with one mask per plume, Markov random fields on masks and excursion sets are open, and are in [the list at the end](#ftm-build-list).
 
 **Derivations.** No page of this site derives them yet. `PlumeMask` follows the conventions of Frankenberg et al. (2016) and Varon et al. (2018), as its docstring says, and Otsu's threshold is from Otsu (1979).
 
