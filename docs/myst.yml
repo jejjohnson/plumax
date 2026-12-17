@@ -64,6 +64,7 @@ project:
     '\op': '\mathrm{#1}'
   toc:
     - file: index.md
+    - file: notebooks/tutorials.md
     - title: Design
       children:
         - file: design/roadmap.md
