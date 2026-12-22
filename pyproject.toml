@@ -58,6 +58,9 @@ dependencies = [
     # sesmax-param holds the forcing les_fvm's sources are (plumax#446):
     # BasisForcing, coefficients times fixed patterns in space and time.
     "sesmax-param>=0.1.0",
+    # sesmax-experiment holds the estimation problem les_fvm's 4D-Var is
+    # (plumax#448): the unknowns and their priors, the whitened cost, the twin.
+    "sesmax-experiment>=0.1.0",
     # gaussx-linalg supplies the structured linear-algebra primitives
     # (BlockDiag, Kronecker, `safe_cholesky`, `symmetrize`) and gaussx-infer the
     # ensemble covariance, Gauss-Hermite points and information diagnostics.
@@ -83,8 +86,8 @@ dependencies = [
     # (ideal-gas number density, column-unit conversions) plumax used to copy.
     "geophysix>=0.0.12",
     # diagnostix finds the boundary-layer height of a column (plumax.met.pbl).
-    # 0.0.7 is on the pipekit tag of the sources below.
-    "diagnostix>=0.0.8",
+    # 0.0.12 is the tag sesmax-experiment sources.
+    "diagnostix>=0.0.12",
     # einx writes reductions, gathers and rearranges with named axes (the
     # house style's replacement for axis= / reshape / indexing tricks).
     "einx>=0.4",
@@ -120,10 +123,10 @@ inference = ["numpyro>=0.21"]
 io = ["xrtoolz-ops", "xrtoolz-products", "pyproj"]
 # Pulled in by the example notebooks (plots).
 notebooks = ["matplotlib", "ipython"]
-# Variational source inversion (Tier II OI, Tier III 3D-Var with a Laplace
-# posterior) through vardax: plumax supplies the source-receptor map, vardax
-# the analysis, and argminax the Laplace posterior at the MAP. Imported lazily,
-# so the base install stays free of both.
+# Variational source inversion through vardax: the Tier II OI and the Tier III
+# Gauss–Newton solves; argminax holds the Laplace posterior at the MAP. Imported
+# lazily, so the base install stays free of vardax (argminax also arrives with
+# radtrax and sesmax-experiment).
 # sesmax-core's own `da` extra (vardax, filterax) holds the window operator that
 # the Tier III forward predicts through.
 assim = ["argminax", "vardax", "sesmax-core[da]"]
@@ -183,13 +186,16 @@ override-dependencies = [
     "functax @ git+https://github.com/jejjohnson/functax@v0.0.18",
     # radtrax v0.2.4 (plumax#487) requires argminax v0.1.1, radiomax v0.0.16
     # and geophysix v0.0.12, where vardax v0.3.10 still sources argminax
-    # v0.0.4, geotoolz geotoolz-ops-v0.20.1 radiomax v0.0.13, and diagnostix v0.0.8 and
+    # v0.0.4, geotoolz geotoolz-ops-v0.20.1 radiomax v0.0.13, and diagnostix and
     # geotoolz geophysix v0.0.10; hold the graph on radtrax's three.
     "argminax @ git+https://github.com/jejjohnson/argminax@v0.1.1",
     "radiomax @ git+https://github.com/jejjohnson/radiomax@v0.0.16",
     "geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.12",
+    # sesmax-experiment v0.1.0 (plumax#448) requires diagnostix v0.0.12, where
+    # xrtoolz-ops v0.7.2 still sources v0.0.8.
+    "diagnostix @ git+https://github.com/jejjohnson/diagnostix@v0.0.12",
     # sesmax-core v0.4.0 (plumax#232) pins gridax v0.4.4 with two extras, and
-    # diagnostix v0.0.8 still sources v0.3.4.
+    # diagnostix v0.0.12 still sources v0.4.3.
     "gridax[jax,pipekit] @ git+https://github.com/jejjohnson/gridax@gridax-v0.4.4#subdirectory=packages/gridax",
     # sesmax-core and gridax name spectraldiffx 0.1.2 by two URL forms; hold one.
     "spectraldiffx @ git+https://github.com/jejjohnson/spectraldiffx.git@0.1.2",
@@ -205,6 +211,7 @@ override-dependencies = [
     "pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.3#subdirectory=packages/pipekit-ops",
     "pipekit-array[compat,numpy,xarray] @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.3#subdirectory=packages/pipekit-array",
     "pipekit-cycle @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.3#subdirectory=packages/pipekit-cycle",
+    "pipekit-experiment @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.3#subdirectory=packages/pipekit-experiment",
     "pipekit-jax @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.3#subdirectory=packages/pipekit-jax",
     "pipekit-train[equinox,cache] @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.3#subdirectory=packages/pipekit-train",
 ]
@@ -237,6 +244,7 @@ sesmax-core = { git = "https://github.com/jejjohnson/sesmax", subdirectory = "pa
 # The sesmax packages share one tag, as the pipekit ones do: sesmax-param finds
 # sesmax-core in its own workspace, and two tags would be two URLs for it.
 sesmax-param = { git = "https://github.com/jejjohnson/sesmax", subdirectory = "packages/sesmax-param", tag = "sesmax-core-v0.4.0" }
+sesmax-experiment = { git = "https://github.com/jejjohnson/sesmax", subdirectory = "packages/sesmax-experiment", tag = "sesmax-core-v0.4.0" }
 pipekit-cycle = { git = "https://github.com/jejjohnson/pipekit", subdirectory = "packages/pipekit-cycle", tag = "pipekit-ops-v0.4.3" }
 # pipekit-train (the `emulate` extra) is not on PyPI.
 pipekit-train = { git = "https://github.com/jejjohnson/pipekit", subdirectory = "packages/pipekit-train", tag = "pipekit-ops-v0.4.3" }
@@ -246,7 +254,7 @@ gaussx-sketch = { git = "https://github.com/jejjohnson/gaussx", rev = "gaussx-v0
 gaussx-linalg = { git = "https://github.com/jejjohnson/gaussx", rev = "gaussx-v0.10.0", subdirectory = "packages/gaussx-linalg" }
 gaussx-infer = { git = "https://github.com/jejjohnson/gaussx", rev = "gaussx-v0.10.0", subdirectory = "packages/gaussx-infer" }
 radtrax = { git = "https://github.com/jejjohnson/radtrax", tag = "v0.2.4" }
-diagnostix = { git = "https://github.com/jejjohnson/diagnostix", tag = "v0.0.8" }
+diagnostix = { git = "https://github.com/jejjohnson/diagnostix", tag = "v0.0.12" }
 geophysix = { git = "https://github.com/jejjohnson/geophysix", tag = "v0.0.12" }
 integrix = { git = "https://github.com/jejjohnson/integrix", tag = "v0.0.17" }
 tracerax = { git = "https://github.com/jejjohnson/tracerax", tag = "v0.2.0" }

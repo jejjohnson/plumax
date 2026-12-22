@@ -70,14 +70,6 @@ KEPT: dict[tuple[str, str, str], tuple[int, str]] = {
         1,
         "`integrix.rule.integrate` takes the axis as its own API",
     ),
-    ("les_fvm/_src/fourdvar.py", "dual_analysis", ".T"): (
-        1,
-        "`.T` of a lineax operator, which keeps its own methods",
-    ),
-    ("les_fvm/_src/fourdvar.py", "incremental_analysis", ".T"): (
-        1,
-        "`.T` of a lineax operator, which keeps its own methods",
-    ),
     ("met/_src/era5.py", "load_era5", "transpose"): (7, _XARRAY),
     ("met/_src/time.py", "from_datetimes", "atleast_1d"): (
         1,

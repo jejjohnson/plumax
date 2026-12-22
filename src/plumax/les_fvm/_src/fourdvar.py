@@ -15,19 +15,16 @@ only the source is inverted; a :class:`BackgroundControl` adds the IC / backgrou
 term ``½‖c_0 − c_b‖²_{B_c}`` of the three-term design cost and per-face lateral
 boundary scaling factors to the control.
 
-The solve is a **vardax analysis** (the ``assim`` extra,
-``pip install 'plumax[assim]'``). The control is a source, not an initial
-state, so the cost above is ``vardax.ThreeDVar`` with the source–receptor map
-``𝒢(S) = vec H c(S, ·)`` as its observation operator
-(:meth:`FourDVarProblem.source_receptor_operator`), minimised by L-BFGS. The key
-enabler (design §adjoint) is that **JAX reverse-mode autodiff through the diffrax
-FV solve is the exact discrete adjoint** — there is no hand-written adjoint
-model. The diffrax solve defines only a VJP, so the operator is linearised in
-reverse mode (``CallableObs(jac="bwd", materialise=True)``). The incremental
-variant (design §incremental), Gauss–Newton outer and CG inner iterations, is
-``vardax.IncrementalFourDVar`` over the same map
-(:meth:`FourDVarProblem.incremental_analysis`), and its observation-space dual
-(PSAS) is ``vardax.DualThreeDVar`` (:meth:`FourDVarProblem.dual_analysis`).
+The inversion is a ``sesmax_experiment.problem.Problem``: a model
+(:class:`EmissionTransport`), the unknowns with their priors, a window and the
+observations. sesmax owns the whitening, the cost, L-BFGS (``Minimise``) and the
+twin experiment; this module holds what is about plumes. The key enabler (design
+§adjoint) is that **JAX reverse-mode autodiff through the diffrax FV solve is the
+exact discrete adjoint** — there is no hand-written adjoint model. The diffrax
+solve defines only a VJP, so the incremental variant (design §incremental),
+Gauss–Newton outer and CG inner iterations, and its observation-space dual
+(PSAS) form the Jacobian with one VJP per observation. They are vardax's
+``IncrementalFourDVar`` and ``DualThreeDVar`` (the ``assim`` extra).
 
 The control vector is either the **time-resolved scalar emission rate** ``S = q``
 at a known source location (:class:`TemporalControl`, or the ``prior_mean`` and
@@ -37,48 +34,56 @@ written against a flat control vector, so both share one solver.
 
 Control-variable transform (design §control-transform): optimisation runs in
 **whitened space** ``χ = L⁻¹ (S − S_b)`` where ``B = L Lᵀ``, through
-``vardax.LinearParameterization(linear_basis(L, variance=1))``. The prior term
-is then the identity ``½‖χ‖²``, which is what makes the problem well-conditioned;
-the Matérn-3/2 temporal prior from :mod:`plumax.lagrangian.inversion` supplies
-``B``. The observations are whitened too (``y / σ`` with ``R = I``), so the
-tiny concentration-scale variances never enter a linear solve. The posterior is
-the Gauss–Newton Laplace approximation of that whitened control, an argminax
-``Laplace``.
+``sesmax_param.priors.OperatorGaussian``. The prior term is then the identity
+``½‖χ‖²``, which is what makes the problem well-conditioned; the Matérn-3/2
+temporal prior from :mod:`plumax.lagrangian.inversion` supplies ``B``. The
+misfit is whitened too (``(y − 𝒢(S)) / σ``), so the tiny concentration-scale
+variances never enter a linear solve. The posterior is the Gauss–Newton Laplace
+approximation of that whitened control, an argminax ``Laplace``.
 """
 
 from __future__ import annotations
 
 import dataclasses
-import functools
 import warnings
+from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Literal
+from typing import Any, Literal
 
+import diffrax
 import einx
+import equinox as eqx
 import gaussx_linalg
 import jax
 import jax.numpy as jnp
 import lineax as lx
 import numpy as np
+import optimistix as optx
 import sesmax_core as sx
 from functax.interp import Linear, Plan
 from gridax.schemes import Centred, Upwind
 from sesmax_core.forcing import ConstantForcing, InterpolatedForcing
+from sesmax_experiment.problem import (
+    Minimise,
+    Observations,
+    OperatorGaussian,
+    Problem,
+    estimate,
+)
 
 from plumax._src.errors import PayloadError
 from plumax._src.scalar_emission import GaussianEmission, gaussian_total, require_prior
 from plumax._src.tracing import _is_traced, require_positive
-from plumax._src.vardax import (
-    PSD_TAGS,
-    require_argminax,
-    require_vardax,
-    require_window_operator,
-    row_operator,
-)
+from plumax._src.vardax import PSD_TAGS, require_window_operator
 from plumax.gauss_plume.observation import ColumnObservation
 from plumax.lagrangian.inversion import matern32_covariance
 from plumax.les_fvm._src.advection import _scheme
+from plumax.les_fvm._src.gauss_newton import (
+    DualGaussNewton,
+    IncrementalGaussNewton,
+    whitened_laplace,
+)
 from plumax.les_fvm._src.source import with_emission_series
 from plumax.les_fvm.boundary import (
     LATERAL_FACES,
@@ -90,12 +95,6 @@ from plumax.les_fvm.dynamics import dispersion_model
 from plumax.les_fvm.grid import PlumeGrid3D, make_grid
 from plumax.les_fvm.source import make_gaussian_source, make_surface_flux_source
 from plumax.les_fvm.wind import uniform_wind_field
-
-
-if TYPE_CHECKING:
-    import argminax.curvature
-    import optimistix as optx
-    import vardax
 
 
 # ── control layouts ──────────────────────────────────────────────────────────
@@ -114,6 +113,10 @@ class TemporalControl:
 
     prior_mean: jax.Array
     prior_covariance: jax.Array
+
+    def prior(self) -> OperatorGaussian:
+        """N(S_b, B) as a sesmax prior, whitened by the Cholesky factor of B."""
+        return _cholesky_prior(self.prior_covariance, self.prior_mean)
 
 
 @dataclass(frozen=True, eq=False)
@@ -370,11 +373,27 @@ class SpatialControl:
         # S = (I_K ⊗ Σ_σ) (I_K ⊗ chol ρ)
         return self._scale() @ self._over_basis(root)
 
+    def prior(self, y: jax.Array, x: jax.Array) -> OperatorGaussian:
+        """N(S_b, S Sᵀ) of the flat control as a sesmax prior, S structured.
+
+        Args:
+            y: T-cell centres along y [m], shape ``(ny,)``.
+            x: T-cell centres along x [m], shape ``(nx,)``.
+        """
+        return OperatorGaussian(self.prior_sqrt(y, x), mean=self.flat_prior_mean())
+
 
 def _cholesky(covariance: jax.Array) -> jax.Array:
     # adaptive jitter: a fixed kick fails on badly scaled Matérn priors
     operator = lx.MatrixLinearOperator(covariance, PSD_TAGS)
     return gaussx_linalg.safe_cholesky(operator)
+
+
+def _cholesky_prior(covariance: jax.Array, mean: jax.Array) -> OperatorGaussian:
+    """N(mean, covariance), whitened by the Cholesky factor of the covariance."""
+    factor = _cholesky(covariance)
+    scale = lx.MatrixLinearOperator(factor, lx.lower_triangular_tag)
+    return OperatorGaussian(scale, mean=mean)
 
 
 @dataclass(frozen=True, eq=False)
@@ -459,6 +478,22 @@ class BackgroundControl:
         scale_mean = jnp.full(_N_FACES, self.bc_scale_prior[0], dtype=float)
         return jnp.concatenate([increment_mean, scale_mean])
 
+    def priors(self) -> dict[str, OperatorGaussian]:
+        """The priors of c₀ and of α, by their paths in the 4D-Var problem.
+
+        ``"state"`` is the initial field itself, N(c_b, B_c), and
+        ``"bc_scale"`` the factors.
+        """
+        mean, std = self.bc_scale_prior
+        background = jnp.asarray(self.c_b, dtype=float)
+        scale_std = lx.DiagonalLinearOperator(jnp.full(_N_FACES, std, dtype=float))
+        return {
+            "state": _cholesky_prior(self.B_c.as_matrix(), background),
+            "bc_scale": OperatorGaussian(
+                scale_std, mean=jnp.full(_N_FACES, mean, dtype=float)
+            ),
+        }
+
 
 #: Lateral faces with a boundary scaling factor.
 _N_FACES = len(LATERAL_FACES)
@@ -505,7 +540,7 @@ class ColumnObservationOperator:
         return observation.from_field(concentration)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class EulerianForward4DVar:
     """Differentiable map from an emission time series to column observations.
 
@@ -559,17 +594,24 @@ class EulerianForward4DVar:
         Returns the ``(n_t, nz, ny, nx)`` interior concentration history (ghost
         rings stripped). Differentiable in ``q_series`` via the diffrax solve.
         """
-        import diffrax
+        return self._solve(*self._split_control(q_series))
 
-        source, initial_concentration, bc_scale = self._split_control(q_series)
-        time_step, integrate_kwargs = self._integrate_settings()
+    def _solve(
+        self,
+        source: jax.Array,
+        initial_concentration: jax.Array,
+        bc_scale: jax.Array | None,
+        **integrate_kwargs: Any,
+    ) -> jax.Array:
+        """The interior fields at the save times, from the padded initial field."""
+        time_step, settings = self._integrate_settings()
         solution = self.build_model(source, bc_scale).integrate(
             initial_concentration,
             t0=self.t0,
             t1=self.t1,
             dt=time_step,
             saveat=diffrax.SaveAt(ts=self.save_times),
-            **integrate_kwargs,
+            **{**integrate_kwargs, **settings},
         )
         return jax.vmap(_strip_ghosts)(solution.ys)
 
@@ -608,15 +650,14 @@ class EulerianForward4DVar:
         source, increment, bc_scale = self.background.split(flat)
         # c₀ = c_b + δc₀ on the interior; every term fills its own ghosts
         interior = jnp.asarray(self.background.c_b, flat.dtype) + increment
-        initial_concentration = self.initial_concentration.at[1:-1, 1:-1, 1:-1].set(
-            interior
-        )
-        return source, initial_concentration, bc_scale
+        return source, self._pad(interior), bc_scale
+
+    def _pad(self, interior: jax.Array) -> jax.Array:
+        """An interior field with the ghost rings of the initial field."""
+        return self.initial_concentration.at[1:-1, 1:-1, 1:-1].set(interior)
 
     def _integrate_settings(self) -> tuple[float | None, dict]:
         """The first step and the keywords of ``sesmax_core.Model.integrate``."""
-        import diffrax
-
         settings = {
             "solver": diffrax.Heun(),
             "dt0": 1.0,
@@ -715,8 +756,6 @@ def build_forward(
         w=uniform_wind[2],
     )
     eddy = make_eddy_diffusivity(eddy_diffusivity)
-
-    import diffrax
 
     from plumax.les_fvm._src.simulate import (
         _check_fixed_step_stability,
@@ -850,356 +889,121 @@ def _check_control_on_grid(
         )
 
 
-# ── 4D-Var cost in whitened control space ────────────────────────────────────
+# ── the 4D-Var problem ───────────────────────────────────────────────────────
 
 
-class _StaticForward:
-    """Identity dynamics: a source control does not evolve over the window."""
+class EmissionTransport(eqx.Module):
+    """The transport as the model of a problem: its unknown parameters are leaves.
 
-    dt = 1.0
+    Attributes:
+        forward: The fixed transport configuration.
+        source: The flat source control S, path ``"source"``.
+        bc_scale: The factor of each lateral face, path ``"bc_scale"``, ordered
+            (west, east, south, north); ``None`` leaves the inflow as it is.
+    """
 
-    def step(self, state: jax.Array, time_step: float) -> jax.Array:
-        del time_step
-        return state
+    forward: EulerianForward4DVar
+    source: jax.Array
+    bc_scale: jax.Array | None = None
 
 
-@dataclass(frozen=True)
-class FourDVarProblem:
-    """A strong-constraint 4D-Var problem over a flat source control.
+class SaveTimes(eqx.Module):
+    """The window of a 4D-Var problem: the save times of its forward.
 
-    The control is a scalar emission time series or the per-cell flux of a
-    :class:`SpatialControl`, optionally stacked with a :class:`BackgroundControl`;
-    ``n_state`` below is its length. Holds the differentiable forward, the prior ``(S_b, B = L Lᵀ)``,
-    and the observations ``(y_t, R_t)``. The cost is evaluated in whitened space
-    ``χ = L⁻¹ (S − S_b)`` so the prior term is the identity ``½‖χ‖²`` and the
-    Hessian is well-conditioned (design §control-transform). ``observations``
-    has shape ``(n_t, n_obs)`` and ``obs_variance`` broadcasts to it.
+    It takes the place of ``sesmax_experiment.problem.TimeWindow``, which cannot
+    save the state at t₀, an overpass here, and steps the model with its default
+    solver, where the forward carries its own solver, controller and step.
+
+    Attributes:
+        times: The save times [s], shape ``(n_t,)``.
+    """
+
+    times: jax.Array
+    single = False
+
+    @property
+    def size(self) -> int:
+        """``n_t``, the number of save times."""
+        return self.times.shape[0]
+
+    def run(
+        self, model: EmissionTransport, state: jax.Array, *, adjoint: Any = None
+    ) -> jax.Array:
+        """The interior fields ``(n_t, nz, ny, nx)`` from the interior field at t₀."""
+        forward = model.forward
+        settings = {} if adjoint is None else {"adjoint": adjoint}
+        return forward._solve(
+            model.source, forward._pad(state), model.bc_scale, **settings
+        )
+
+
+class FourDVarProblem(Problem):
+    """A strong-constraint 4D-Var problem over a source control, a sesmax ``Problem``.
+
+    The model is an :class:`EmissionTransport`, the state the interior
+    concentration at t₀, and the unknowns are ``"source"``, the emission time
+    series or the flat flux of a :class:`SpatialControl`, and with a
+    :class:`BackgroundControl` also ``"state"`` and ``"bc_scale"``. Every verb of
+    ``sesmax_experiment.problem`` takes it: ``estimate``, ``simulate``, ``twin``.
+
+    The properties read the problem in the flat control (S, δc₀, α) that
+    :meth:`EulerianForward4DVar.predict` takes. ``n_state`` below is its length.
 
     Build with :func:`build_problem`.
     """
 
-    forward: EulerianForward4DVar
-    prior_mean: jax.Array  # S_b, (n_state,)
-    prior_chol: jax.Array  # L with B = L Lᵀ, (n_state, n_state)
-    observations: jax.Array  # y, (n_t, n_obs)
-    obs_variance: jax.Array  # R diagonal, broadcast to (n_t, n_obs)
-    control: SpatialControl | None = None
-    prior_sqrt_op: lx.AbstractLinearOperator | None = None
+    @property
+    def forward(self) -> EulerianForward4DVar:
+        """The transport, over the flat control."""
+        return self.model.forward
+
+    @property
+    def control(self) -> SpatialControl | None:
+        """The spatial control, or ``None`` for the emission time series."""
+        return self.forward.control
+
+    @property
+    def obs_variance(self) -> jax.Array:
+        """The diagonal of R, shape ``(n_t, n_obs)``."""
+        return self.observations.std**2
+
+    @property
+    def source_prior(self) -> OperatorGaussian:
+        """The prior N(S_b, B) of the source."""
+        return self.unknowns["source"]
 
     @property
     def n_source(self) -> int:
         """Length of the source part of the flat control."""
-        background = self.forward.background
-        extra_size = 0 if background is None else background.size
-        return self.prior_mean.shape[0] - extra_size
+        return self.source_prior.size
 
-    def prior_sqrt_operator(self) -> lx.AbstractLinearOperator:
-        """The prior square root L as an operator, structured where it can be."""
-        if self.prior_sqrt_op is not None:
-            return self.prior_sqrt_op
-        return lx.MatrixLinearOperator(self.prior_chol)
+    @property
+    def prior_mean(self) -> jax.Array:
+        """Prior mean of the flat control, shape ``(n_state,)``."""
+        source_mean = self.source_prior.mean
+        background = self.forward.background
+        if background is None:
+            return source_mean
+        return jnp.concatenate([source_mean, background.flat_prior_mean()])
+
+    @property
+    def prior_sqrt(self) -> lx.AbstractLinearOperator:
+        """L with B = L Lᵀ over the flat control, block diagonal in the unknowns."""
+        scales = [prior.scale for prior in self.unknowns.values()]
+        return scales[0] if len(scales) == 1 else gaussx_linalg.BlockDiag(*scales)
+
+    @property
+    def prior_chol(self) -> jax.Array:
+        """:attr:`prior_sqrt` as a lower-triangular ``(n_state, n_state)`` matrix."""
+        return self.prior_sqrt.as_matrix()
 
     def source_from_whitened(self, chi: jax.Array) -> jax.Array:
         """Map whitened control ``χ`` back to the flat control, ``S_b + L χ``."""
-        return self.prior_mean + self.prior_chol @ chi
-
-    def cost(self, chi: jax.Array) -> jax.Array:
-        """The 4D-Var cost ``J`` at whitened control ``χ`` (scalar).
-
-        A diagnostic: the solve minimises the same cost inside
-        ``vardax.ThreeDVar``, not through this method.
-        """
-        # S = S_b + L χ
-        source = self.source_from_whitened(chi)
-        # 𝒢(S)
-        predicted = self.forward.predict(source)
-        # r = 𝒢(S) − y
-        residual = predicted - self.observations
-        # J_o = ½ Σ r² / R
-        obs_term = 0.5 * jnp.sum(residual**2 / self.obs_variance)
-        # J_b = ½‖χ‖²
-        prior_term = 0.5 * jnp.sum(chi**2)
-        return obs_term + prior_term
+        return self.prior_mean + self.prior_sqrt.mv(chi)
 
     def value_and_grad(self, chi: jax.Array) -> tuple[jax.Array, jax.Array]:
         """``(J, ∂J/∂χ)`` — the gradient is the exact adjoint via reverse-mode AD."""
         return jax.value_and_grad(self.cost)(chi)
-
-    def whitened_prediction(self, source: jax.Array) -> jax.Array:
-        """The whitened source–receptor map ``𝒢(S) / σ`` at a flat control.
-
-        Args:
-            source: The flat control ``S``, shape ``(n_state,)``.
-
-        Returns:
-            ``vec(forward.predict(S)) / σ`` with ``σ = √R``, flattened over
-            (time, receptor), shape ``(n_t·n_obs,)``.
-        """
-        # σ = √R
-        obs_noise_std = jnp.sqrt(self.obs_variance)
-        # 𝒢(S) / σ, flattened over (time, receptor)
-        whitened = self.forward.predict(source) / obs_noise_std
-        return einx.id("time obs -> (time obs)", whitened)
-
-    def whitened_observations(self) -> jax.Array:
-        """The whitened observations ``y / σ``, shape ``(n_t·n_obs,)``.
-
-        Flattened over (time, receptor) like :meth:`whitened_prediction`, so
-        the observation-error covariance of the pair is the identity.
-        """
-        # y / σ, flattened over (time, receptor)
-        whitened = self.observations / jnp.sqrt(self.obs_variance)
-        return einx.id("time obs -> (time obs)", whitened)
-
-    def source_receptor_operator(self) -> vardax.CallableObs:
-        """The whitened source–receptor map as a vardax observation operator.
-
-        ``𝒢(S) = vec(forward.predict(S)) / σ`` on a ``(1, n_t)`` source row,
-        so the observation-error covariance is the identity. The diffrax
-        solve defines only a VJP, whose ``while_loop`` JAX cannot transpose,
-        so the operator linearises by forming the Jacobian with one VJP per
-        observation (``jac="bwd", materialise=True``), so the cost scales with
-        the number of observations rather than the length of the control.
-
-        Returns:
-            A ``vardax.CallableObs`` ``(1, n_state) → (1, n_t·n_obs)``.
-
-        Raises:
-            ImportError: Without the ``assim`` extra.
-        """
-        vdx = require_vardax("FourDVarProblem.source_receptor_operator")
-
-        def whitened_prediction(source: jax.Array) -> jax.Array:
-            # 𝒢(S) / σ on the one source row
-            return einx.id("obs -> 1 obs", self.whitened_prediction(source[0]))
-
-        return vdx.CallableObs(fn=whitened_prediction, jac="bwd", materialise=True)
-
-    def incremental_analysis(
-        self,
-        *,
-        outer_iters: int = 5,
-        inner_iters: int = 50,
-        rtol: float = 1e-6,
-        atol: float = 1e-8,
-    ) -> tuple[vardax.IncrementalFourDVar, vardax.Batch1D]:
-        """The Gauss–Newton analysis of this problem, and its one-window batch.
-
-        ``vardax.IncrementalFourDVar`` with an identity forward over a
-        one-time window, because the control is a source rather than an initial
-        state, over the whitened source–receptor map with ``R = I``. Each outer
-        iteration forms the Jacobian with one VJP per observation
-        (``jac="bwd"``) and solves I + (J̃ L)ᵀ (J̃ L) in the control-variable
-        transform by CG.
-
-        Args:
-            outer_iters: Gauss–Newton outer iterations.
-            inner_iters: CG iterations per outer iteration.
-            rtol: Relative tolerance of the CG solves.
-            atol: Absolute tolerance of the CG solves.
-
-        Returns:
-            ``(model, batch)``: ``model(batch)`` is the MAP flat control, shape
-            ``(1, n_state)``.
-
-        Raises:
-            ImportError: Without the ``assim`` extra.
-        """
-        vdx = require_vardax("FourDVarProblem.incremental_analysis")
-        amx = require_argminax("FourDVarProblem.incremental_analysis")
-        observations = self.whitened_observations()
-        obs_size = observations.size
-        dtype = self.prior_mean.dtype
-        prior_sqrt = self.prior_sqrt_operator()
-        model = vdx.IncrementalFourDVar(
-            forward=_StaticForward(),
-            obs_op=self.whitened_prediction,
-            prior_mean=self.prior_mean,
-            prior_cov_op=prior_sqrt @ prior_sqrt.T,
-            obs_cov_op=lx.IdentityLinearOperator(
-                jax.ShapeDtypeStruct((obs_size,), dtype)
-            ),
-            prior_sqrt_op=prior_sqrt,
-            config=vdx.IncrementalConfig(covariance_tol=atol, jac="bwd"),
-            # exactly n_outer linearisations, each a CG of at most n_inner steps:
-            # zero tolerances never stop the outer loop early
-            n_outer=outer_iters,
-            solver=amx.solve.GaussNewtonCG(
-                rtol=0.0,
-                atol=0.0,
-                max_cg_steps=inner_iters,
-                cg_rtol=rtol,
-                cg_atol=atol,
-            ),
-        )
-        batch = vdx.Batch1D(
-            input=einx.id("obs -> 1 1 obs", observations),
-            mask=jnp.ones((1, 1, obs_size), dtype=dtype),
-        )
-        return model, batch
-
-    def dual_analysis(
-        self,
-        *,
-        max_steps: int = 50,
-        rtol: float = 1e-6,
-        atol: float = 1e-8,
-    ) -> tuple[vardax.DualThreeDVar, vardax.Batch1D]:
-        """The observation-space (PSAS) analysis of this problem, and its batch.
-
-        ``vardax.DualThreeDVar`` over the whitened source–receptor map with
-        ``R = I``: CG solves (J B Jᵀ + I) λ = d over the ``n_t·n_obs``
-        observations and the MAP is S* = S_b + B Jᵀ λ. ``DualThreeDVar``
-        linearises its operator in forward mode, which the diffrax solve does
-        not define, so the map is materialised at the prior mean, with J formed
-        by one VJP per observation as in :meth:`incremental_analysis`. That map
-        is the forward itself when the forward is affine in the control, which
-        a linear advection scheme (``"upwind1"`` or ``"naive"``) makes it, so
-        one linearisation reaches the MAP.
-
-        Args:
-            max_steps: CG iterations of the dual solve.
-            rtol: Relative tolerance of the dual CG solve.
-            atol: Absolute tolerance of the dual CG solve.
-
-        Returns:
-            ``(model, batch)``: ``model(batch)`` is the MAP flat control, shape
-            ``(1, n_state)``, and ``model.analyse(batch)`` adds argminax's
-            ``DualSolution`` with the multiplier λ and the CG result.
-
-        Raises:
-            ValueError: For a WENO or TVD advection scheme, or an adaptive step
-                controller, with which the forward is not affine in the control.
-            ImportError: Without the ``assim`` extra.
-        """
-        scheme_name = self.forward.advection_scheme
-        if not isinstance(_scheme(scheme_name), (Upwind, Centred)):
-            raise ValueError(
-                "FourDVarProblem.dual_analysis linearises the forward once, which is "
-                "exact only for a linear advection scheme ('upwind1' or 'naive'); "
-                f"got {scheme_name!r}. Use method='gauss_newton'."
-            )
-        import diffrax
-
-        # an adaptive controller picks its steps from the state, so the forward is
-        # affine only up to the controller's tolerance
-        controller = self.forward.solver_kwargs.get(
-            "stepsize_controller", diffrax.ConstantStepSize()
-        )
-        if not isinstance(controller, diffrax.ConstantStepSize | diffrax.StepTo):
-            raise ValueError(
-                "FourDVarProblem.dual_analysis linearises the forward once, which is "
-                "exact only on fixed steps (ConstantStepSize or StepTo); got "
-                f"{type(controller).__name__}. Use method='gauss_newton'."
-            )
-        vdx = require_vardax("FourDVarProblem.dual_analysis")
-        observations = self.whitened_observations()
-        obs_size = observations.size
-        dtype = self.prior_mean.dtype
-        prior_mean = self.prior_mean
-        # 𝒢(S_b) / σ
-        at_prior = self.whitened_prediction(prior_mean)
-        # J = ∂(𝒢 / σ)/∂S at S_b, one VJP per observation
-        jacobian = jax.jacrev(self.whitened_prediction)(prior_mean)
-
-        def affine_prediction(source: jax.Array) -> jax.Array:
-            # 𝒢(S) / σ = 𝒢(S_b) / σ + J (S − S_b)
-            increment = einx.dot(
-                "obs state, state -> obs", jacobian, source - prior_mean
-            )
-            return at_prior + increment
-
-        prior_sqrt = self.prior_sqrt_operator()
-        model = vdx.DualThreeDVar(
-            obs_op=affine_prediction,
-            prior_mean=prior_mean,
-            # B = L Lᵀ
-            prior_cov_op=prior_sqrt @ prior_sqrt.T,
-            obs_cov_op=lx.IdentityLinearOperator(
-                jax.ShapeDtypeStruct((obs_size,), dtype)
-            ),
-            solver=lx.CG(rtol=rtol, atol=atol, max_steps=max_steps),
-        )
-        batch = vdx.Batch1D(
-            input=einx.id("obs -> 1 obs", observations),
-            mask=jnp.ones((1, obs_size), dtype=dtype),
-        )
-        return model, batch
-
-    def analysis(
-        self,
-        *,
-        minimiser: optx.AbstractMinimiser | None = None,
-        max_steps: int = 100,
-        initial_whitened: jax.Array | None = None,
-    ) -> tuple[vardax.ThreeDVar, vardax.Batch1D]:
-        """The 3D-Var analysis of this problem, and its one-window batch.
-
-        ``vardax.ThreeDVar`` over :meth:`source_receptor_operator`, with the
-        whitened control ``S = S_b + L χ``, ``½‖χ‖²``, as a
-        ``vardax.LinearParameterization`` and ``R = I`` on the whitened
-        observations ``y / σ``.
-
-        Args:
-            minimiser: An optimistix minimiser. Default
-                ``optx.LBFGS(rtol=1e-6, atol=1e-8)``.
-            max_steps: Iteration cap.
-            initial_whitened: First guess ``χ₀``. Default ``0`` (the prior
-                mean).
-
-        Returns:
-            ``(model, batch)``: ``model(batch)`` is the MAP source, shape
-            ``(1, 1, n_state)``, ``model.analyse(batch)`` adds the minimiser's
-            diagnostics, and ``model.posterior(batch)`` is its Laplace
-            posterior.
-
-        Raises:
-            ImportError: Without the ``assim`` extra.
-        """
-        import optimistix as optx
-
-        vdx = require_vardax("FourDVarProblem.analysis")
-        state_size = self.prior_mean.shape[0]
-        dtype = self.prior_mean.dtype
-        basis = vdx.linear_basis(self.prior_chol, variance=1.0)
-        prior_mean_row = einx.id("state -> 1 state", self.prior_mean)
-        if initial_whitened is None:
-            control = vdx.LinearParameterization(basis, background=prior_mean_row)
-        else:
-            control = _warm_start_control()(
-                basis,
-                background=prior_mean_row,
-                start=jnp.asarray(initial_whitened),
-            )
-        observations = self.whitened_observations()
-        obs_size = observations.size
-
-        # B = L Lᵀ
-        prior_covariance = einx.dot(
-            "row inner, col inner -> row col", self.prior_chol, self.prior_chol
-        )
-        model = vdx.ThreeDVar(
-            obs_op=self.source_receptor_operator(),
-            prior_mean=prior_mean_row,
-            # unused by the solve and the posterior (the control's prior is
-            # ½‖χ‖²); B = L Lᵀ for consistency
-            prior_cov_op=row_operator(
-                lx.MatrixLinearOperator(prior_covariance, PSD_TAGS), state_size, dtype
-            ),
-            obs_cov_op=lx.IdentityLinearOperator(
-                jax.ShapeDtypeStruct((1, obs_size), dtype)
-            ),
-            minimiser=vdx.OptimistixMinimiser(
-                minimiser or optx.LBFGS(rtol=1e-6, atol=1e-8), max_steps=max_steps
-            ),
-            parameterization=control,
-            cov_solver=lx.AutoLinearSolver(well_posed=True),
-        )
-        batch = vdx.Batch1D(
-            input=einx.id("obs -> 1 1 obs", observations),
-            mask=jnp.ones((1, 1, obs_size), dtype=dtype),
-        )
-        return model, batch
 
 
 def build_problem(
@@ -1235,51 +1039,60 @@ def build_problem(
         The configured :class:`FourDVarProblem`.
     """
     if isinstance(control, SpatialControl):
-        problem = _build_spatial_problem(
-            forward, observations, prior_mean, prior_covariance, obs_variance, control
-        )
+        if prior_mean is not None or prior_covariance is not None:
+            raise ValueError(
+                "build_problem: pass either `control` or `prior_mean` and "
+                "`prior_covariance`, not both."
+            )
+        if forward.control is not control:
+            raise ValueError(
+                "build_problem: `forward` must be built with this same SpatialControl."
+            )
+        source_prior = control.prior(forward.plume_grid.y, forward.plume_grid.x)
+        num_times = forward.save_times.shape[0]
     else:
-        problem = _build_temporal_problem(
-            forward, observations, prior_mean, prior_covariance, obs_variance, control
-        )
-    return problem if background is None else _with_background(problem, background)
+        temporal = _temporal_control(forward, prior_mean, prior_covariance, control)
+        source_prior = temporal.prior()
+        num_times = source_prior.size
+    obs = jnp.asarray(observations, dtype=float)
+    _check_observations(obs, num_times)
+    variance = _resolve_obs_variance(obs_variance, obs)
 
-
-def _with_background(
-    problem: FourDVarProblem, background: BackgroundControl
-) -> FourDVarProblem:
-    """Stack (δc₀, α) onto a problem's control, with a block-diagonal prior."""
-    grid = problem.forward.plume_grid
-    if np.shape(background.c_b) != grid.interior_shape:
-        raise ValueError(
-            f"build_problem: `background.c_b` must be {grid.interior_shape}, got "
-            f"{np.shape(background.c_b)}."
-        )
-    covariance_c = background.B_c.as_matrix()
-    # L = blockdiag(L_S, L_c, σ_α I), so B = blockdiag(B_S, B_c, σ_α² I)
-    prior_sqrt = gaussx_linalg.BlockDiag(
-        problem.prior_sqrt_operator(),
-        lx.MatrixLinearOperator(_cholesky(covariance_c)),
-        lx.DiagonalLinearOperator(jnp.full(_N_FACES, background.bc_scale_prior[1])),
+    # the order of the flat control (S, δc₀, α); a plain dict would be sorted
+    # by its keys when the problem passes through a JAX transformation
+    unknowns = OrderedDict(source=source_prior)
+    initial_field = _strip_ghosts(forward.initial_concentration)
+    bc_scale = None
+    if background is not None:
+        grid = forward.plume_grid
+        if np.shape(background.c_b) != grid.interior_shape:
+            raise ValueError(
+                f"build_problem: `background.c_b` must be {grid.interior_shape}, got "
+                f"{np.shape(background.c_b)}."
+            )
+        forward = forward.with_background(background)
+        unknowns.update(background.priors())
+        initial_field = unknowns["state"].mean
+        bc_scale = unknowns["bc_scale"].mean
+    window: Any = SaveTimes(forward.save_times)
+    return FourDVarProblem(
+        model=EmissionTransport(forward, source_prior.mean, bc_scale),
+        state=initial_field,
+        window=window,
+        observations=Observations(
+            values=obs, std=jnp.sqrt(variance), operator=forward.observation_op
+        ),
+        unknowns=unknowns,
     )
-    return dataclasses.replace(
-        problem,
-        forward=problem.forward.with_background(background),
-        prior_mean=jnp.concatenate([problem.prior_mean, background.flat_prior_mean()]),
-        prior_chol=prior_sqrt.as_matrix(),
-        prior_sqrt_op=prior_sqrt,
-    )
 
 
-def _build_temporal_problem(
+def _temporal_control(
     forward: EulerianForward4DVar,
-    observations: jax.Array,
     prior_mean: jax.Array | None,
     prior_covariance: jax.Array | None,
-    obs_variance: jax.Array | float,
     control: TemporalControl | None,
-) -> FourDVarProblem:
-    """:func:`build_problem` for the emission time series."""
+) -> TemporalControl:
+    """The checked prior of the emission time series, from either spelling."""
     if forward.control is not None:
         raise ValueError(
             "build_problem: `forward` has a spatial control; pass the same "
@@ -1300,7 +1113,6 @@ def _build_temporal_problem(
         )
     source_prior_mean = jnp.asarray(prior_mean, dtype=float)
     source_prior_covariance = jnp.asarray(prior_covariance, dtype=float)
-    obs = jnp.asarray(observations, dtype=float)
     if source_prior_mean.ndim != 1:
         raise ValueError("build_problem: `prior_mean` must be 1-D (n_t,).")
     num_times = source_prior_mean.shape[0]
@@ -1309,7 +1121,6 @@ def _build_temporal_problem(
             f"build_problem: `prior_covariance` must be ({num_times}, {num_times}), "
             f"got {source_prior_covariance.shape}."
         )
-    _check_observations(obs, num_times)
     # Reject non-finite inputs: a NaN would flow through the cost / posterior as
     # a finite-`source` solve with a NaN objective and covariance (the source-
     # only divergence check in `solve_4dvar` cannot catch that).
@@ -1321,55 +1132,7 @@ def _build_temporal_problem(
             raise ValueError(
                 f"build_problem: `{_name}` must be finite (contains NaN/inf)."
             )
-    # Adaptive-jitter Cholesky: gaussx_linalg.safe_cholesky escalates the jitter on failure
-    # (JIT-compatible), succeeding for badly-scaled Matérn priors where a fixed
-    # 1e-9 kick would not.
-    chol = gaussx_linalg.safe_cholesky(
-        lx.MatrixLinearOperator(
-            source_prior_covariance,
-            tags=PSD_TAGS,
-        )
-    )
-
-    return FourDVarProblem(
-        forward=forward,
-        prior_mean=source_prior_mean,
-        prior_chol=chol,
-        observations=obs,
-        obs_variance=_resolve_obs_variance(obs_variance, obs),
-    )
-
-
-def _build_spatial_problem(
-    forward: EulerianForward4DVar,
-    observations: jax.Array,
-    prior_mean: jax.Array | None,
-    prior_covariance: jax.Array | None,
-    obs_variance: jax.Array | float,
-    control: SpatialControl,
-) -> FourDVarProblem:
-    """:func:`build_problem` for a per-cell flux control."""
-    if prior_mean is not None or prior_covariance is not None:
-        raise ValueError(
-            "build_problem: pass either `control` or `prior_mean` and "
-            "`prior_covariance`, not both."
-        )
-    if forward.control is not control:
-        raise ValueError(
-            "build_problem: `forward` must be built with this same SpatialControl."
-        )
-    obs = jnp.asarray(observations, dtype=float)
-    _check_observations(obs, forward.save_times.shape[0])
-    prior_sqrt = control.prior_sqrt(forward.plume_grid.y, forward.plume_grid.x)
-    return FourDVarProblem(
-        forward=forward,
-        prior_mean=control.flat_prior_mean(),
-        prior_chol=prior_sqrt.as_matrix(),
-        observations=obs,
-        obs_variance=_resolve_obs_variance(obs_variance, obs),
-        control=control,
-        prior_sqrt_op=prior_sqrt,
-    )
+    return TemporalControl(source_prior_mean, source_prior_covariance)
 
 
 def _check_observations(obs: jax.Array, num_times: int) -> None:
@@ -1575,27 +1338,25 @@ def solve_4dvar(
     outer_iters: int = 5,
     inner_iters: int = 50,
 ) -> FourDVarResult:
-    """Minimise the 4D-Var cost in whitened space, via vardax.
+    """Minimise the 4D-Var cost in whitened space, by a sesmax estimation method.
 
-    ``method="lbfgs"`` runs :meth:`FourDVarProblem.analysis`:
-    ``vardax.ThreeDVar`` over the whitened control ``χ``, so the prior is the
-    identity Gaussian and the gradient is the exact discrete adjoint of the FV
-    solver.
+    ``method="lbfgs"`` runs ``sesmax_experiment.problem.Minimise``: L-BFGS over
+    the whitened control ``χ``, so the prior is the identity Gaussian and the
+    gradient is the exact discrete adjoint of the FV solver.
 
-    ``method="gauss_newton"`` runs :meth:`FourDVarProblem.incremental_analysis`:
-    ``vardax.IncrementalFourDVar``, Gauss–Newton outer iterations with CG inner
-    iterations over the same whitened cost. The forward is affine in the
-    control, so the linearised cost is the cost itself and one outer iteration
-    with a converged CG solve reaches the MAP. Each outer iteration forms the
-    whole Jacobian, one VJP per observation, so it costs more than L-BFGS when
-    the observations are many and the problem is well conditioned.
+    ``method="gauss_newton"`` runs ``vardax.IncrementalFourDVar``, Gauss–Newton
+    outer iterations with CG inner iterations over the same whitened cost. The
+    forward is affine in the control, so the linearised cost is the cost itself
+    and one outer iteration with a converged CG solve reaches the MAP. Each outer
+    iteration forms the whole Jacobian, one VJP per observation, so it costs more
+    than L-BFGS when the observations are many and the problem is well
+    conditioned.
 
-    ``method="psas"`` runs :meth:`FourDVarProblem.dual_analysis`:
-    ``vardax.DualThreeDVar``, the same Gauss–Newton step solved by CG over the
-    observations instead of the control, on the source–receptor map
-    materialised at the prior mean. That map is exact for a linear advection
-    scheme only, so WENO and TVD schemes are refused. It pays when there are
-    fewer observations than control entries.
+    ``method="psas"`` runs ``vardax.DualThreeDVar``, the same Gauss–Newton step
+    solved by CG over the observations instead of the control, on the
+    source–receptor map linearised at the prior mean. That map is exact for a
+    linear advection scheme only, so WENO and TVD schemes are refused. It pays
+    when there are fewer observations than control entries.
 
     Args:
         problem: The assembled 4D-Var problem.
@@ -1626,8 +1387,8 @@ def solve_4dvar(
     Raises:
         ValueError: For an unknown ``method``, an option the method cannot
             honour, or ``"psas"`` with a WENO or TVD advection scheme.
-        ImportError: Without the ``assim`` extra (``pip install
-            'plumax[assim]'``).
+        ImportError: For ``"gauss_newton"``, ``"psas"`` and the posterior,
+            without the ``assim`` extra (``pip install 'plumax[assim]'``).
     """
     if method in ("gauss_newton", "psas") and (
         initial_source is not None or solver is not None
@@ -1637,21 +1398,18 @@ def solve_4dvar(
             "vardax.IncrementalFourDVar and vardax.DualThreeDVar start from the "
             "prior mean and solve with CG."
         )
-    if method == "gauss_newton":
-        flat_map, whitened_map, cost, num_steps, converged = _solve_gauss_newton(
-            problem, outer_iters, inner_iters, rtol, atol
-        )
-    elif method == "lbfgs":
-        flat_map, whitened_map, cost, num_steps, converged = _solve_lbfgs(
-            problem, initial_source, rtol, atol, max_steps, solver
-        )
+    if method == "lbfgs":
+        estimator = _lbfgs(problem, initial_source, rtol, atol, max_steps, solver)
+    elif method == "gauss_newton":
+        estimator = IncrementalGaussNewton(outer_iters, inner_iters, rtol, atol)
     elif method == "psas":
-        flat_map, whitened_map, cost, num_steps, converged = _solve_psas(
-            problem, inner_iters, rtol, atol
-        )
+        _check_affine(problem.forward)
+        estimator = DualGaussNewton(inner_iters, rtol, atol)
     else:
         raise ValueError(f"solve_4dvar: unknown method {method!r}.")
-    finite = bool(jnp.all(jnp.isfinite(flat_map)))
+    result = estimate(problem, method=estimator)
+    source = result.estimate["source"]
+    finite = bool(jnp.all(jnp.isfinite(result.white)))
     # `throw=False` hides the optimiser outcome, so surface optimistix's own
     # verdict (`result == successful`). L-BFGS on these stiff transport
     # problems often exhausts `max_steps` while still returning a good, finite
@@ -1668,140 +1426,75 @@ def solve_4dvar(
     # Skip the posterior on a non-finite MAP: the Gauss-Newton precision at a
     # NaN control would attach a NaN covariance.
     posterior = (
-        _laplace_posterior(problem, whitened_map)
+        posterior_covariance(problem, result.white)
         if compute_posterior and finite
         else None
     )
-    source_size = problem.n_source
-    source_chol = problem.prior_chol[:source_size, :source_size]
-    # B = L Lᵀ
-    source_covariance = einx.dot(
-        "row inner, col inner -> row col", source_chol, source_chol
-    )
+    prior_chol = problem.source_prior.scale.as_matrix()
+    background = None
+    if "state" in result.estimate:
+        background = BackgroundAnalysis(
+            result.estimate["state"], result.estimate["bc_scale"]
+        )
     return FourDVarResult(
-        source=flat_map[:source_size],
-        whitened=whitened_map,
-        cost=cost,
-        n_steps=num_steps,
-        converged=converged,
+        source=source,
+        whitened=result.white,
+        cost=float(result.cost_end),
+        n_steps=result.n_evaluations,
+        converged=bool(result.converged),
         posterior=posterior,
-        prior_mean=problem.prior_mean[:source_size],
-        prior_covariance=source_covariance,
+        prior_mean=problem.source_prior.mean,
+        # B = L Lᵀ
+        prior_covariance=einx.dot(
+            "row inner, col inner -> row col", prior_chol, prior_chol
+        ),
         control=problem.control,
-        background=_background_analysis(problem, flat_map),
+        background=background,
     )
 
 
-def _background_analysis(
-    problem: FourDVarProblem, flat_map: jax.Array
-) -> BackgroundAnalysis | None:
-    background = problem.forward.background
-    if background is None:
-        return None
-    _, increment, bc_scale = background.split(flat_map)
-    # c₀* = c_b + δc₀*
-    initial_concentration = jnp.asarray(background.c_b, increment.dtype) + increment
-    return BackgroundAnalysis(initial_concentration, bc_scale)
-
-
-def _solve_lbfgs(
+def _lbfgs(
     problem: FourDVarProblem,
     initial_source: jax.Array | None,
     rtol: float,
     atol: float,
     max_steps: int,
     solver: optx.AbstractMinimiser | None,
-) -> tuple[jax.Array, jax.Array, float, int, bool]:
-    """L-BFGS through ``vardax.ThreeDVar``: (q*, χ*, cost, steps, converged)."""
-    import optimistix as optx
-
-    chi0 = None
-    if initial_source is not None:
-        source_guess = jnp.asarray(initial_source, dtype=float)
-        # χ₀ = L⁻¹ (S₀ − S_b) — solve the triangular system rather than invert.
-        source_size = problem.n_source
-        first_guess = problem.prior_mean.at[:source_size].set(source_guess)
-        chi0 = jax.scipy.linalg.solve_triangular(
-            problem.prior_chol, first_guess - problem.prior_mean, lower=True
-        )
-    model, batch = problem.analysis(
-        minimiser=solver or optx.LBFGS(rtol=rtol, atol=atol),
+) -> Minimise:
+    """sesmax's ``Minimise`` with L-BFGS, from the prior mean or a first guess."""
+    method = Minimise(
+        solver or optx.LBFGS(rtol=rtol, atol=atol),
         max_steps=max_steps,
-        initial_whitened=chi0,
+        posterior=False,
     )
-    analysis, outcome = model.analyse(batch)
-    return (
-        analysis[0, 0],
-        outcome.value[0],
-        float(outcome.cost[0]),
-        int(outcome.num_steps[0]),
-        bool(outcome.converged[0]),
+    if initial_source is None:
+        return method
+    # χ₀ = L⁻¹ (S₀ − S_b), and 0 for the other unknowns
+    whitened_guess = problem.source_prior.whiten(jnp.asarray(initial_source, float))
+    chi0 = jnp.zeros(problem.size).at[: problem.n_source].set(whitened_guess)
+    return dataclasses.replace(method, start=method.initial(problem, chi0))
+
+
+def _check_affine(forward: EulerianForward4DVar) -> None:
+    """Raise unless the forward is affine in the control, as PSAS needs."""
+    scheme_name = forward.advection_scheme
+    if not isinstance(_scheme(scheme_name), (Upwind, Centred)):
+        raise ValueError(
+            "solve_4dvar: method='psas' linearises the forward once, which is "
+            "exact only for a linear advection scheme ('upwind1' or 'naive'); "
+            f"got {scheme_name!r}. Use method='gauss_newton'."
+        )
+    # an adaptive controller picks its steps from the state, so the forward is
+    # affine only up to the controller's tolerance
+    controller = forward.solver_kwargs.get(
+        "stepsize_controller", diffrax.ConstantStepSize()
     )
-
-
-def _solve_gauss_newton(
-    problem: FourDVarProblem,
-    outer_iters: int,
-    inner_iters: int,
-    rtol: float,
-    atol: float,
-) -> tuple[jax.Array, jax.Array, float, int, bool]:
-    """Gauss–Newton through ``IncrementalFourDVar``: (q*, χ*, cost, steps, converged)."""
-    model, batch = problem.incremental_analysis(
-        outer_iters=outer_iters, inner_iters=inner_iters, rtol=rtol, atol=atol
-    )
-    flat_map = model(batch)[0]
-    # χ* = L⁻¹ (q* − μ_q): vardax returns the state, not its control
-    whitened_map = jax.scipy.linalg.solve_triangular(
-        problem.prior_chol, flat_map - problem.prior_mean, lower=True
-    )
-    cost, gradient = problem.value_and_grad(whitened_map)
-    _, initial_gradient = problem.value_and_grad(jnp.zeros_like(whitened_map))
-    # ‖∇𝒥(χ*)‖ ≤ atol + rtol ‖∇𝒥(0)‖
-    threshold = atol + rtol * jnp.linalg.norm(initial_gradient)
-    converged = bool(jnp.linalg.norm(gradient) <= threshold)
-    return flat_map, whitened_map, float(cost), outer_iters, converged
-
-
-def _solve_psas(
-    problem: FourDVarProblem, inner_iters: int, rtol: float, atol: float
-) -> tuple[jax.Array, jax.Array, float, int, bool]:
-    """PSAS through ``DualThreeDVar``: (q*, χ*, cost, CG steps, converged)."""
-    model, batch = problem.dual_analysis(max_steps=inner_iters, rtol=rtol, atol=atol)
-    analysis, solution = model.analyse(batch)
-    flat_map = analysis[0]
-    # χ* = L⁻¹ (q* − μ_q): vardax returns the state, not its control
-    whitened_map = jax.scipy.linalg.solve_triangular(
-        problem.prior_chol, flat_map - problem.prior_mean, lower=True
-    )
-    converged = bool(jnp.all(solution.result == lx.RESULTS.successful))
-    return (
-        flat_map,
-        whitened_map,
-        float(problem.cost(whitened_map)),
-        int(solution.num_steps[0]),
-        converged,
-    )
-
-
-@functools.cache
-def _warm_start_control() -> type:
-    """``vardax.LinearParameterization`` that starts from a given ``χ₀``.
-
-    Built on first use, since vardax is optional. The subclass keeps
-    ``isinstance(..., LinearParameterization)``, which vardax's Laplace
-    covariance relies on.
-    """
-    vdx = require_vardax("solve_4dvar")
-
-    class WarmStartControl(vdx.LinearParameterization):
-        start: jax.Array
-
-        def init_control(self, *, key: jax.Array | None = None) -> jax.Array:
-            del key
-            return self.start.astype(self.background.dtype)
-
-    return WarmStartControl
+    if not isinstance(controller, diffrax.ConstantStepSize | diffrax.StepTo):
+        raise ValueError(
+            "solve_4dvar: method='psas' linearises the forward once, which is "
+            "exact only on fixed steps (ConstantStepSize or StepTo); got "
+            f"{type(controller).__name__}. Use method='gauss_newton'."
+        )
 
 
 # ── posterior covariance (Gauss-Newton Laplace approximation) ─────────────────
@@ -1867,66 +1560,6 @@ class PosteriorCovariance:
         return self.control.to_field(self.source_std)
 
 
-def _gauss_newton_laplace(
-    problem: FourDVarProblem, whitened_control: jax.Array
-) -> argminax.curvature.Laplace:
-    """argminax's Gauss–Newton Laplace posterior of the whitened control at ``χ``.
-
-    ``N(χ, Ĥ_χ⁻¹)`` with ``Ĥ_χ = I + J̃ᵀ J̃`` and ``J̃ = ∂(𝒢(S_b + L χ)/σ)/∂χ``.
-    The diffrax solve defines only a VJP, so ``J̃`` is formed by one reverse
-    pass per observation (``jax.jacrev``); the prior adds the identity without
-    a pass through the forward, which a stacked residual ``(𝒢/σ − y/σ, χ)``
-    would cost.
-    """
-    amx = require_argminax("posterior_covariance")
-
-    def whitened_prediction(control: jax.Array) -> jax.Array:
-        # 𝒢(S_b + L χ) / σ
-        return problem.whitened_prediction(problem.source_from_whitened(control))
-
-    # J̃ = ∂(𝒢 / σ)/∂χ
-    obs_jacobian = jax.jacrev(whitened_prediction)(whitened_control)
-    identity = jnp.eye(whitened_control.shape[0], dtype=whitened_control.dtype)
-    # J̃ᵀ J̃
-    gauss_newton = einx.dot("obs row, obs col -> row col", obs_jacobian, obs_jacobian)
-    # Ĥ_χ = I + J̃ᵀ J̃, symmetrised so the PSD tag is exact
-    precision = gaussx_linalg.symmetrize(identity + gauss_newton)
-    return amx.curvature.Laplace(
-        whitened_control, lx.MatrixLinearOperator(precision, PSD_TAGS)
-    )
-
-
-def _laplace_posterior(
-    problem: FourDVarProblem, whitened_control: jax.Array
-) -> PosteriorCovariance:
-    """The dense :class:`PosteriorCovariance` at the MAP whitened control ``χ``.
-
-    ``P_χ`` is the covariance of argminax's Laplace posterior, and
-    ``P_S = L P_χ Lᵀ`` is one product with the prior factor.
-    """
-    laplace = _gauss_newton_laplace(problem, whitened_control)
-    # P_χ = Ĥ_χ⁻¹
-    whitened_covariance = gaussx_linalg.symmetrize(laplace.covariance().as_matrix())
-    chol = problem.prior_chol
-    # L P_χ Lᵀ
-    sandwich = einx.dot(
-        "row left, left right, col right -> row col",
-        chol,
-        whitened_covariance,
-        chol,
-    )
-    # P_S = L P_χ Lᵀ
-    control_covariance = gaussx_linalg.symmetrize(sandwich)
-    source_size = problem.n_source
-    has_background = problem.forward.background is not None
-    return PosteriorCovariance(
-        whitened_covariance=whitened_covariance,
-        source_covariance=control_covariance[:source_size, :source_size],
-        control=problem.control,
-        control_covariance=control_covariance if has_background else None,
-    )
-
-
 def posterior_covariance(
     problem: FourDVarProblem, whitened_map: jax.Array
 ) -> PosteriorCovariance:
@@ -1947,7 +1580,27 @@ def posterior_covariance(
     Raises:
         ImportError: Without the ``assim`` extra.
     """
-    return _laplace_posterior(problem, jnp.asarray(whitened_map, dtype=float))
+    laplace = whitened_laplace(problem, jnp.asarray(whitened_map, dtype=float))
+    # P_χ = Ĥ_χ⁻¹
+    whitened_covariance = gaussx_linalg.symmetrize(laplace.covariance().as_matrix())
+    chol = problem.prior_chol
+    # L P_χ Lᵀ
+    sandwich = einx.dot(
+        "row left, left right, col right -> row col",
+        chol,
+        whitened_covariance,
+        chol,
+    )
+    # P_S = L P_χ Lᵀ
+    control_covariance = gaussx_linalg.symmetrize(sandwich)
+    source_size = problem.n_source
+    has_background = problem.forward.background is not None
+    return PosteriorCovariance(
+        whitened_covariance=whitened_covariance,
+        source_covariance=control_covariance[:source_size, :source_size],
+        control=problem.control,
+        control_covariance=control_covariance if has_background else None,
+    )
 
 
 def laplace_sample(
@@ -1976,7 +1629,7 @@ def laplace_sample(
     if not _is_traced(n_samples) and int(n_samples) <= 0:
         raise ValueError("laplace_sample: `n_samples` must be a positive integer.")
     whitened_star = jnp.asarray(whitened_map, dtype=float)
-    laplace = _gauss_newton_laplace(problem, whitened_star)
+    laplace = whitened_laplace(problem, whitened_star)
     # χ⁽ᵉ⁾ ~ N(χ*, Ĥ_χ⁻¹), then S⁽ᵉ⁾ = S_b + L χ⁽ᵉ⁾
     whitened_draws = laplace.sample(int(n_samples), key=key)
     draws = jax.vmap(problem.source_from_whitened)(whitened_draws)
@@ -1990,10 +1643,12 @@ __all__ = [
     "BackgroundAnalysis",
     "BackgroundControl",
     "ColumnObservationOperator",
+    "EmissionTransport",
     "EulerianForward4DVar",
     "FourDVarProblem",
     "FourDVarResult",
     "PosteriorCovariance",
+    "SaveTimes",
     "SpatialControl",
     "TemporalControl",
     "build_forward",
