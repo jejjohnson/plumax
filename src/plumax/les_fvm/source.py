@@ -11,21 +11,20 @@ isotropic radius; this is the standard way to regularise a Dirac point
 source on a finite grid, and the radius should be comparable to the
 grid spacing.
 
-:class:`SurfaceFluxSource` is the distributed alternative, a per-cell surface
-flux map, which is the control of the spatial 4D-Var inversion.
+A source is a :class:`sesmax_core.ForcingTerm`, one term of the transport model.
+:func:`make_surface_flux_source` is the distributed alternative, a per-cell
+surface flux map, which is the control of the spatial 4D-Var inversion.
 """
 
 from __future__ import annotations
 
 from plumax.les_fvm._src.source import (
-    GaussianSource,
-    SurfaceFluxSource,
     make_gaussian_source,
+    make_surface_flux_source,
 )
 
 
 __all__ = [
-    "GaussianSource",
-    "SurfaceFluxSource",
     "make_gaussian_source",
+    "make_surface_flux_source",
 ]

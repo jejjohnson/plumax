@@ -27,7 +27,7 @@ from plumax.les_fvm.boundary import (
 from plumax.les_fvm.diffusion import EddyDiffusivity, diffusion_tendency
 from plumax.les_fvm.dynamics import dispersion_model
 from plumax.les_fvm.grid import make_grid
-from plumax.les_fvm.source import GaussianSource
+from plumax.les_fvm.source import make_surface_flux_source
 from plumax.les_fvm.wind import uniform_wind_field
 
 
@@ -180,10 +180,7 @@ def test_scalar_kappa_conserves_periodic_without_wrapping():
 
 # ── RHS integration: the dual BC fill + periodicity are wired through ─────────
 def _zero_source(g):
-    return GaussianSource(
-        emission_fn=lambda t: jnp.asarray(0.0, dtype=jnp.float32),
-        density=jnp.zeros(g.interior_shape, dtype=jnp.float32),
-    )
+    return make_surface_flux_source(g, jnp.zeros(g.interior_shape[1:]))
 
 
 @pytest.mark.slow

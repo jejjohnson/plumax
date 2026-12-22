@@ -52,7 +52,6 @@ from plumax.les_fvm.diffusion import (
 from plumax.les_fvm.dynamics import (
     Advect,
     Diffuse,
-    Emit,
     EulerianDispersionRHS,
     dispersion_model,
 )
@@ -81,9 +80,8 @@ from plumax.les_fvm.simulate import (
     stable_step_bound,
 )
 from plumax.les_fvm.source import (
-    GaussianSource,
-    SurfaceFluxSource,
     make_gaussian_source,
+    make_surface_flux_source,
 )
 from plumax.les_fvm.wind import (
     PrescribedWindField,
@@ -100,18 +98,15 @@ __all__ = [
     "ColumnObservationOperator",
     "Diffuse",
     "EddyDiffusivity",
-    "Emit",
     "EulerianDispersionRHS",
     "EulerianForward4DVar",
     "FourDVarProblem",
     "FourDVarResult",
-    "GaussianSource",
     "HorizontalBC",
     "PlumeGrid3D",
     "PosteriorCovariance",
     "PrescribedWindField",
     "SpatialControl",
-    "SurfaceFluxSource",
     "TemporalControl",
     "VerticalBC",
     "advection",
@@ -130,6 +125,7 @@ __all__ = [
     "laplace_sample",
     "make_gaussian_source",
     "make_grid",
+    "make_surface_flux_source",
     "mo_eddy_diffusivity",
     "pg_eddy_diffusivity",
     "posterior_covariance",

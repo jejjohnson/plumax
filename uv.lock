@@ -3474,6 +3474,7 @@ dependencies = [
     { name = "radtrax" },
     { name = "scipy" },
     { name = "sesmax-core" },
+    { name = "sesmax-param" },
     { name = "tracerax" },
     { name = "xarray" },
 ]
@@ -3592,6 +3593,7 @@ requires-dist = [
     { name = "scipy", specifier = ">=1.11" },
     { name = "sesmax-core", git = "https://github.com/jejjohnson/sesmax?subdirectory=packages%2Fsesmax-core&tag=sesmax-core-v0.4.0" },
     { name = "sesmax-core", extras = ["da"], marker = "extra == 'assim'", git = "https://github.com/jejjohnson/sesmax?subdirectory=packages%2Fsesmax-core&tag=sesmax-core-v0.4.0" },
+    { name = "sesmax-param", git = "https://github.com/jejjohnson/sesmax?subdirectory=packages%2Fsesmax-param&tag=sesmax-core-v0.4.0" },
     { name = "tqdm", marker = "extra == 'geo'", specifier = ">=4" },
     { name = "tracerax", git = "https://github.com/jejjohnson/tracerax?tag=v0.2.0" },
     { name = "typing-extensions", marker = "extra == 'geo'", specifier = ">=4" },
@@ -4714,6 +4716,23 @@ dependencies = [
 da = [
     { name = "filterax" },
     { name = "vardax" },
+]
+
+[[package]]
+name = "sesmax-param"
+version = "0.1.0"
+source = { git = "https://github.com/jejjohnson/sesmax?subdirectory=packages%2Fsesmax-param&tag=sesmax-core-v0.4.0#777104ddc50cdddcefcbcfa4d1194c6683d90f10" }
+dependencies = [
+    { name = "equinox" },
+    { name = "functax" },
+    { name = "gaussx-infer" },
+    { name = "geophysix" },
+    { name = "gridax", extra = ["jax", "pipekit"] },
+    { name = "jax" },
+    { name = "jaxtyping" },
+    { name = "lineax" },
+    { name = "paramax" },
+    { name = "sesmax-core" },
 ]
 
 [[package]]

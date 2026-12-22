@@ -1,9 +1,9 @@
 """The Eulerian dispersion model as a sum of sesmax terms.
 
 The tendency ``∂c/∂t = −∇·(u c) + ∇·(K ∇c) + S`` is one
-:class:`sesmax_core.Term` per process, :class:`Advect`, :class:`Diffuse` and
-:class:`Emit`, and :func:`dispersion_model` adds the three into a
-:class:`sesmax_core.TermModel`. Each term returns its interior tendency with a
+:class:`sesmax_core.Term` per process, :class:`Advect`, :class:`Diffuse` and a
+source of :mod:`plumax.les_fvm.source`, and :func:`dispersion_model` adds the
+three into a :class:`sesmax_core.TermModel`. Each term returns its interior tendency with a
 zero ghost ring, so terms add and scale freely, and
 ``sesmax_core.implicit(Diffuse(...))`` hands diffusion to the implicit stage of
 an IMEX solver.
@@ -28,7 +28,6 @@ from plumax.les_fvm.boundary import (
 )
 from plumax.les_fvm.diffusion import EddyDiffusivity, diffusion_tendency
 from plumax.les_fvm.grid import PlumeGrid3D
-from plumax.les_fvm.source import GaussianSource, SurfaceFluxSource
 from plumax.les_fvm.wind import PrescribedWindField
 
 
@@ -154,40 +153,11 @@ class Diffuse(sx.Term):
         return _interior_only(tendency, self.plume_grid)
 
 
-class Emit(sx.Term):
-    """The tracer source ``S(x, t)``, which does not depend on the state.
-
-    Attributes:
-        source: The source; it returns its tendency on the padded grid.
-
-    Examples:
-        A surface flux of 2 kg m⁻² s⁻¹ into a layer 4 m thick:
-
-        >>> import jax.numpy as jnp
-        >>> from plumax.les_fvm import SurfaceFluxSource
-        >>> emit = Emit(SurfaceFluxSource(lambda t: 2.0 * jnp.ones((3, 4)), 4.0, 2))
-        >>> float(emit(0.0, jnp.zeros((4, 5, 6)))[1, 1, 1])
-        0.5
-    """
-
-    source: GaussianSource | SurfaceFluxSource
-
-    def __call__(
-        self,
-        t: Float[ArrayLike, ""],
-        state: Float[Array, "Nz Ny Nx"],
-        args: object = None,
-    ) -> Float[Array, "Nz Ny Nx"]:
-        """The source tendency at time ``t``."""
-        del state, args
-        return self.source(t)
-
-
 def dispersion_model(
     plume_grid: PlumeGrid3D,
     wind_field: PrescribedWindField,
     eddy_diffusivity: EddyDiffusivity,
-    source: GaussianSource | SurfaceFluxSource,
+    source: sx.Term,
     horizontal_bc: HorizontalBC,
     vertical_bc: VerticalBC,
     advection_scheme: str = "weno5",
@@ -202,7 +172,9 @@ def dispersion_model(
         plume_grid: The grid.
         wind_field: The prescribed wind.
         eddy_diffusivity: ``(K_h, K_z)`` [m²/s].
-        source: The tracer source.
+        source: The tracer source, from
+            :func:`~plumax.les_fvm.source.make_gaussian_source` or
+            :func:`~plumax.les_fvm.source.make_surface_flux_source`.
         horizontal_bc: Lateral boundary conditions.
         vertical_bc: Bottom and top boundary conditions.
         advection_scheme: Horizontal reconstruction scheme of :class:`Advect`.
@@ -239,7 +211,7 @@ def dispersion_model(
             plume_grid, wind_field, horizontal_bc, vertical_bc, advection_scheme
         )
         + Diffuse(plume_grid, eddy_diffusivity, horizontal_bc, vertical_bc)
-        + Emit(source)
+        + source
     )
 
 
@@ -252,7 +224,9 @@ class EulerianDispersionRHS(eqx.Module):
         plume_grid: The grid.
         wind_field: The prescribed wind.
         eddy_diffusivity: ``(K_h, K_z)`` [m²/s].
-        source: The tracer source.
+        source: The tracer source, from
+            :func:`~plumax.les_fvm.source.make_gaussian_source` or
+            :func:`~plumax.les_fvm.source.make_surface_flux_source`.
         horizontal_bc: Lateral boundary conditions.
         vertical_bc: Bottom and top boundary conditions.
         advection_scheme: Horizontal reconstruction scheme.
@@ -261,7 +235,7 @@ class EulerianDispersionRHS(eqx.Module):
     plume_grid: PlumeGrid3D
     wind_field: PrescribedWindField
     eddy_diffusivity: EddyDiffusivity
-    source: GaussianSource | SurfaceFluxSource
+    source: sx.Term
     horizontal_bc: HorizontalBC
     vertical_bc: VerticalBC
     advection_scheme: str = eqx.field(static=True, default="weno5")

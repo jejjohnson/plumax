@@ -38,14 +38,14 @@ Two tiers take a gridded source, and four take a point. No tier takes a geometry
 | `gauss_puff` | `source_location` tuple | none |
 | `lagrangian` forward | `source_location` tuple | none |
 | `lagrangian` backward | `emission_pattern` per cell | any raster |
-| `les_fvm` | `GaussianSource`, `SurfaceFluxSource` | any density |
+| `les_fvm` | `make_gaussian_source`, `make_surface_flux_source` | any density |
 | `coupled` | follows its backend | as above |
 
 **Findings in the code.**
 
 1. **The point is enforced.** `check_source` in `src/plumax/_src/domain.py` fails unless `source_location` has length three. `plume_concentration`, `simulate_puff` and `simulate_lagrangian` all take the point as scalars or a tuple. Checked @ `bc0c396`.
-2. **`GaussianSource` already holds any density.** Its fields are `emission_fn` and a `density` of shape `(nz, ny, nx)` that integrates to one. Only its constructor, `make_gaussian_source`, is specific to a point. Checked in `src/plumax/les_fvm/_src/source.py` @ `bc0c396`.
-3. **`SurfaceFluxSource` is a surface map.** It takes a flux `q(y, x, t)` in kg m⁻² s⁻¹ and puts it in the lowest layer, so it serves a ground-level area and nothing elevated. Same file.
+2. **The Gaussian source already holds any density.** It is a `sesmax_core.ForcingTerm` over a `sesmax_param.BasisForcing`, whose one spatial pattern is a density of shape `(nz, ny, nx)` that integrates to one. Only its constructor, `make_gaussian_source`, is specific to a point.
+3. **`make_surface_flux_source` is a surface map.** It takes a flux `q(y, x, t)` in kg m⁻² s⁻¹ and puts it in the lowest layer, so it serves a ground-level area and nothing elevated. Same file.
 4. **`LagrangianSource.emission_pattern` is general.** It is a flux per footprint cell, with an optional second axis of one pattern per emission parameter. Only the `point` constructor exists. Checked in `src/plumax/coupled/_src/backends.py` @ `bc0c396`.
 5. **`MaskedSources` sums K point plumes.** It has one rate, one position and one activity per slot, which is the closest thing to an extended source in the analytic tiers. Checked in `src/plumax/gauss_plume/_src/multi_source.py` @ `bc0c396`.
 6. **The forward particle run seeds with `at_point`.** tracerax also ships `along_line`, `in_box` and `release_times`, which plumax does not use for sources. Checked in `src/plumax/lagrangian/_src/concentration.py` @ `bc0c396` and `src/tracerax/_src/particles/seed.py` @ `65d0c22`.
@@ -247,7 +247,7 @@ Every tier keeps its current signature and gains a `source` keyword that takes a
 
 **`lagrangian` backward.** `LagrangianSource.from_geometry(geometry, ...)` sets `emission_pattern` to Wⱼ / A_cell, and `point` becomes the case of a one-cell cover. With `geometry.split(S)` the pattern has S columns, which the field already allows (finding 4).
 
-**`les_fvm`.** `make_source(plume_grid, emission_rate, geometry)` returns the existing `GaussianSource` with `density = W / V_cell`, smoothed by the source radius. The class is unchanged (finding 2), and `make_gaussian_source` becomes the `Point` case. A `Track` needs a new `MovingSource` whose density is evaluated at each time.
+**`les_fvm`.** `make_source(plume_grid, emission_rate, geometry)` returns the same `ForcingTerm` with the pattern `W / V_cell`, smoothed by the source radius. Its type is unchanged (finding 2), and `make_gaussian_source` becomes the `Point` case. A `Track` needs a new `MovingSource` whose density is evaluated at each time.
 
 **`coupled`.** `PlumeSource` stores a geometry. Its fitted `location` block, of shape `(2,)`, becomes a horizontal shift of the whole geometry, so a point behaves as today.
 
@@ -419,7 +419,7 @@ plume = simulate_puff(
 
 **B. Per-tier constructors.** Each tier grows its own `line`, `area` and `track` builders, such as `LagrangianSource.line(...)` and `make_line_source(...)`. The same shape is then described six ways, and a cross-tier comparison needs six conversions.
 
-**C. User rasters.** Nothing is added, and the user burns shapes into `emission_pattern` and `SurfaceFluxSource`. This leaves the analytic tiers and the forward particle run on points, and moves mass conservation to the user.
+**C. User rasters.** Nothing is added, and the user burns shapes into `emission_pattern` and `make_surface_flux_source`. This leaves the analytic tiers and the forward particle run on points, and moves mass conservation to the user.
 
 **Rejected.** A rate per unit of geometry (kg m⁻¹ s⁻¹) as the stored parameter, because it changes units between geometries and breaks the catalogue, which compares rates across events.
 
