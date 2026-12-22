@@ -39,7 +39,7 @@ if TYPE_CHECKING:
 
 # ensemble_footprints reads NumPy receptors and loops over a Python list of
 # winds, so no caller can trace it: it compiles the receptor map here, once per
-# wind structure and settings (AGENTS.md, "Compilation")
+# wind structure and settings (.claude/rules/code.md)
 _compiled_receptor_footprints = eqx.filter_jit(_receptor_footprints)
 
 

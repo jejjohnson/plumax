@@ -300,7 +300,7 @@ The README diagrams are HTML sources in
 [`docs/assets/diagrams/`](docs/assets/diagrams) (the stack's shared
 stylesheet, one colour per question); edit the `.html` and re-render the PNGs
 with `uv run --no-project --with playwright python docs/assets/diagrams/render.py`. See
-[`CLAUDE.md`](CLAUDE.md) and [`AGENTS.md`](AGENTS.md) for the full
+[`AGENTS.md`](AGENTS.md) for the full
 contributor and agent contract.
 
 <p align="center">
