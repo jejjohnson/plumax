@@ -1,195 +1,88 @@
-# Agent Guidelines
+# AGENTS.md
 
-This file contains standing instructions for **all** coding agents working on this repository (Copilot, Claude, Gemini, etc.).
+Standing instructions for every coding agent working in this repository (Claude Code, Copilot, Codex, …). `CLAUDE.md` and `.github/copilot-instructions.md` point here. Rules that matter only for some files are in `.claude/rules/`: see "Rules by path".
 
----
+## What this repo is
 
-## Karpathy Coding Principles
+`plumax` is a differentiable, probabilistic library of plume transport
+forward models and source inversions for any passive tracer, built on JAX
+(JIT / vmap / autodiff) with NumPyro for Bayesian inference. It follows
+the carrier-agnostic `Operator` primitives from
+[`pipekit`](https://github.com/jejjohnson/pipekit) and plugs into data
+assimilation via the `pipekit_cycle` protocols. Built with Python 3.12+,
+uv, pytest, mystmd, and Zensical.
 
-Four behavioral principles to reduce the most common LLM coding mistakes. These bias toward caution over speed — for trivial tasks, use judgment.
+The architecture is a five-tier **data-driven modeling cycle** (simple model → model-based inference → emulator → emulator-based inference → amortized predictor); the roadmap is in [`docs/design/`](docs/design/).
 
-### 1. Think Before Coding
+Each dispersion or retrieval model is its own sub-package of `src/plumax/`, so a new port is a new sibling. The docstring of `src/plumax/__init__.py` says what each sub-package holds and which tier it is; the public API is re-exported there.
 
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
+## Rules by path
 
-Before implementing:
+Claude Code loads a rule file when it opens a matching file. With any other agent, read the file before you change anything on its paths.
 
-- State assumptions explicitly. If uncertain, ask before writing code.
-- If multiple interpretations exist, present them — don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
+| Before you change… | Read | It holds |
+|---|---|---|
+| `src/**`, `scripts/**` | [`.claude/rules/code.md`](.claude/rules/code.md) | Compilation, pipekit integration, Optional and lazy dependencies, Coding conventions |
+| `tests/**` | [`.claude/rules/tests.md`](.claude/rules/tests.md) | Test tiers |
+| `docs/**`, `README.md`, `mkdocs.yml` | [`.claude/rules/docs.md`](.claude/rules/docs.md) | Documentation |
 
-### 2. Simplicity First
+## Recipes
 
-**Minimum code that solves the problem. Nothing speculative.**
+The step-by-step recipes for the common jobs are the skills in `.claude/skills/<name>/SKILL.md`, plain Markdown that any agent can follow.
 
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If 200 lines could be 50, rewrite it.
+## Working in the repo
 
-Test: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
-
-### 3. Surgical Changes
-
-**Touch only what you must. Clean up only your own mess.**
-
-When editing existing code:
-
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it — don't delete it.
-
-When your changes create orphans:
-
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
-
-Test: Every changed line should trace directly to the user's request.
-
-### 4. Goal-Driven Execution
-
-**Define success criteria. Loop until verified.**
-
-Transform imperative tasks into declarative goals with verification:
-
-- "Add validation" → Write tests for invalid inputs, then make them pass
-- "Fix the bug" → Write a test that reproduces it, then make it pass
-- "Optimize X" → Write the naive correct version first, then optimize while preserving correctness
-
-For multi-step tasks, state a brief plan:
-
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-```
-
-**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
-
----
-
-## Before Every Commit
-
-**All agents must** verify that every one of the following passes before creating a commit or reporting progress. No exceptions.
-
-1. **Tests** – `uv run poe test` and `uv run poe test-docs` (the unit and docs tiers) must have 0 failures. A pull request runs only those two tiers; the tests marked `slow` or `integration` run after the merge, or on a pull request with the `ci:full` label, and `uv run poe test-extended` runs them locally. Tests marked `validation` run weekly: `uv run poe test-validation` runs them, and `uv run poe test-all` runs every tier.
-2. **Lint** – `uv run --group lint ruff check .` (or `uv run poe lint`) must report no issues.
-3. **Format** – `uv run --group lint ruff format --check .` must report no files to reformat.
-4. **Type checks** – `uv run --group typecheck ty check src/plumax` (or `uv run poe typecheck`) must report no errors in changed files.
-
-> **Common pitfall**: Running `ruff check src/plumax/` instead of `ruff check .` misses lint errors in `tests/` and `scripts/`. CI runs `ruff check .` on the entire repo — always use `.` (repo root), not a subdirectory.
-
-## Development Environment
-
-**IMPORTANT**: Always use `uv run` when running Python tools or scripts (e.g., `pytest`, `python`, `ruff`, `ty`, `zensical`, `pre-commit`) so they run in the project environment. You do **not** need `uv run` for non-Python shell commands (e.g., `git`, `ls`, `cat`). Do NOT use the system Python directly.
-
-## Compilation
-
-Library code is not jitted inside: a function or module stays un-jitted, and the caller jits once at the top, around a whole step, loss or solve. The exception is an entry point that no caller can trace through, because it reads NumPy arrays or loops over a Python sequence; it may compile its JAX core once. Each such jit is listed here:
-
-- `lagrangian.FootprintSimulator` compiles its case map (`_receptor_footprints` of the case's wind) with `jax.jit` at construction, since `step` hashes the NumPy context into the particle seed.
-- `geo.CrossSectionalFlux` compiles its transect core (`_transect_table`, the rules, trace plans, fluxes and read pixels of all transects under one `jax.vmap`) with `jax.jit`, since it reads GeoArrays and NumPy masks; it compiles once per scene shape and node count.
-- `population.fit_persistence` compiles its NUTS chains (one per record, under `jax.vmap`) with `jax.jit` once per call, since NumPyro's `initialize_model` traces the model eagerly on the first record and the chains then run as one `lax.scan`.
-- `lagrangian.ensemble_footprints` maps every member wind through one module-level `eqx.filter_jit` of `_receptor_footprints`, since it reads the receptors with NumPy and loops over a Python list of winds; members of one wind structure share one compilation.
-
-The `@jit` and `eqx.filter_jit` decorators in `gauss_plume`, `gauss_puff` and `les_fvm` predate this rule and are not a pattern to copy.
-
-## Pull Request Descriptions
-
-**Never replace or remove an existing PR title or description.** When reporting progress on a PR that already has a title and description, only append new checklist items or update the status of existing ones. The original content must be preserved in full.
-
-This is a common failure mode: an agent called to make a small follow-up change will supply a fresh description scoped only to its own work, silently discarding all prior context. Always read the existing description first and treat it as the base.
-
-## PR Title & Description Rules
-
-**Do not change** the PR title or description between sessions except to:
-- Correct a conventional-commits format violation in the title.
-- Append new items to the description checklist.
-
-Never rewrite the existing description; only add to it.
-
-## Pull Request Review Comments
-
-When addressing PR review comments, **resolve each review thread** after fixing it. Use the GitHub GraphQL API to list threads and resolve them:
+Always run Python tools through `uv run` (never the system Python); `git`, `ls` and other non-Python commands need no `uv run`.
 
 ```bash
-# 1. List all review threads and their IDs for a PR
-gh api graphql -f query='
-  query($owner: String!, $repo: String!, $pr: Int!) {
-    repository(owner: $owner, name: $repo) {
-      pullRequest(number: $pr) {
-        reviewThreads(first: 100) {
-          nodes {
-            id
-            isResolved
-            comments(first: 1) {
-              nodes { body path line }
-            }
-          }
-        }
-      }
-    }
-  }' -f owner=OWNER -f repo=REPO -F pr=PR_NUMBER
-
-# 2. Resolve a review thread by its node ID
-gh api graphql -f query='mutation($threadId: ID!) { resolveReviewThread(input: {threadId: $threadId}) { thread { isResolved } } }' -f threadId=THREAD_ID
+uv run poe install          # uv sync --all-groups + pre-commit hooks
+uv run poe test             # the unit tier (no coverage)
+uv run poe test-docs        # the tests that read a README, a page or a notebook
+uv run poe test-extended    # the slow and integration tests (CI runs them after the merge)
+uv run poe test-all         # every tier
+uv run poe lint             # ruff check .   (entire repo)
+uv run poe format           # ruff format . && ruff check --fix .
+uv run poe typecheck        # ty check src/plumax
+uv run poe docs             # build both docs halves into public/ and check every link
+uv run poe docs-serve       # build, then serve public/ at :8000
+uv run poe test-validation  # the tests marked validation (weekly in CI, 2 workers)
 ```
 
-Workflow:
-1. List review threads via the GraphQL query above to get thread node IDs
-2. Address each thread with code changes
-3. After pushing the fix, resolve each addressed review thread via the `resolveReviewThread` mutation
-4. Do **not** resolve threads you haven't addressed
+Run part of the suite with plain pytest:
+
+```bash
+uv run pytest tests/gauss_plume/test_plume.py -v                              # every test of the file, slow ones included
+uv run pytest tests/population/test_validation.py -m validation -v            # only validation tests
+```
+
+### Before every commit
+
+While you work, run the tests of what you changed, once. Before the pull request, run the checks below once, from the repo root, and fix every failure. While you fix one, re-run only what failed; do not repeat a check that passed on the same files. For a bug that is hard to reproduce or a risky change, check as much as you need to.
+
+1. `uv run poe test` and `uv run poe test-docs`: zero failures. Run the slow and integration tests of what you touched too.
+2. `uv run --group lint ruff check .`: the entire repo. Never lint a subdirectory: that misses errors in `tests/` and `scripts/` that CI catches.
+3. `uv run --group lint ruff format --check .`
+4. `uv run poe typecheck`.
+5. After changing docs or docstrings: `uv run poe docs`.
+6. After changing a dependency: `uv lock`, and commit `uv.lock`.
+
+If a check cannot run where you are, say which one and leave it to CI.
+
+## How to work
+
+- State your assumptions. If a request has several readings, name them; if something is unclear, stop and ask; say so when a simpler approach exists.
+- Do what was asked, with the least code that solves it, in the style of the file you are in. If you notice other work worth doing, list it at the end and leave it alone.
+- A bug fix or a feature comes with the test that would have caught it.
+
+## Git, commits and pull requests
+
+- **Never** push to or merge into `main` unless explicitly told to ("push to main", "merge to main"). Work on a feature branch and commit locally; never run `git push` unless asked. "Merge the branch" means push the feature branch, not merge into `main`. Confirm before any action that affects a shared branch.
+- Commit messages and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/) with a lowercase subject; CI checks PR titles. Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+- release-please cuts the releases and bumps the version; don't bump it by hand.
+- **Never replace or remove an existing PR title or description.** An agent called for a small follow-up tends to write a fresh description scoped to its own work and silently discard the rest: read the existing one first, and only append checklist items or update their status. Change the title only to fix a Conventional Commits violation.
+- After you fix a review comment, resolve its thread. Don't resolve threads you didn't address. Where GraphQL is refused (Claude's cloud sessions), use the GitHub tools the session offers for review threads.
+- Code review follows [`CODE_REVIEW.md`](CODE_REVIEW.md).
 
 ## Plans
 
-Plans and design documents go in `.plans/` (gitignored, never committed). If a plan needs to be tracked long-term, create a GitHub issue with the same detail instead. **Never commit plan files to the repository.**
-
-## GIT Safety Rules
-
-- **NEVER** push to `main` or merge into `main` unless the user explicitly says "push to main" or "merge to main".
-- **NEVER** push to any remote branch or run `git push` unless the user explicitly asks you to push. Only commit locally.
-- Always work on feature branches.
-- When the user says "merge the changes" or "merge the branch", they mean push the local branch to the remote — NOT merge into main.
-- Always confirm before any action that affects shared branches (main, production, etc.).
-
-## Documentation
-
-The docs are built by **two tools** and deployed as one site (see `docs/README.md`):
-**mystmd** builds the prose (home page, design roadmap, theory) from `docs/myst.yml`,
-and **Zensical + mkdocstrings** builds the API reference from `docs/api/`, mounted at `/reference/`.
-
-- **Build + verify**: `uv run poe docs` (runs `scripts/build_docs.py`: both builds, assembly into `public/`, and a link check across both halves)
-- **Preview**: `uv run poe docs-serve` (build, then serve `public/` at :8000)
-- **Validate only**: `uv run poe docs-check` (no themed HTML; no network needed for the theme)
-- **API only**: `uv run poe docs-api`
-- **Auto-deploy**: the `pages.yml` workflow deploys on every push to `main`; `docs.yml` builds and link-checks every PR
-
-mystmd is a Node CLI: `npm install -g mystmd`. Prose pages are **MyST Markdown** (`:::{note}`, `::::{tab-set}`, `(label)=`), not MkDocs-Material syntax.
-
-When writing docstrings, use **Google style** (enforced by `mkdocstrings` config).
-
-Example notebooks are executed `.ipynb` files listed in the `toc` of `docs/myst.yml`; see `.github/instructions/docs-examples.instructions.md`.
-
-## Commit Messages
-
-All commit messages **must** follow the [Conventional Commits](https://www.conventionalcommits.org/) specification:
-
-```
-<type>[optional scope]: <description>
-
-[optional body]
-
-[optional footer(s)]
-```
-
-Valid types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
-
-Examples:
-- `feat: add new data loading utility`
-- `fix: correct off-by-one error in slice computation`
-- `docs: update installation instructions`
-- `chore: bump ruff to 0.9.7`
+Plans and scratch design notes go in `.plans/` (gitignored, never committed); track work in GitHub issues. The committed `docs/design/` roadmap is product design, not a scratch plan.

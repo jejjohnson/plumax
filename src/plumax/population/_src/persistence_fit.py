@@ -229,7 +229,7 @@ def fit_persistence(
         return values["a"], values["b"]
 
     keys = jr.split(key, n_records)
-    # the one compilation of a call: NUTS for every record together (AGENTS.md, Compilation)
+    # the one compilation of a call: NUTS for every record together (.claude/rules/code.md)
     switch_on, switch_off = jax.jit(jax.vmap(chain))(keys, *records)
     # π_on = a / (a + b), per draw
     pi_on = switch_on / (switch_on + switch_off)

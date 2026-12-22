@@ -292,7 +292,7 @@ def _transect_table(
 
 
 # CrossSectionalFlux reads NumPy and GeoArrays, so no caller can trace it: it
-# compiles its core once per scene shape and node count (AGENTS.md)
+# compiles its core once per scene shape and node count (.claude/rules/code.md)
 _transect_table_jit = jax.jit(_transect_table, static_argnames=("shape", "count"))
 
 
