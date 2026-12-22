@@ -24,12 +24,11 @@ from plumax.les_fvm.diffusion import EddyDiffusivity
 from plumax.les_fvm.dynamics import (
     Advect,
     Diffuse,
-    Emit,
     EulerianDispersionRHS,
     dispersion_model,
 )
 from plumax.les_fvm.grid import make_grid
-from plumax.les_fvm.source import SurfaceFluxSource, make_gaussian_source
+from plumax.les_fvm.source import make_gaussian_source, make_surface_flux_source
 from plumax.les_fvm.wind import uniform_wind_field, wind_field_from_callable
 
 
@@ -86,7 +85,7 @@ def _case(name):
         )
         return (grid, wind, field_k, puffing, *conditions, "van_leer"), state
     flux = jnp.asarray(rng.uniform(0.0, 1e-7, grid.interior_shape[1:]))
-    surface = SurfaceFluxSource(lambda t: flux * (1.0 + t / 100.0), grid.dz, 6)
+    surface = make_surface_flux_source(grid, lambda t: flux * (1.0 + t / 100.0))
     wind = uniform_wind_field(grid, u=1.5, v=-1.0, w=0.0)
     conditions = build_default_concentration_bc(bc_x="periodic", bc_y="periodic")
     return (grid, wind, field_k, surface, *conditions, "upwind1"), state
@@ -151,7 +150,9 @@ def test_mass_gradient_through_the_solver():
     (grid, wind, eddy, source, *rest), state = _case("dirichlet")
 
     def mass(scale):
-        scaled = eqx.tree_at(lambda s: s.density, source, scale * source.density)
+        scaled = eqx.tree_at(
+            lambda s: s.forcing.coeffs, source, scale * source.forcing.coeffs
+        )
         model = dispersion_model(grid, wind, eddy, scaled, *rest)
         solution = model.integrate(
             state, t0=0.0, t1=40.0, dt=STEP, solver=diffrax.Heun()
@@ -170,7 +171,7 @@ def test_implicit_diffusion_splits_the_model():
     model = sx.TermModel(
         terms=Advect(grid, wind, horizontal, vertical, scheme)
         + sx.implicit(Diffuse(grid, eddy, horizontal, vertical))
-        + Emit(source)
+        + source
     )
     split = model.build_terms()
     assert isinstance(split, diffrax.MultiTerm)

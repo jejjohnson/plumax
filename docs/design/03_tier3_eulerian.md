@@ -56,13 +56,14 @@ The transport is a [`sesmax_core`](https://github.com/jejjohnson/sesmax) `TermMo
 model = sx.TermModel(
     terms=Advect(grid, wind, horizontal_bc, vertical_bc, scheme)
     + Diffuse(grid, eddy, horizontal_bc, vertical_bc)
-    + Emit(source)
+    + source
 )
 ```
 
 `dispersion_model(...)` builds this sum. Three choices hold it together:
 
 - **Each term fills its own ghosts.** At a Dirichlet face with value $c_b$, upwind advection reads the ghost as a cell, $c_g = c_b$, while the centred diffusive flux needs the reflection $c_g = 2 c_b - c_1$ about the face, with $c_1$ the first interior cell. One shared fill would be wrong for one of them, so the model's own `apply_boundary_conditions` does nothing.
+- **The source is a `sesmax_core.ForcingTerm`.** `make_gaussian_source` gives a `sesmax_param.BasisForcing`, a rate times a Gaussian profile. For an inversion the rates sit at knots in time, $q(t) = \sum_k q_k b_k(t)$ with $b_k$ the hat on knot $k$, and `control_filter` selects them. `make_surface_flux_source` writes a flux map into the lowest layer.
 - **Every tendency is zero on the ghost ring**, so the ghosts are never integrated and terms add freely.
 - **Stiff diffusion goes implicit by tagging it.** With `sx.implicit(Diffuse(...))` in the sum, `build_terms` returns an explicit and an implicit part for an IMEX solver such as `diffrax.KenCarp4`. The runner `simulate_eulerian_dispersion` still integrates all three explicitly.
 
@@ -272,7 +273,7 @@ Conditional flow over images vs. score-based diffusion, the same trade-off as Ti
 | 1 | Diffusion | [`les_fvm/diffusion.py`](https://github.com/jejjohnson/plumax/tree/main/src/plumax/les_fvm/diffusion.py) | ✓ |
 | 1 | Source injection | [`les_fvm/source.py`](https://github.com/jejjohnson/plumax/tree/main/src/plumax/les_fvm/source.py) | ✓ |
 | 1 | Boundary conditions | [`les_fvm/boundary.py`](https://github.com/jejjohnson/plumax/tree/main/src/plumax/les_fvm/boundary.py) | ✓ |
-| 1 | Transport model + time integration | [`les_fvm/dynamics.py`](https://github.com/jejjohnson/plumax/tree/main/src/plumax/les_fvm/dynamics.py) (`dispersion_model`: `Advect + Diffuse + Emit`), [`simulate.py`](https://github.com/jejjohnson/plumax/tree/main/src/plumax/les_fvm/simulate.py) | ✓ |
+| 1 | Transport model + time integration | [`les_fvm/dynamics.py`](https://github.com/jejjohnson/plumax/tree/main/src/plumax/les_fvm/dynamics.py) (`dispersion_model`: `Advect + Diffuse + source`), [`simulate.py`](https://github.com/jejjohnson/plumax/tree/main/src/plumax/les_fvm/simulate.py) | ✓ |
 | 1 | Eddy diffusivity | [`les_fvm/diffusion.py`](https://github.com/jejjohnson/plumax/tree/main/src/plumax/les_fvm/diffusion.py) (`EddyDiffusivity`, `pg_eddy_diffusivity`, `mo_eddy_diffusivity`, `smagorinsky_k_h`) | ✓ PG, MO + Smagorinsky [#94](https://github.com/jejjohnson/plumax/issues/94) |
 | 1 | Column + AK pipeline | reuse `gauss_plume.observation` from Tier I | ✓ [#83](https://github.com/jejjohnson/plumax/issues/83) |
 | 2 | 4D-Var cost (prior + time-summed obs) over the FV transport | [`les_fvm/fourdvar.py`](https://github.com/jejjohnson/plumax/tree/main/src/plumax/les_fvm/fourdvar.py) (`FourDVarProblem`) | ✓ |

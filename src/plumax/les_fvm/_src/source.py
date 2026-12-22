@@ -11,86 +11,118 @@ isotropic radius; this is the standard way to regularise a Dirac point
 source on a finite grid, and the radius should be comparable to the
 grid spacing.
 
-:class:`SurfaceFluxSource` is the distributed alternative, a per-cell surface
-flux map, which is the control of the spatial 4D-Var inversion.
+A source is a :class:`sesmax_core.ForcingTerm`: a forcing, the field in time, and
+a placement, which writes that field into the padded tendency. An emission rate
+times a profile is a :class:`sesmax_param.BasisForcing`, whose ``coeffs`` are the
+rates and so the control of an inversion. :func:`make_surface_flux_source` is the
+distributed alternative, a per-cell surface flux map, which is the control of the
+spatial 4D-Var inversion.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import dataclass
 
+import einx
 import equinox as eqx
 import jax.numpy as jnp
+import sesmax_core as sx
 from jax.typing import ArrayLike
 from jaxtyping import Array, Float
+from sesmax_core.forcing import ConstantForcing, ForcingProtocol, ForcingTerm
+from sesmax_param import (
+    BasisForcing,
+    ConstantInTime,
+    HatInTime,
+    SpatialBasis,
+    TemporalBasis,
+)
 
 from plumax._src.tracing import require_positive
 from plumax.les_fvm.grid import PlumeGrid3D, coord_arrays_from_grid
 
 
-class GaussianSource(eqx.Module):
-    """Gaussian point source with constant or time-varying emission rate.
+class _RateInTime(TemporalBasis):
+    """One temporal weight, a caller's function b(t) = q(t)."""
 
-    Attributes
-    ----------
-    emission_fn : Callable[[Float[Array, '']], Float[Array, '']]
-        Pure function ``t -> q(t)`` returning the instantaneous emission
-        rate [kg/s].  For a constant rate, pass a closure that discards
-        ``t``.
-    density : Float[Array, 'nz ny nx']
-        Interior-shaped unit-mass spatial density [1/m³] centred at the
-        release point.  Integrates to ``1/Δx/Δy/Δz`` in discrete grid
-        units (so that ``q · density * Δx Δy Δz`` sums to ``q``).
-    """
+    rate: Callable[[Float[Array, ""]], Float[ArrayLike, ""]]
 
-    emission_fn: Callable[[Float[Array, ""]], Float[Array, ""]]
-    density: Float[Array, "nz ny nx"]
-
-    def __call__(self, t: Float[ArrayLike, ""]) -> Float[Array, "Nz Ny Nx"]:
-        """Source tendency ``q(t) * density`` at interior T-points, zero-padded."""
-        emission_rate = self.emission_fn(t)
-        # S = q ρ_s
-        interior = emission_rate * self.density
-        return jnp.pad(interior, ((1, 1), (1, 1), (1, 1)), mode="constant")
+    def weights(self, t: Float[ArrayLike, ""]) -> Float[Array, 1]:
+        return jnp.asarray([self.rate(t)])
 
 
-class SurfaceFluxSource(eqx.Module):
-    """Per-cell surface flux injected into the lowest interior layer.
+class _FluxInTime(ForcingProtocol):
+    """A caller's function t -> q(·, t) as a forcing."""
+
+    flux: Callable[[Float[Array, ""]], Float[Array, "ny nx"]]
+
+    def __call__(
+        self, t: Float[ArrayLike, ""], grid: eqx.Module | None = None
+    ) -> Float[Array, "ny nx"]:
+        del grid
+        return self.flux(t)
+
+
+def _add_to_interior(
+    zeros: Float[Array, "Nz Ny Nx"], field: Float[Array, "nz ny nx"]
+) -> Float[Array, "Nz Ny Nx"]:
+    return zeros.at[1:-1, 1:-1, 1:-1].add(field)
+
+
+@dataclass(frozen=True)
+class _AddToLowestLayer:
+    """∂c/∂t ⊇ q / Δz in the lowest layer; equal Δz compare equal, for jit's cache."""
+
+    layer_thickness: float
+
+    def __call__(
+        self, zeros: Float[Array, "Nz Ny Nx"], flux: Float[Array, "ny nx"]
+    ) -> Float[Array, "Nz Ny Nx"]:
+        return zeros.at[1, 1:-1, 1:-1].add(flux / self.layer_thickness)
+
+
+def make_surface_flux_source(
+    plume_grid: PlumeGrid3D,
+    flux: Float[Array, "ny nx"]
+    | Callable[[Float[Array, ""]], Float[Array, "ny nx"]]
+    | ForcingProtocol,
+) -> sx.Term:
+    """A per-cell surface flux injected into the lowest interior layer.
 
     ∂C/∂t ⊇ q(s, t) / Δz in the lowest layer and 0 above it, so the tendency
     integrated over the cell volume Δx Δy Δz is the flux through the cell's
     base area, q Δx Δy [kg/s], whatever the layer thickness.
 
-    Attributes:
-        flux_fn: Pure function ``t -> q(·, t)`` returning the surface flux
-            [kg m⁻² s⁻¹] on the interior T-cells, shape ``(ny, nx)``.
-        layer_thickness: Thickness Δz of the lowest layer [m].
-        n_layers: Number of interior layers.
+    Args:
+        plume_grid: The grid.
+        flux: The surface flux [kg m⁻² s⁻¹] on the interior T-cells, shape
+            ``(ny, nx)``: an array, a pure function of time returning one, or a
+            sesmax forcing such as ``InterpolatedForcing``.
+
+    Returns:
+        A ``ForcingTerm``: ``source(t, state)`` is the tendency on the padded grid.
 
     Examples:
         The tendency sits in the lowest layer, scaled by the thickness:
 
         >>> import jax.numpy as jnp
-        >>> source = SurfaceFluxSource(lambda t: 2.0 * jnp.ones((3, 4)), 4.0, 2)
-        >>> tendency = source(jnp.asarray(0.0))
+        >>> from plumax.les_fvm.grid import make_grid
+        >>> grid = make_grid((0.0, 40.0, 4), (0.0, 40.0, 4), (0.0, 16.0, 4))
+        >>> source = make_surface_flux_source(grid, 2.0 * jnp.ones((4, 4)))
+        >>> tendency = source(0.0, jnp.zeros(grid.shape))
         >>> tendency.shape
-        (4, 5, 6)
+        (6, 6, 6)
         >>> float(tendency[1, 1, 1]), float(tendency[2, 1, 1])
         (0.5, 0.0)
     """
-
-    flux_fn: Callable[[Float[Array, ""]], Float[Array, "ny nx"]]
-    layer_thickness: float
-    n_layers: int = eqx.field(static=True)
-
-    def __call__(self, t: Float[ArrayLike, ""]) -> Float[Array, "Nz Ny Nx"]:
-        """Source tendency at interior T-points, zero-padded."""
-        flux = self.flux_fn(t)
-        num_rows, num_cols = flux.shape
-        interior = jnp.zeros((self.n_layers, num_rows, num_cols), dtype=flux.dtype)
-        # ∂C/∂t = q / Δz in the lowest layer
-        interior = interior.at[0].set(flux / self.layer_thickness)
-        return jnp.pad(interior, ((1, 1), (1, 1), (1, 1)), mode="constant")
+    if isinstance(flux, ForcingProtocol):
+        forcing = flux
+    elif callable(flux):
+        forcing = _FluxInTime(flux)
+    else:
+        forcing = ConstantForcing(jnp.asarray(flux))
+    return ForcingTerm(forcing, place=_AddToLowestLayer(float(plume_grid.dz)))
 
 
 def make_gaussian_source(
@@ -98,8 +130,13 @@ def make_gaussian_source(
     emission_rate: float | Callable[[Float[Array, ""]], Float[Array, ""]],
     source_location: tuple[float, float, float],
     source_radius: float | None = None,
-) -> GaussianSource:
-    """Build a :class:`GaussianSource` on ``plume_grid``.
+) -> ForcingTerm:
+    """A Gaussian point source on ``plume_grid``, with emission rate q(t).
+
+    ∂C/∂t ⊇ q(t) ρ_s(x) on the interior, with ρ_s of unit mass. The forcing is a
+    ``sesmax_param.BasisForcing`` whose one pattern is ρ_s. A constant rate is its
+    ``coeffs``; a callable rate is its temporal basis, with ``coeffs`` of 1 as a
+    scale.
 
     Parameters
     ----------
@@ -116,7 +153,8 @@ def make_gaussian_source(
 
     Returns
     -------
-    GaussianSource
+    ForcingTerm
+        ``source(t, state)`` is the tendency on the padded grid.
 
     Raises
     ------
@@ -140,19 +178,14 @@ def make_gaussian_source(
         )
 
     if callable(emission_rate):
-        emission_fn = emission_rate
+        rate, temporal = 1.0, _RateInTime(emission_rate)
     else:
-        q_const = float(emission_rate)
-        if q_const < 0.0:
+        rate, temporal = float(emission_rate), ConstantInTime(1)
+        if rate < 0.0:
             raise ValueError(
                 "make_gaussian_source: constant `emission_rate` must be "
                 f"≥ 0 (got {emission_rate!r})"
             )
-        q_const_arr = jnp.asarray(q_const, dtype=plume_grid.x.dtype)
-
-        def emission_fn(time):
-            del time
-            return q_const_arr
 
     if source_radius is None:
         source_radius = 2.0 * max(plume_grid.dx, plume_grid.dy, plume_grid.dz)
@@ -169,4 +202,30 @@ def make_gaussian_source(
     cell_volume = plume_grid.dx * plume_grid.dy * plume_grid.dz
     total = jnp.sum(profile) * cell_volume
     density = profile / total
-    return GaussianSource(emission_fn=emission_fn, density=density)
+    # S = q ρ_s, one pattern over the flattened interior
+    forcing = BasisForcing(
+        coeffs=jnp.asarray([rate], dtype=density.dtype),
+        spatial=SpatialBasis.from_array(einx.id("z y x -> (z y x) 1", density)),
+        temporal=temporal,
+        grid_shape=density.shape,
+    )
+    return ForcingTerm(forcing, place=_add_to_interior)
+
+
+def with_emission_series(
+    source: ForcingTerm, emission: Float[Array, " time"], times: Float[Array, " time"]
+) -> ForcingTerm:
+    """A :func:`make_gaussian_source` source with its rate given at knots in time.
+
+    q(t) = ∑ₖ qₖ bₖ(t) with bₖ the hat on knot k: linear between the knots and held
+    past the ends. The rates are the ``coeffs`` of the forcing, which
+    ``sesmax_param.control_filter`` selects.
+    """
+    forcing = BasisForcing(
+        # one spatial pattern, so c is (K, 1)
+        coeffs=einx.id("time -> time 1", emission),
+        spatial=source.forcing.spatial,
+        temporal=HatInTime(times),
+        grid_shape=source.forcing.grid_shape,
+    )
+    return ForcingTerm(forcing, place=source.place)

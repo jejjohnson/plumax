@@ -24,6 +24,7 @@ DOCTESTED_MODULES = (
     "plumax.lagrangian._src.met_ensemble",
     "plumax.lagrangian._src.wind_interp",
     "plumax.les_fvm._src.dynamics",
+    "plumax.les_fvm._src.source",
     "plumax.met._src.field",
     "plumax.met._src.frames",
     "plumax.met._src.pbl",

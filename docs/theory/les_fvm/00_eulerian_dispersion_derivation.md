@@ -94,7 +94,7 @@ These are all overridable at the `simulate_eulerian_dispersion` call site.
 
 ## 5. Time integration
 
-The tendency is the sum of three `sesmax_core` terms, `Advect`, `Diffuse` and `Emit`, which `les_fvm.dynamics.dispersion_model` adds into a `sesmax_core.TermModel`; its `integrate` hands them to diffrax. The default solver is `diffrax.Tsit5` (adaptive 5th-order Runge-Kutta) with PID step control; fixed-step alternatives (`solver="heun"`, `solver="ssprk3"`) are available for benchmarking. Because the RHS is pure, monolithically JIT-compiled, and operates entirely on JAX arrays, the entire simulation (grid construction, wind evaluation, advection-diffusion tendencies, BC application and source injection) runs inside a single compiled graph.
+The tendency is the sum of three `sesmax_core` terms, `Advect`, `Diffuse` and the source, which `les_fvm.dynamics.dispersion_model` adds into a `sesmax_core.TermModel`; its `integrate` hands them to diffrax. The default solver is `diffrax.Tsit5` (adaptive 5th-order Runge-Kutta) with PID step control; fixed-step alternatives (`solver="heun"`, `solver="ssprk3"`) are available for benchmarking. Because the RHS is pure, monolithically JIT-compiled, and operates entirely on JAX arrays, the entire simulation (grid construction, wind evaluation, advection-diffusion tendencies, BC application and source injection) runs inside a single compiled graph.
 
 ## 6. CFL and stability
 

@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
+import equinox as eqx
+import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
+from sesmax_core.forcing import ConstantForcing
+from sesmax_param import control_filter
 
+from plumax.les_fvm._src.source import with_emission_series
 from plumax.les_fvm.grid import make_grid
 from plumax.les_fvm.source import (
-    SurfaceFluxSource,
     make_gaussian_source,
+    make_surface_flux_source,
 )
 
 
@@ -32,7 +37,7 @@ def test_constant_source_integrates_to_emission_rate():
     )
     # Integrate the source tendency ∫ S dV.  Only interior cells carry mass,
     # so we sum the interior slice and multiply by the cell volume.
-    s = source(jnp.asarray(0.0))
+    s = source(jnp.asarray(0.0), jnp.zeros(g.shape))
     interior = s[1:-1, 1:-1, 1:-1]
     total = float(interior.sum()) * (g.dx * g.dy * g.dz)
     # The Gaussian density is normalised to integrate to 1, so the result
@@ -50,7 +55,7 @@ def test_time_varying_emission_reflects_rate_function():
         source_location=(100.0, 100.0, 20.0),
     )
     for t_query in (0.0, 5.0, 10.0):
-        s = source(jnp.asarray(t_query, dtype=jnp.float32))
+        s = source(jnp.asarray(t_query, dtype=jnp.float32), jnp.zeros(g.shape))
         interior = s[1:-1, 1:-1, 1:-1]
         total = float(interior.sum()) * (g.dx * g.dy * g.dz)
         np.testing.assert_allclose(total, rate(t_query), rtol=1e-5)
@@ -63,7 +68,7 @@ def test_zero_rate_accepted_and_yields_zero_source():
         emission_rate=0.0,
         source_location=(100.0, 100.0, 20.0),
     )
-    s = source(jnp.asarray(0.0))
+    s = source(jnp.asarray(0.0), jnp.zeros(g.shape))
     np.testing.assert_allclose(np.asarray(s), 0.0, atol=1e-10)
 
 
@@ -101,10 +106,41 @@ def test_surface_flux_tendency_closes_the_mass_budget():
     # Σ ∂C/∂t Δx Δy Δz = Σ q Δx Δy, in the lowest layer only
     grid = make_grid((0.0, 100.0, 5), (0.0, 80.0, 4), (0.0, 40.0, 4))
     flux = jnp.arange(1.0, 21.0).reshape(4, 5)
-    source = SurfaceFluxSource(lambda t: flux, grid.dz, 4)
-    tendency = source(jnp.asarray(0.0))
+    source = make_surface_flux_source(grid, lambda t: flux)
+    tendency = source(jnp.asarray(0.0), jnp.zeros(grid.shape))
     assert tendency.shape == grid.shape
     assert float(jnp.abs(tendency[2:]).max()) == 0.0
     injected = jnp.sum(tendency) * grid.dx * grid.dy * grid.dz
     expected = jnp.sum(flux) * grid.dx * grid.dy
     assert float(jnp.abs(injected - expected)) < 1e-10 * float(expected)
+
+
+def test_emission_series_is_the_linear_interpolant_and_the_control():
+    """q(t) is linear between the knots, held past them, and what an optimiser moves."""
+    grid = _build_grid()
+    source = make_gaussian_source(grid, 1.0, (100.0, 100.0, 20.0))
+    knots = jnp.array([0.0, 10.0, 40.0])
+    rates = jnp.array([0.2, 1.0, 0.4])
+    series = with_emission_series(source, rates, knots)
+    zeros = jnp.zeros(grid.shape)
+    unit = source(jnp.asarray(0.0), zeros)
+    for time in (-5.0, 0.0, 4.0, 10.0, 25.0, 60.0):
+        np.testing.assert_allclose(
+            series(jnp.asarray(time), zeros),
+            np.interp(time, knots, rates) * unit,
+            rtol=1e-6,
+        )
+    selected = eqx.filter(series.forcing, control_filter(series.forcing))
+    (coefficients,) = jax.tree.leaves(selected)
+    np.testing.assert_array_equal(coefficients[:, 0], rates)
+
+
+def test_surface_flux_takes_an_array_a_function_or_a_forcing():
+    grid = _build_grid()
+    flux = jnp.ones(grid.interior_shape[1:])
+    zeros = jnp.zeros(grid.shape)
+    time = jnp.asarray(3.0)
+    expected = make_surface_flux_source(grid, flux)(time, zeros)
+    for other in (lambda t: flux, ConstantForcing(flux)):
+        tendency = make_surface_flux_source(grid, other)(time, zeros)
+        np.testing.assert_array_equal(tendency, expected)

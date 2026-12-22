@@ -64,7 +64,7 @@ import numpy as np
 import sesmax_core as sx
 from functax.interp import Linear, Plan
 from gridax.schemes import Centred, Upwind
-from integrix.march import SampledPath
+from sesmax_core.forcing import ConstantForcing, InterpolatedForcing
 
 from plumax._src.errors import PayloadError
 from plumax._src.scalar_emission import GaussianEmission, gaussian_total, require_prior
@@ -79,6 +79,7 @@ from plumax._src.vardax import (
 from plumax.gauss_plume.observation import ColumnObservation
 from plumax.lagrangian.inversion import matern32_covariance
 from plumax.les_fvm._src.advection import _scheme
+from plumax.les_fvm._src.source import with_emission_series
 from plumax.les_fvm.boundary import (
     LATERAL_FACES,
     build_default_concentration_bc,
@@ -87,11 +88,7 @@ from plumax.les_fvm.boundary import (
 from plumax.les_fvm.diffusion import make_eddy_diffusivity
 from plumax.les_fvm.dynamics import dispersion_model
 from plumax.les_fvm.grid import PlumeGrid3D, make_grid
-from plumax.les_fvm.source import (
-    GaussianSource,
-    SurfaceFluxSource,
-    make_gaussian_source,
-)
+from plumax.les_fvm.source import make_gaussian_source, make_surface_flux_source
 from plumax.les_fvm.wind import uniform_wind_field
 
 
@@ -262,31 +259,20 @@ class SpatialControl:
             .set(per_cell)
         )
 
-    def flux_function(
+    def flux_forcing(
         self, flat: jax.Array, save_times: jax.Array
-    ) -> Callable[[jax.Array], jax.Array]:
-        """The flux t -> q(·, t) of a flat control, on the ``(ny, nx)`` grid."""
+    ) -> ConstantForcing | InterpolatedForcing:
+        """The flux q(·, t) of a flat control, a forcing on the ``(ny, nx)`` grid."""
         fields = self.to_field(flat)
         if self.time_basis is None:
-            constant_flux = fields[0]
-
-            def flux(time: jax.Array) -> jax.Array:
-                del time
-                return constant_flux
-
-            return flux
-
-        # φ(t), linear between the save times and held past the ends
-        basis_path = SampledPath.fit(
-            Linear(), save_times, jnp.asarray(self.time_basis, dtype=flat.dtype)
+            return ConstantForcing(fields[0])
+        basis = jnp.asarray(self.time_basis, dtype=flat.dtype)
+        # q(s, t_n) = Σ_k φ_k(t_n) q_k(s)
+        flux = einx.dot("time basis, basis y x -> time y x", basis, fields)
+        # linear between the save times and held past the ends
+        return InterpolatedForcing.from_data(
+            save_times, flux, Linear(), outside="clamp"
         )
-
-        def flux(time: jax.Array) -> jax.Array:
-            basis_at_t = basis_path.evaluate(time)
-            # q(s, t) = Σ_k φ_k(t) q_k(s)
-            return einx.dot("basis, basis y x -> y x", basis_at_t, fields)
-
-        return flux
 
     def _correlation_factors(
         self, northing: jax.Array, easting: jax.Array
@@ -684,7 +670,7 @@ def build_forward(
             series. Exactly one of this and ``control`` is given.
         uniform_wind: Constant ``(u, v, w)`` [m/s].
         control: Per-cell surface flux control, injected through
-            :class:`~plumax.les_fvm.source.SurfaceFluxSource`.
+            :func:`~plumax.les_fvm.source.make_surface_flux_source`.
         eddy_diffusivity: Constant scalar ``K`` or ``(K_h, K_z)`` [m²/s].
         source_radius: Gaussian source radius [m] (defaults to ``2·max(dx,…)``).
         advection_scheme: Reconstruction scheme (``"upwind1"`` is the robust,
@@ -788,18 +774,19 @@ def build_forward(
 
     num_levels, num_rows, num_cols = plume_grid.shape
     if control is not None:
-        num_layers, *surface_shape = plume_grid.interior_shape
+        _, *surface_shape = plume_grid.interior_shape
         _check_control_on_grid(control, tuple(surface_shape), save_times.shape[0])
 
-        def source_factory(q_series: jax.Array) -> SurfaceFluxSource:
-            flux_fn = control.flux_function(q_series, save_times)
-            return SurfaceFluxSource(flux_fn, plume_grid.dz, num_layers)
+        def source_factory(q_series: jax.Array) -> sx.Term:
+            return make_surface_flux_source(
+                plume_grid, control.flux_forcing(q_series, save_times)
+            )
     else:
         # Build the source *geometry* once, with a placeholder unit rate. This
         # runs the (eager) source-location bounds check and fixes the static
         # ``density`` profile outside the differentiated path; only the emission
         # rate ``q`` flows through the trace, so the per-call factory just swaps
-        # ``emission_fn`` and never re-runs the host-side ``float(...)`` validation.
+        # the rate and never re-runs the host-side ``float(...)`` validation.
         base_source = make_gaussian_source(
             plume_grid=plume_grid,
             emission_rate=1.0,
@@ -807,15 +794,8 @@ def build_forward(
             source_radius=source_radius,
         )
 
-        def source_factory(q_series: jax.Array) -> GaussianSource:
-            # q(t), linear between the save times and held past the ends
-            emission_path = SampledPath.fit(
-                Linear(), save_times, einx.id("time -> time 1", q_series)
-            )
-            return GaussianSource(
-                emission_fn=lambda time: emission_path.evaluate(time)[0],
-                density=base_source.density,
-            )
+        def source_factory(q_series: jax.Array) -> sx.Term:
+            return with_emission_series(base_source, q_series, save_times)
 
     def build_model(
         q_series: jax.Array, bc_scale: jax.Array | None = None
