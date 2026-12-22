@@ -61,6 +61,7 @@ import jax
 import jax.numpy as jnp
 import lineax as lx
 import numpy as np
+import sesmax_core as sx
 from functax.interp import Linear, Plan
 from gridax.schemes import Centred, Upwind
 from integrix.march import SampledPath
@@ -68,7 +69,13 @@ from integrix.march import SampledPath
 from plumax._src.errors import PayloadError
 from plumax._src.scalar_emission import GaussianEmission, gaussian_total, require_prior
 from plumax._src.tracing import _is_traced, require_positive
-from plumax._src.vardax import PSD_TAGS, require_argminax, require_vardax, row_operator
+from plumax._src.vardax import (
+    PSD_TAGS,
+    require_argminax,
+    require_vardax,
+    require_window_operator,
+    row_operator,
+)
 from plumax.gauss_plume.observation import ColumnObservation
 from plumax.lagrangian.inversion import matern32_covariance
 from plumax.les_fvm._src.advection import _scheme
@@ -78,7 +85,7 @@ from plumax.les_fvm.boundary import (
     scale_dirichlet_faces,
 )
 from plumax.les_fvm.diffusion import make_eddy_diffusivity
-from plumax.les_fvm.dynamics import EulerianDispersionRHS
+from plumax.les_fvm.dynamics import dispersion_model
 from plumax.les_fvm.grid import PlumeGrid3D, make_grid
 from plumax.les_fvm.source import (
     GaussianSource,
@@ -525,29 +532,34 @@ class EulerianForward4DVar:
     Build with :func:`build_forward` rather than directly.
 
     Attributes:
-        rhs_factory: ``(q_series, bc_scale=None) -> EulerianDispersionRHS``
-            closing over the static transport configuration; the emission rate
-            (linearly interpolated between save times) and the optional
-            per-face boundary scaling are its only free inputs.
+        build_model: ``(q_series, bc_scale=None) -> sesmax_core.TermModel``, the
+            :func:`~plumax.les_fvm.dispersion_model` of an emission, closing over
+            the static transport configuration; the emission rate (linearly
+            interpolated between save times) and the optional per-face boundary
+            scaling are its only free inputs.
         observation_op: The column ``H_t``.
         save_times: Observation/integration times [s], shape ``(n_t,)``.
         initial_concentration: Padded initial field ``(Nz, Ny, Nx)``.
-        solver_kwargs: diffrax solve settings (solver, dt0, tolerances).
+        t0: Start of the window [s].
+        t1: End of the window [s], the last save time.
         plume_grid: The analysis grid; its T-cells place a spatial prior.
+        advection_scheme: Horizontal reconstruction scheme of the transport.
+        solver_kwargs: diffrax solve settings (solver, dt0, tolerances).
         control: The spatial control the flat control vector is laid out by;
             ``None`` for the emission time series.
         background: The initial-concentration and boundary-scaling part of the
             flat control; ``None`` pins both.
     """
 
-    rhs_factory: Callable[..., EulerianDispersionRHS]
+    build_model: Callable[..., sx.TermModel]
     observation_op: ColumnObservationOperator
     save_times: jax.Array
     initial_concentration: jax.Array
     t0: float
     t1: float
+    plume_grid: PlumeGrid3D
+    advection_scheme: str
     solver_kwargs: dict = field(default_factory=dict)
-    plume_grid: PlumeGrid3D | None = None
     control: SpatialControl | None = None
     background: BackgroundControl | None = None
 
@@ -563,48 +575,79 @@ class EulerianForward4DVar:
         """
         import diffrax
 
-        flat = jnp.asarray(q_series)
+        source, initial_concentration, bc_scale = self._split_control(q_series)
+        time_step, integrate_kwargs = self._integrate_settings()
+        solution = self.build_model(source, bc_scale).integrate(
+            initial_concentration,
+            t0=self.t0,
+            t1=self.t1,
+            dt=time_step,
+            saveat=diffrax.SaveAt(ts=self.save_times),
+            **integrate_kwargs,
+        )
+        return jax.vmap(_strip_ghosts)(solution.ys)
+
+    def predict(self, q_series: jax.Array) -> jax.Array:
+        """Column observations stacked over time, shape ``(n_t, n_obs)``.
+
+        ``sesmax_core.da.WindowOperator`` over the transport model, with
+        ``observation_op`` applied to the interior field at each save time.
+
+        Raises:
+            ImportError: Without the ``assim`` extra.
+        """
+        window_operator = require_window_operator("EulerianForward4DVar.predict")
+        source, initial_concentration, bc_scale = self._split_control(q_series)
+        time_step, integrate_kwargs = self._integrate_settings()
+        window = window_operator(
+            build_model=lambda emission: self.build_model(emission, bc_scale),
+            initial_state=initial_concentration,
+            obs_op=lambda state: self.observation_op(_strip_ghosts(state)),
+            save_times=self.save_times,
+            dt=time_step,
+            t0=self.t0,
+            integrate_kwargs=integrate_kwargs,
+        )
+        # vec[H c(t_k)], back to one row per save time
+        num_times = self.save_times.shape[0]
+        return einx.id("(time obs) -> time obs", window(source), time=num_times)
+
+    def _split_control(
+        self, control: jax.Array
+    ) -> tuple[jax.Array, jax.Array, jax.Array | None]:
+        """The emission, the padded initial field and the boundary scaling."""
+        flat = jnp.asarray(control)
         if self.background is None:
-            rhs = self.rhs_factory(flat)
-            initial_concentration = self.initial_concentration
-        else:
-            source, increment, bc_scale = self.background.split(flat)
-            rhs = self.rhs_factory(source, bc_scale)
-            # c₀ = c_b + δc₀ on the interior; the first RHS call fills the ghosts
-            interior = jnp.asarray(self.background.c_b, flat.dtype) + increment
-            initial_concentration = self.initial_concentration.at[1:-1, 1:-1, 1:-1].set(
-                interior
-            )
-        solver_options = {
+            return flat, self.initial_concentration, None
+        source, increment, bc_scale = self.background.split(flat)
+        # c₀ = c_b + δc₀ on the interior; every term fills its own ghosts
+        interior = jnp.asarray(self.background.c_b, flat.dtype) + increment
+        initial_concentration = self.initial_concentration.at[1:-1, 1:-1, 1:-1].set(
+            interior
+        )
+        return source, initial_concentration, bc_scale
+
+    def _integrate_settings(self) -> tuple[float | None, dict]:
+        """The first step and the keywords of ``sesmax_core.Model.integrate``."""
+        import diffrax
+
+        settings = {
             "solver": diffrax.Heun(),
             "dt0": 1.0,
             "stepsize_controller": diffrax.ConstantStepSize(),
             "max_steps": 100_000,
             **self.solver_kwargs,
         }
-        # diffrax's StepTo controller prescribes its own step points and requires
-        # dt0=None; the default dt0=1.0 above would otherwise make the solve
-        # fail, so drop it whenever a StepTo controller is in effect.
-        if isinstance(solver_options["stepsize_controller"], diffrax.StepTo):
-            solver_options["dt0"] = None
-        sol = diffrax.diffeqsolve(
-            diffrax.ODETerm(rhs),
-            solver_options["solver"],
-            t0=self.t0,
-            t1=self.t1,
-            dt0=solver_options["dt0"],
-            y0=initial_concentration,
-            saveat=diffrax.SaveAt(ts=self.save_times),
-            stepsize_controller=solver_options["stepsize_controller"],
-            max_steps=solver_options["max_steps"],
-            adjoint=diffrax.RecursiveCheckpointAdjoint(),
-        )
-        return sol.ys[:, 1:-1, 1:-1, 1:-1]
+        time_step = settings.pop("dt0")
+        # StepTo prescribes its own step points and requires dt0=None
+        if isinstance(settings["stepsize_controller"], diffrax.StepTo):
+            time_step = None
+        return time_step, settings
 
-    def predict(self, q_series: jax.Array) -> jax.Array:
-        """Column observations stacked over time, shape ``(n_t, n_obs)``."""
-        history = self.concentration_history(q_series)
-        return jax.vmap(self.observation_op)(history)
+
+def _strip_ghosts(field_with_ghosts: jax.Array) -> jax.Array:
+    """The interior ``(nz, ny, nx)`` of a padded field."""
+    return field_with_ghosts[1:-1, 1:-1, 1:-1]
 
 
 def build_forward(
@@ -774,16 +817,16 @@ def build_forward(
                 density=base_source.density,
             )
 
-    def rhs_factory(
+    def build_model(
         q_series: jax.Array, bc_scale: jax.Array | None = None
-    ) -> EulerianDispersionRHS:
+    ) -> sx.TermModel:
         source = source_factory(q_series)
         scaled_bc = (
             horizontal_bc
             if bc_scale is None
             else scale_dirichlet_faces(horizontal_bc, bc_scale)
         )
-        return EulerianDispersionRHS(
+        return dispersion_model(
             plume_grid=plume_grid,
             wind_field=wind_field,
             eddy_diffusivity=eddy,
@@ -797,7 +840,7 @@ def build_forward(
         dz=plume_grid.dz, receptor_index=receptor_index
     )
     return EulerianForward4DVar(
-        rhs_factory=rhs_factory,
+        build_model=build_model,
         observation_op=observation_op,
         save_times=save_times,
         initial_concentration=jnp.zeros(
@@ -805,8 +848,9 @@ def build_forward(
         ),
         t0=float(save_times[0]),
         t1=float(save_times[-1]),
-        solver_kwargs=dict(solver_kwargs or {}),
         plume_grid=plume_grid,
+        advection_scheme=advection_scheme,
+        solver_kwargs=dict(solver_kwargs or {}),
         control=control,
     )
 
@@ -1048,9 +1092,7 @@ class FourDVarProblem:
                 controller, with which the forward is not affine in the control.
             ImportError: Without the ``assim`` extra.
         """
-        scheme_name = self.forward.rhs_factory(
-            self.prior_mean[: self.n_source]
-        ).advection_scheme
+        scheme_name = self.forward.advection_scheme
         if not isinstance(_scheme(scheme_name), (Upwind, Centred)):
             raise ValueError(
                 "FourDVarProblem.dual_analysis linearises the forward once, which is "
@@ -1228,8 +1270,6 @@ def _with_background(
 ) -> FourDVarProblem:
     """Stack (δc₀, α) onto a problem's control, with a block-diagonal prior."""
     grid = problem.forward.plume_grid
-    if grid is None:
-        raise ValueError("build_problem: `background` needs a forward with its grid.")
     if np.shape(background.c_b) != grid.interior_shape:
         raise ValueError(
             f"build_problem: `background.c_b` must be {grid.interior_shape}, got "
@@ -1334,7 +1374,7 @@ def _build_spatial_problem(
             "build_problem: pass either `control` or `prior_mean` and "
             "`prior_covariance`, not both."
         )
-    if forward.control is not control or forward.plume_grid is None:
+    if forward.control is not control:
         raise ValueError(
             "build_problem: `forward` must be built with this same SpatialControl."
         )

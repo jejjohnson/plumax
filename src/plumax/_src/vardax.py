@@ -70,6 +70,30 @@ def require_argminax(caller: str) -> ModuleType:
     return argminax
 
 
+def require_window_operator(caller: str) -> type:
+    """Import sesmax-core's ``WindowOperator``, or name the extra that brings it.
+
+    ``sesmax_core.da`` needs vardax and filterax, which the ``assim`` extra
+    installs through sesmax-core's own ``da`` extra.
+
+    Args:
+        caller: The public function that needs it, for the message.
+
+    Returns:
+        The ``sesmax_core.da.WindowOperator`` class.
+
+    Raises:
+        MissingExtraError: If vardax or filterax is not installed.
+    """
+    adapters = import_optional(
+        "sesmax_core.da",
+        install="plumax[assim]",
+        needed_by=caller,
+        error=MissingExtraError,
+    )
+    return adapters.WindowOperator
+
+
 def row_operator(
     operator: lx.AbstractLinearOperator, size: int, dtype: jnp.dtype
 ) -> lx.FunctionLinearOperator:

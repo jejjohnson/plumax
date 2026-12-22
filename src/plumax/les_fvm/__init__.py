@@ -18,7 +18,7 @@ Submodules
 - ``advection``     : horizontal WENO advection + vertical upwind (gridax).
 - ``diffusion``     : K-theory eddy diffusivity + anisotropic Laplacian.
 - ``boundary``      : BC application for 3-D fields (horizontal + vertical).
-- ``dynamics``      : diffrax-compatible RHS for the scalar transport equation.
+- ``dynamics``      : the transport model, a ``sesmax_core.TermModel``, and its terms.
 - ``simulate``      : high-level xarray-returning runner.
 """
 
@@ -49,7 +49,13 @@ from plumax.les_fvm.diffusion import (
     pg_eddy_diffusivity,
     smagorinsky_k_h,
 )
-from plumax.les_fvm.dynamics import EulerianDispersionRHS
+from plumax.les_fvm.dynamics import (
+    Advect,
+    Diffuse,
+    Emit,
+    EulerianDispersionRHS,
+    dispersion_model,
+)
 from plumax.les_fvm.fourdvar import (
     BackgroundAnalysis,
     BackgroundControl,
@@ -88,10 +94,13 @@ from plumax.les_fvm.wind import (
 
 
 __all__ = [
+    "Advect",
     "BackgroundAnalysis",
     "BackgroundControl",
     "ColumnObservationOperator",
+    "Diffuse",
     "EddyDiffusivity",
+    "Emit",
     "EulerianDispersionRHS",
     "EulerianForward4DVar",
     "FourDVarProblem",
@@ -114,6 +123,7 @@ __all__ = [
     "build_problem",
     "diffusion",
     "diffusion_tendency",
+    "dispersion_model",
     "dynamics",
     "fourdvar",
     "grid",

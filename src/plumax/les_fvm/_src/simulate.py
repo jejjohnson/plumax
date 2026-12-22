@@ -12,9 +12,9 @@ from collections.abc import Callable
 from typing import Literal
 
 import diffrax
-import equinox as eqx
 import jax.numpy as jnp
 import numpy as np
+import sesmax_core as sx
 import xarray as xr
 from integrix.march import stable_step
 from jaxtyping import Array, Float
@@ -25,7 +25,7 @@ from plumax.gauss_puff.wind import WindSchedule
 from plumax.les_fvm._src.boundary import AxisBCSpec
 from plumax.les_fvm.boundary import build_default_concentration_bc
 from plumax.les_fvm.diffusion import EddyDiffusivity, make_eddy_diffusivity
-from plumax.les_fvm.dynamics import EulerianDispersionRHS
+from plumax.les_fvm.dynamics import dispersion_model
 from plumax.les_fvm.grid import PlumeGrid3D, coord_to_numpy, make_grid
 from plumax.les_fvm.source import make_gaussian_source
 from plumax.les_fvm.wind import (
@@ -203,7 +203,7 @@ def simulate_eulerian_dispersion(
         bc_x=bc_x, bc_y=bc_y, bc_z=bc_z
     )
 
-    rhs = EulerianDispersionRHS(
+    model = dispersion_model(
         plume_grid=plume_grid,
         wind_field=wind,
         eddy_diffusivity=eddy,
@@ -227,7 +227,10 @@ def simulate_eulerian_dispersion(
         knots = np.asarray(wind_schedule.times, dtype=float)
         knot_times = tuple(float(knot) for knot in knots if t_start <= knot <= t_end)
     solution = _solve(
-        rhs=rhs,
+        model=model,
+        plume_grid=plume_grid,
+        wind=wind,
+        eddy=eddy,
         t_start=t_start,
         end_time=t_end,
         initial_time_step=dt0,
@@ -605,35 +608,12 @@ def _pick_solver(name: SolverName):
     raise ValueError(f"simulate_eulerian_dispersion: unknown solver {name!r}")
 
 
-@eqx.filter_jit
-def _solve_jit(
-    rhs: EulerianDispersionRHS,
-    t_start: float,
-    end_time: float,
-    initial_time_step: float,
-    initial_state: Float[Array, "Nz Ny Nx"],
-    save_times: Float[Array, " M"],
-    solver,
-    stepsize_controller,
-    max_steps: int,
-):
-    term = diffrax.ODETerm(rhs)
-    return diffrax.diffeqsolve(
-        term,
-        solver,
-        t0=t_start,
-        t1=end_time,
-        dt0=initial_time_step,
-        y0=initial_state,
-        saveat=diffrax.SaveAt(ts=save_times),
-        stepsize_controller=stepsize_controller,
-        max_steps=max_steps,
-    )
-
-
 def _solve(
     *,
-    rhs: EulerianDispersionRHS,
+    model: sx.TermModel,
+    plume_grid: PlumeGrid3D,
+    wind: PrescribedWindField,
+    eddy: EddyDiffusivity,
     t_start: float,
     end_time: float,
     initial_time_step: float,
@@ -648,9 +628,9 @@ def _solve(
 ):
     solver, adaptive = _pick_solver(solver_name)
     bound = _stable_step(
-        plume_grid=rhs.plume_grid,
-        wind=rhs.wind_field,
-        eddy=rhs.eddy_diffusivity,
+        plume_grid=plume_grid,
+        wind=wind,
+        eddy=eddy,
         t_start=t_start,
         end_time=end_time,
         extra_sample_times=extra_sample_times,
@@ -678,14 +658,13 @@ def _solve(
             ),
         )
         stepsize_controller = diffrax.ConstantStepSize()
-    return _solve_jit(
-        rhs=rhs,
-        t_start=float(t_start),
-        end_time=float(end_time),
-        initial_time_step=float(initial_time_step),
-        initial_state=initial_state,
-        save_times=save_times,
+    return model.integrate(
+        initial_state,
+        t0=float(t_start),
+        t1=float(end_time),
+        dt=float(initial_time_step),
         solver=solver,
+        saveat=diffrax.SaveAt(ts=save_times),
         stepsize_controller=stepsize_controller,
         max_steps=max_steps,
     )

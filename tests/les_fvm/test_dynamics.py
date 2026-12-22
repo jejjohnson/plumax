@@ -3,7 +3,7 @@
 Since gridax gained the ``wall="open"`` lateral-boundary mode, the
 ``les_fvm`` horizontal advection / diffusion operators read the BC-updated
 ghost ring at the domain walls.  These integration tests exercise the real
-code path used by :class:`~plumax.les_fvm.dynamics.EulerianDispersionRHS`:
+code path used by :func:`~plumax.les_fvm.dynamics.dispersion_model`:
 fill the ghost ring with :func:`apply_boundary_conditions`, then step the
 advective tendency forward.
 """

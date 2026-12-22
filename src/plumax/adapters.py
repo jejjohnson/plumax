@@ -14,15 +14,16 @@ reverse.
   enhancement (ΔVMR) to a normalised radiance spectrum, with its ``jax.jacfwd``
   as the tangent-linear.
 
-A ``ForwardModel`` over an :class:`~plumax.les_fvm.EulerianDispersionRHS` is
+The ``ForwardModel`` of the Eulerian transport is
+``plumax.les_fvm.dispersion_model(...).as_forward_model(...)``, an
 ``integrix.march.DiffraxForwardModel``, which takes any diffrax solver; with
 ``diffrax.Euler`` and ``dt0 = dt`` one ``step`` is one explicit-Euler step,
-``c ← c + Δt · RHS(0, c)``::
+``c ← c + Δt · f(0, c)``::
 
     import diffrax as dfx
-    from integrix.march import DiffraxForwardModel
 
-    forward = DiffraxForwardModel(rhs, solver=dfx.Euler(), dt0=1.0, dt=1.0)
+    model = dispersion_model(grid, wind, eddy, source, horizontal_bc, vertical_bc)
+    forward = model.as_forward_model(dt=1.0, dt0=1.0, solver=dfx.Euler())
     # (Nz, Ny, Nx), integrated over [0, Δt]
     next_c = forward.step(c, 1.0)
     # (Nz, Ny, Nx), over [t₀, t₀ + Δt] at the true time

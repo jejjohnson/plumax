@@ -25,7 +25,7 @@ from plumax.les_fvm.boundary import (
     periodic_axes,
 )
 from plumax.les_fvm.diffusion import EddyDiffusivity, diffusion_tendency
-from plumax.les_fvm.dynamics import EulerianDispersionRHS
+from plumax.les_fvm.dynamics import dispersion_model
 from plumax.les_fvm.grid import make_grid
 from plumax.les_fvm.source import GaussianSource
 from plumax.les_fvm.wind import uniform_wind_field
@@ -194,7 +194,7 @@ def test_rhs_runs_and_is_interior_only():
         bc_y="periodic",
         bc_z=("neumann", "neumann"),
     )
-    rhs = EulerianDispersionRHS(
+    rhs = dispersion_model(
         plume_grid=g,
         wind_field=uniform_wind_field(g, u=2.0, v=0.0, w=0.0),
         eddy_diffusivity=EddyDiffusivity(horizontal=0.5, vertical=0.1),
@@ -202,7 +202,7 @@ def test_rhs_runs_and_is_interior_only():
         horizontal_bc=hbc,
         vertical_bc=vbc,
         advection_scheme="upwind1",
-    )
+    ).vector_field
     c = jnp.zeros(g.shape).at[2, 8, 8].set(1.0)
     out = rhs(jnp.asarray(0.0), c)
     assert jnp.all(jnp.isfinite(out))
@@ -243,7 +243,7 @@ def test_periodic_seam_is_a_face_like_any_other(method):
     """
     g = _build_grid()
     hbc, vbc = build_default_concentration_bc(bc_y="periodic")
-    rhs = EulerianDispersionRHS(
+    rhs = dispersion_model(
         plume_grid=g,
         wind_field=uniform_wind_field(g, u=1.0, v=2.0, w=0.0),
         eddy_diffusivity=EddyDiffusivity(horizontal=0.0, vertical=0.0),
@@ -251,7 +251,7 @@ def test_periodic_seam_is_a_face_like_any_other(method):
         horizontal_bc=hbc,
         vertical_bc=vbc,
         advection_scheme=method,
-    )
+    ).vector_field
     rng = np.random.default_rng(4)
     inside = rng.uniform(size=g.interior_shape)
 
