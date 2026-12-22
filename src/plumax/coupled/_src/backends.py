@@ -320,9 +320,7 @@ class EulerianSource:
     @property
     def plume_grid(self) -> PlumeGrid3D:
         """The analysis grid the transport runs on."""
-        num_times = self.forward.save_times.shape[0]
-        unit = jnp.ones(num_times, dtype=self.forward.save_times.dtype)
-        return self.forward.rhs_factory(unit).plume_grid
+        return self.forward.plume_grid
 
     def time_index(self, instrument: Instrument) -> int:
         """Index of the save time that equals the instrument's overpass time.

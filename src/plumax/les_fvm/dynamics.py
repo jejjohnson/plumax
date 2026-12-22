@@ -1,18 +1,26 @@
-"""diffrax-compatible RHS for the Eulerian dispersion ODE system.
+"""The Eulerian dispersion model as a sum of sesmax terms.
 
-The full tendency ``∂_t C = RHS(t, C)`` is assembled by composing the
-advection, diffusion, source, and boundary-application modules from this
-sub-package.  Wrapping the RHS in an :class:`equinox.Module` keeps it a
-single pytree leaf that diffrax can JIT as ``term = ODETerm(rhs)``.
+The tendency ``∂c/∂t = −∇·(u c) + ∇·(K ∇c) + S`` is one
+:class:`sesmax_core.Term` per process, :class:`Advect`, :class:`Diffuse` and
+:class:`Emit`, and :func:`dispersion_model` adds the three into a
+:class:`sesmax_core.TermModel`.
 """
 
 from __future__ import annotations
 
 from plumax.les_fvm._src.dynamics import (
+    Advect,
+    Diffuse,
+    Emit,
     EulerianDispersionRHS,
+    dispersion_model,
 )
 
 
 __all__ = [
+    "Advect",
+    "Diffuse",
+    "Emit",
     "EulerianDispersionRHS",
+    "dispersion_model",
 ]

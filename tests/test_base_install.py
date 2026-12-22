@@ -109,6 +109,30 @@ def test_inversion_without_vardax_names_the_extra():
 
 
 @pytest.mark.slow
+def test_transport_without_vardax_runs_and_predict_names_the_extra():
+    result = _run(
+        """
+        block("vardax", "filterax")
+        import jax.numpy as jnp
+        from plumax.les_fvm import build_forward
+        forward = build_forward(
+            domain_x=(0.0, 80.0, 4), domain_y=(0.0, 80.0, 4),
+            domain_z=(0.0, 40.0, 4), save_times=jnp.array([0.0, 2.0]),
+            source_location=(20.0, 40.0, 15.0), uniform_wind=(2.0, 0.0, 0.0),
+        )
+        assert forward.concentration_history(jnp.ones(2)).shape == (2, 4, 4, 4)
+        try:
+            forward.predict(jnp.ones(2))
+        except ImportError as exc:
+            assert "plumax[assim]" in str(exc), exc
+        else:
+            raise AssertionError("no ImportError")
+        """
+    )
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.slow
 def test_fusion_without_vardax_names_the_extra():
     result = _run(
         """

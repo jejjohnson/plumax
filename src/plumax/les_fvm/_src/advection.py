@@ -102,8 +102,8 @@ def advection_tendency(
     -----
     With ``horizontal_bc`` the horizontal operator is :func:`gridax.advect`
     with ``bc=``; without it, ``wall="open"``, which reads the one ghost ring
-    the caller filled. :class:`~plumax.les_fvm.dynamics.EulerianDispersionRHS`
-    passes its own conditions.
+    the caller filled. :class:`~plumax.les_fvm.dynamics.Advect` passes its own
+    conditions.
     """
     scheme = _scheme(method)
     if horizontal_bc is None:
