@@ -7,6 +7,7 @@ the whitening transform, and end-to-end twin recovery — not large-scale physic
 
 from __future__ import annotations
 
+import dataclasses
 import functools
 import warnings
 
@@ -14,7 +15,9 @@ import diffrax
 import jax
 import jax.numpy as jnp
 import numpy as np
+import optimistix as optx
 import pytest
+from sesmax_experiment.problem import Minimise, Problem, twin
 
 from plumax.lagrangian.inversion import matern32_covariance
 from plumax.les_fvm.fourdvar import (
@@ -211,6 +214,23 @@ def test_whitening_roundtrip():
 
 
 # ── end-to-end twin experiment ───────────────────────────────────────────────
+
+
+@pytest.mark.slow
+def test_sesmax_twin_takes_the_problem():
+    # sesmax's twin makes the truth, draws noisy columns and scores the estimate
+    fwd, q_true, prob = _twin()
+    assert isinstance(prob, Problem)
+    truth = dataclasses.replace(prob.model, source=q_true)
+    method = Minimise(optx.LBFGS(rtol=1e-6, atol=1e-8), max_steps=40, posterior=False)
+    result = twin(truth, prob, method=method, key=jax.random.key(0))
+    # an rms error of 0.04 against 0.39 for the prior mean when written
+    assert result.rmse["source"] < 0.2 * result.prior_rmse["source"]
+    # the misfit is that of the public forward over the flat control
+    white = jax.random.normal(jax.random.key(1), (prob.size,))
+    predicted = fwd.predict(prob.source_from_whitened(white))
+    misfit = (prob.observations.values - predicted) / prob.observations.std
+    np.testing.assert_allclose(prob.misfit(white), misfit.ravel(), atol=1e-8)
 
 
 @pytest.mark.slow

@@ -6,6 +6,7 @@ import jax
 import jax.numpy as jnp
 import lineax as lx
 import numpy as np
+import optimistix as optx
 import pytest
 
 from plumax.lagrangian.inversion import matern32_covariance
@@ -17,6 +18,7 @@ from plumax.les_fvm import (
     posterior_covariance,
     solve_4dvar,
 )
+from plumax.les_fvm._src.gauss_newton import IncrementalGaussNewton
 from tests._type_check import raises_checked
 
 
@@ -65,7 +67,7 @@ def _dense_solution(problem) -> tuple[jax.Array, jax.Array]:
     # μ + B Jᵀ (J B Jᵀ + R)⁻¹ (y − 𝒢(μ))
     obs_covariance = jacobian @ covariance @ jacobian.T + jnp.diag(obs_variance)
     gain = jnp.linalg.solve(obs_covariance, jacobian @ covariance).T
-    dense_map = mean + gain @ (problem.observations.ravel() - flat(mean))
+    dense_map = mean + gain @ (problem.observations.values.ravel() - flat(mean))
     return dense_map, covariance - gain @ jacobian @ covariance
 
 
@@ -96,9 +98,10 @@ def linear_newton(linear_problem):
 def test_gauss_newton_uses_no_deprecated_vardax_setting(linear_problem):
     # vardax removes IncrementalConfig's n_outer, n_inner and CG tolerances in its
     # next release; the budget goes to IncrementalFourDVar as argminax's solver
-    model, _ = linear_problem.incremental_analysis(
+    method = IncrementalGaussNewton(
         outer_iters=3, inner_iters=7, rtol=1e-10, atol=1e-12
     )
+    model, _ = method.analysis(linear_problem)
     assert model.n_outer == 3
     cg = model.solver.descent.linear_solver.inner.inner_solver
     assert (cg.max_steps, cg.rtol, cg.atol) == (7, 1e-10, 1e-12)
@@ -356,7 +359,7 @@ def test_unknown_method_is_rejected():
 @pytest.mark.slow
 @pytest.mark.parametrize("method", ["gauss_newton", "psas"])
 @pytest.mark.parametrize(
-    "options", [{"initial_source": jnp.zeros(2)}, {"solver": object()}]
+    "options", [{"initial_source": jnp.zeros(2)}, {"solver": optx.BFGS(1e-6, 1e-8)}]
 )
 def test_cg_methods_reject_options_they_cannot_honour(method, options):
     with pytest.raises(ValueError, match="L-BFGS only"):
