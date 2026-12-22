@@ -25,250 +25,285 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Status.** *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument.
 
+(ftm-levels-roles)=
+## Levels and roles
+
+The whole series is one sentence: **find the gas in a picture, test that it is real, turn it into a rate with the wind, blame a site, and add up the leaks you saw and the ones you missed.** Every chapter opens one word of that sentence, and every notebook opens one word of its chapter. So each entry in the contents carries a level and a role, and a notebook also says what you call in it.
+
+**The level is how deep you have opened the method.** Level 1 runs all of it on one problem, which is what chapter 1 and the capstones of chapter 35 do. Level 2 opens one piece, and level 3 opens one piece of that.
+
+**The role is the job a piece does for the entry above it**, named as a part of speech after GeoStack's [role ladder](https://github.com/jejjohnson/geostack/blob/main/plugins/geostack/skills/role-ladder/SKILL.md).
+
+| Role | It answers | Chapters | Example |
+| --- | --- | --- | --- |
+| noun | what is it about? | [2](#ftm-ch2) to [10](#ftm-ch10), [14](#ftm-ch14), [22](#ftm-ch22), [23](#ftm-ch23), [25](#ftm-ch25), [26](#ftm-ch26), [31](#ftm-ch31), [32](#ftm-ch32) | a plume, a spectrum, an instrument, a chance of detection |
+| adjective | what is it like, and what does that allow? | [13](#ftm-ch13), [27](#ftm-ch27) | heavy-tailed, seasonal, clustered |
+| verb | what is done? | [11](#ftm-ch11), [12](#ftm-ch12), [15](#ftm-ch15), [17](#ftm-ch17) to [20](#ftm-ch20), [24](#ftm-ch24), [29](#ftm-ch29), [30](#ftm-ch30), [33](#ftm-ch33), [34](#ftm-ch34) | find, draw, doubt, attribute, add up |
+| adverb | how, and what could you swap? | [16](#ftm-ch16), [21](#ftm-ch21) | with a network, in one model |
+| noun phrase | what holds the answer? | [28](#ftm-ch28) | a population of leaks |
+| sentence | what does the whole thing do? | [1](#ftm-ch1), [35](#ftm-ch35) | one scene, from photons to kilograms an hour |
+
+The first half of the series is nouns and the second is mostly verbs. The four transport models of chapters [3](#ftm-ch3) to [6](#ftm-ch6) are four nouns for the same job, so [6.4](#ftm-ch6) can send one leak through all of them. In the same way, band ratios ([11](#ftm-ch11)), the matched filter ([12](#ftm-ch12)) and a retrieval ([15](#ftm-ch15)) are three answers to one verb, find the gas.
+
+**What you call is the main object you import, and its rung on the same ladder.** The two can differ because a role looks up at the chapter above it, whereas a rung stays with the object wherever it is used. [19.2](#ftm-ch19) is an adverb (from the mass in the whole mask), and so is what you call, `IMEEstimate`, whereas [24.7](#ftm-ch24) is an adverb (with a fast copy) but what you call is `FootprintEmulator`, a model. A name with a dot belongs to the library in front of it.
+
+| Rung | What it is | Same word as |
+| --- | --- | --- |
+| structure | what the calls act on, such as a wind field or an instrument's response | noun |
+| primitive | one call on it | verb |
+| strategy | settings that say how to compute | adverb |
+| model | an object that holds meaning and state | noun phrase |
+| algorithm | a method over models, as one function | sentence |
+| setup | builds a structure or a model's state once, beside the ladder | none |
+
+A dash means that the notebook needs new code (⚒), or that it is not decided yet which object it calls, as in most of the chapters on infrastructure and on the globe. Where a notebook uses several objects, the column gives the one that carries its idea.
+
 (ftm-contents)=
 ## Contents
 
 The name in brackets is the [system](#ftm-systems) the notebook runs on.
 
+The columns on the left are the level, the status, the role and the rung of what you call: ✓ a notebook covers it today, ◐ part of it exists, ○ it is still to be written.
+
 ```text
-Follow the methane (176)   ★ core path (91)   ⚒ needs new code (33)
+L1    sentence                Follow the methane (176)   ★ core path (91)   ⚒ needs new code (33)
 
-I · The whole chain (2)
-└── 1 One leak, once through
-    ├── ★ 1.1 From a valve to kilograms an hour, in one pass  [compressor station]
-    └── ★ 1.2 ppb, ppm·m, kg/m², kg/h: the units and the sizes  [compressor station]
+                              I · The whole chain (2)
+L1    sentence                └── 1 One leak, once through
+L2  ○ sentence     primitive      ├── ★ 1.1 From a valve to kilograms an hour, in one pass  [compressor station]
+L2  ○ noun         primitive      └── ★ 1.2 ppb, ppm·m, kg/m², kg/h: the units and the sizes  [compressor station]
 
-II · The gas in the wind (19)
-├── 2 The weather near the ground
-│   ├── ★ 2.1 Wind profile, friction velocity, heat: Monin–Obukhov  [open plain]
-│   ├──   2.2 Stability classes and the mixing height  [open plain]
-│   └── ★ 2.3 Which wind? ERA5, WRF, and how wrong they are  [compressor station]
-├── 3 The Gaussian plume
-│   ├── ★ 3.1 From advection–diffusion to the plume formula  [compressor station]
-│   ├── ★ 3.2 Ground, lid and dispersion curves  [compressor station]
-│   ├──   3.3 Plume rise: hot gas, stacks and effective height  [flare]
-│   ├──   3.4 A meandering centreline  [pipeline blowout]
-│   └──   3.5 Several sources, lines and areas  ⚒  [landfill]
-├── 4 The Gaussian puff
-│   ├── ★ 4.1 One puff, then many: when puffs become a plume  [compressor station]
-│   ├── ★ 4.2 Wind and leak that change with time  [gas well]
-│   └──   4.3 Random puff paths: why one image isn't the mean  [pipeline blowout]
-├── 5 Turbulence and particles
-│   ├── ★ 5.1 Random walk or Langevin: the memory of an eddy  [compressor station]
-│   ├──   5.2 Turbulence that changes with height (Hanna)  [open plain]
-│   └──   5.3 How many particles? Noise, kernels and cost  [compressor station]
-└── 6 Finite volumes and large eddies
-    ├── ★ 6.1 The plume on a grid: advection, diffusion, walls  [compressor station]
-    ├──   6.2 Closures: K-theory, Monin–Obukhov, Smagorinsky  [open plain]
-    ├── ★ 6.3 Large-eddy simulation: what it resolves  ⚒  [pipeline blowout]
-    ├──   6.4 One leak through all five transport models  ⚒  [compressor station]
-    └──   6.5 Learn the transport: an emulator and its adjoint  ⚒  [compressor station]
+                              II · The gas in the wind (19)
+L2    noun                    ├── 2 The weather near the ground
+L3  ○ noun         structure  │   ├── ★ 2.1 Wind profile, friction velocity, heat: Monin–Obukhov  [open plain]
+L3  ○ noun         primitive  │   ├──   2.2 Stability classes and the mixing height  [open plain]
+L3  ○ noun         structure  │   └── ★ 2.3 Which wind? ERA5, WRF, and how wrong they are  [compressor station]
+L2    noun                    ├── 3 The Gaussian plume
+L3  ◐ noun         primitive  │   ├── ★ 3.1 From advection–diffusion to the plume formula  [compressor station]
+L3  ◐ noun         primitive  │   ├── ★ 3.2 Ground, lid and dispersion curves  [compressor station]
+L3  ○ adjective    structure  │   ├──   3.3 Plume rise: hot gas, stacks and effective height  [flare]
+L3  ○ adjective    model      │   ├──   3.4 A meandering centreline  [pipeline blowout]
+L3  ○ noun                    │   └──   3.5 Several sources, lines and areas  ⚒  [landfill]
+L2    noun                    ├── 4 The Gaussian puff
+L3  ◐ noun         primitive  │   ├── ★ 4.1 One puff, then many: when puffs become a plume  [compressor station]
+L3  ◐ adjective    structure  │   ├── ★ 4.2 Wind and leak that change with time  [gas well]
+L3  ○ adjective    structure  │   └──   4.3 Random puff paths: why one image isn't the mean  [pipeline blowout]
+L2    noun                    ├── 5 Turbulence and particles
+L3  ○ noun         primitive  │   ├── ★ 5.1 Random walk or Langevin: the memory of an eddy  [compressor station]
+L3  ○ adjective    structure  │   ├──   5.2 Turbulence that changes with height (Hanna)  [open plain]
+L3  ○ adverb       primitive  │   └──   5.3 How many particles? Noise, kernels and cost  [compressor station]
+L2    noun                    └── 6 Finite volumes and large eddies
+L3  ◐ noun         primitive      ├── ★ 6.1 The plume on a grid: advection, diffusion, walls  [compressor station]
+L3  ○ noun         primitive      ├──   6.2 Closures: K-theory, Monin–Obukhov, Smagorinsky  [open plain]
+L3  ○ noun                        ├── ★ 6.3 Large-eddy simulation: what it resolves  ⚒  [pipeline blowout]
+L3  ○ verb                        ├──   6.4 One leak through all five transport models  ⚒  [compressor station]
+L3  ○ adverb                      └──   6.5 Learn the transport: an emulator and its adjoint  ⚒  [compressor station]
 
-III · The light through the gas (14)
-├── 7 Spectroscopy
-│   ├── ★ 7.1 Lines from HITRAN: strength, width, pressure  [column of air]
-│   ├── ★ 7.2 Voigt profiles and cross-section tables  [column of air]
-│   └──   7.3 Line by line and the continuum, differentiable  ⚒  [column of air]
-├── 8 Beer–Lambert
-│   ├── ★ 8.1 One slab of gas: transmittance and optical depth  [column of air]
-│   ├── ★ 8.2 Linear, Taylor or exact: where the line bends  [compressor station]
-│   └── ★ 8.3 The light path: Sun, ground, sensor, air mass  [desert scene]
-├── 9 The full radiative-transfer model
-│   ├── ★ 9.1 An atmosphere in layers: pressure, heat, opacity  [column of air]
-│   ├── ★ 9.2 Sun, surface, layers, sensor: radiance end to end  [desert scene]
-│   ├──   9.3 Layers against the slab: the error you accept  [desert scene]
-│   ├──   9.4 Scattering: Rayleigh, aerosol, two-stream  ⚒  [city scene]
-│   └──   9.5 Jacobians, and an emulator of the whole model  ⚒  [desert scene]
-└── 10 The instrument
-    ├── ★ 10.1 Spectral response: from a spectrum to bands  [desert scene]
-    ├──   10.2 Blur, pixels and noise  [desert scene]
-    └── ★ 10.3 Who sees what: point, area and global mappers  [world]
+                              III · The light through the gas (14)
+L2    noun                    ├── 7 Spectroscopy
+L3  ◐ noun                    │   ├── ★ 7.1 Lines from HITRAN: strength, width, pressure  [column of air]
+L3  ◐ noun         structure  │   ├── ★ 7.2 Voigt profiles and cross-section tables  [column of air]
+L3  ○ adverb                  │   └──   7.3 Line by line and the continuum, differentiable  ⚒  [column of air]
+L2    noun                    ├── 8 Beer–Lambert
+L3  ○ noun         primitive  │   ├── ★ 8.1 One slab of gas: transmittance and optical depth  [column of air]
+L3  ○ adverb       setup      │   ├── ★ 8.2 Linear, Taylor or exact: where the line bends  [compressor station]
+L3  ○ noun         structure  │   └── ★ 8.3 The light path: Sun, ground, sensor, air mass  [desert scene]
+L2    noun                    ├── 9 The full radiative-transfer model
+L3  ◐ noun         setup      │   ├── ★ 9.1 An atmosphere in layers: pressure, heat, opacity  [column of air]
+L3  ○ noun         model      │   ├── ★ 9.2 Sun, surface, layers, sensor: radiance end to end  [desert scene]
+L3  ◐ adjective    model      │   ├──   9.3 Layers against the slab: the error you accept  [desert scene]
+L3  ○ noun                    │   ├──   9.4 Scattering: Rayleigh, aerosol, two-stream  ⚒  [city scene]
+L3  ○ verb                    │   └──   9.5 Jacobians, and an emulator of the whole model  ⚒  [desert scene]
+L2    noun                    └── 10 The instrument
+L3  ◐ noun         structure      ├── ★ 10.1 Spectral response: from a spectrum to bands  [desert scene]
+L3  ○ noun         structure      ├──   10.2 Blur, pixels and noise  [desert scene]
+L3  ○ adjective                   └── ★ 10.3 Who sees what: point, area and global mappers  [world]
 
-IV · Find the gas (27)
-├── 11 Band ratios
-│   ├── ★ 11.1 One pass, two bands: MBSP, SBMP and MBMP  [desert scene]
-│   └──   11.2 Reference day, scale factor, and what fools them  [farmland scene]
-├── 12 The matched filter
-│   ├── ★ 12.1 Derive it: whitening, target, best linear score  [desert scene]
-│   ├── ★ 12.2 The target: unit absorption, linear or finite plume  [desert scene]
-│   ├── ★ 12.3 The covariance: shrinkage and low rank  [desert scene]
-│   └── ★ 12.4 Noise, threshold, and the smallest plume you can see  [desert scene]
-├── 13 Advanced matched filters
-│   ├── ★ 13.1 Clusters: a Gaussian mixture of backgrounds  [city scene]
-│   ├── ★ 13.2 How many clusters? Size, shrinkage, soft or hard  [city scene]
-│   ├──   13.3 Local windows, and one filter per detector column  ⚒  [farmland scene]
-│   ├──   13.4 The plume in its own background: two passes  ⚒  [compressor station]
-│   ├──   13.5 Sparse, positive and albedo-corrected  ⚒  [desert scene]
-│   ├──   13.6 Heavy tails: log-normal, Student-t, ACE  ⚒  [city scene]
-│   ├──   13.7 Several gases at once  ⚒  [flare]
-│   └──   13.8 One background from many scenes, streamed  [desert scene]
-├── 14 The background
-│   ├── ★ 14.1 What would we see without the plume? Four answers  [farmland scene]
-│   ├── ★ 14.2 Predict it from the other bands: PCA, kernels, GP  ⚒  [farmland scene]
-│   ├── ★ 14.3 Simulate it: surfaces through the full light model  [city scene]
-│   ├── ★ 14.4 Learn it: an autoencoder and a flow  [farmland scene]
-│   ├──   14.5 Simulate, then learn: pretrain and fine-tune  [city scene]
-│   └──   14.6 Carry the background's error into the gas  [farmland scene]
-├── 15 The full retrieval
-│   ├── ★ 15.1 Optimal estimation: prior, Jacobian, posterior  [column of air]
-│   ├──   15.2 The matched filter as its flat-prior limit  [desert scene]
-│   └──   15.3 Methane, water and surface, fitted together  ⚒  [farmland scene]
-└── 16 Learned detectors
-    ├── ★ 16.1 Implant a plume, and see if you find it  [desert scene]
-    ├── ★ 16.2 Train a U-Net on simulated plumes in real scenes  [desert scene]
-    ├──   16.3 Simulated or real labels: mixing and domain shift  [city scene]
-    └──   16.4 Matched filter or network? Score them fairly  [city scene]
+                              IV · Find the gas (27)
+L2    verb                    ├── 11 Band ratios
+L3  ○ verb         primitive  │   ├── ★ 11.1 One pass, two bands: MBSP, SBMP and MBMP  [desert scene]
+L3  ○ noun         primitive  │   └──   11.2 Reference day, scale factor, and what fools them  [farmland scene]
+L2    verb                    ├── 12 The matched filter
+L3  ◐ verb         primitive  │   ├── ★ 12.1 Derive it: whitening, target, best linear score  [desert scene]
+L3  ○ noun         primitive  │   ├── ★ 12.2 The target: unit absorption, linear or finite plume  [desert scene]
+L3  ◐ noun         setup      │   ├── ★ 12.3 The covariance: shrinkage and low rank  [desert scene]
+L3  ○ noun         primitive  │   └── ★ 12.4 Noise, threshold, and the smallest plume you can see  [desert scene]
+L2    adjective               ├── 13 Advanced matched filters
+L3  ◐ adjective    setup      │   ├── ★ 13.1 Clusters: a Gaussian mixture of backgrounds  [city scene]
+L3  ○ noun         primitive  │   ├── ★ 13.2 How many clusters? Size, shrinkage, soft or hard  [city scene]
+L3  ◐ adjective    setup      │   ├──   13.3 Local windows, and one filter per detector column  ⚒  [farmland scene]
+L3  ○ adverb                  │   ├──   13.4 The plume in its own background: two passes  ⚒  [compressor station]
+L3  ○ adjective               │   ├──   13.5 Sparse, positive and albedo-corrected  ⚒  [desert scene]
+L3  ○ adjective               │   ├──   13.6 Heavy tails: log-normal, Student-t, ACE  ⚒  [city scene]
+L3  ○ noun                    │   ├──   13.7 Several gases at once  ⚒  [flare]
+L3  ○ adverb       setup      │   └──   13.8 One background from many scenes, streamed  [desert scene]
+L2    noun                    ├── 14 The background
+L3  ○ noun                    │   ├── ★ 14.1 What would we see without the plume? Four answers  [farmland scene]
+L3  ○ adverb                  │   ├── ★ 14.2 Predict it from the other bands: PCA, kernels, GP  ⚒  [farmland scene]
+L3  ○ adverb       model      │   ├── ★ 14.3 Simulate it: surfaces through the full light model  [city scene]
+L3  ○ adverb                  │   ├── ★ 14.4 Learn it: an autoencoder and a flow  [farmland scene]
+L3  ○ adverb                  │   ├──   14.5 Simulate, then learn: pretrain and fine-tune  [city scene]
+L3  ○ adjective               │   └──   14.6 Carry the background's error into the gas  [farmland scene]
+L2    verb                    ├── 15 The full retrieval
+L3  ○ verb         algorithm  │   ├── ★ 15.1 Optimal estimation: prior, Jacobian, posterior  [column of air]
+L3  ○ adjective    primitive  │   ├──   15.2 The matched filter as its flat-prior limit  [desert scene]
+L3  ○ noun                    │   └──   15.3 Methane, water and surface, fitted together  ⚒  [farmland scene]
+L2    adverb                  └── 16 Learned detectors
+L3  ○ verb         primitive      ├── ★ 16.1 Implant a plume, and see if you find it  [desert scene]
+L3  ○ verb         model          ├── ★ 16.2 Train a U-Net on simulated plumes in real scenes  [desert scene]
+L3  ○ noun                        ├──   16.3 Simulated or real labels: mixing and domain shift  [city scene]
+L3  ○ verb                        └──   16.4 Matched filter or network? Score them fairly  [city scene]
 
-V · Draw the plume, then doubt it (24)
-├── 17 Plume segmentation
-│   ├── ★ 17.1 Smooth first: Gaussian, median and total variation  [desert scene]
-│   ├── ★ 17.2 One threshold: fixed, percentile, Otsu  [desert scene]
-│   ├──   17.3 Two thresholds: hysteresis and growing regions  [compressor station]
-│   ├── ★ 17.4 Connected components: area, merging and suppression  [compressor station]
-│   ├──   17.5 Morphology: open, close, fill holes, skeleton  [pipeline blowout]
-│   ├──   17.6 Watershed: plumes that touch  [gas field]
-│   ├──   17.7 Level sets and active contours  [compressor station]
-│   ├──   17.8 A wind cone and a source as priors  [compressor station]
-│   ├── ★ 17.9 From a U-Net's probabilities to masks  [desert scene]
-│   ├──   17.10 One mask for each plume: instance segmentation  ⚒  [gas field]
-│   ├──   17.11 Score masks: overlap, matching and size  [city scene]
-│   ├──   17.12 Markov random fields: graph cut and Gibbs sampling  ⚒  [compressor station]
-│   ├── ★ 17.13 Ensembles: a probability for each pixel  [desert scene]
-│   └──   17.14 A latent Gaussian field and its excursion set  ⚒  [compressor station]
-└── 18 Plume vetting
-    ├── ★ 18.1 What fools a filter: carbonates, roofs, water, shadows, flares  [city scene]
-    ├── ★ 18.2 From a candidate to seeds and a background pool  [coal-mine vent]
-    ├── ★ 18.3 The absorption-shape test: pairs, a ratio and its misfit  [coal-mine vent]
-    ├── ★ 18.4 The scene null: copies of the shape, and an honest p-value  [coal-mine vent]
-    ├──   18.5 Is it shaped like a plume? Length, width and skeleton  [gas field]
-    ├──   18.6 Does it follow the wind? A cone and an origin  [compressor station]
-    ├──   18.7 The connected-area score  ⚒  [desert scene]
-    ├──   18.8 A false-plume classifier: features and a random forest  [city scene]
-    ├──   18.9 The decision: a cut, a p-value or a likelihood ratio  ⚒  [coal-mine vent]
-    └── ★ 18.10 Vet a whole scene with one operator  [desert scene]
+                              V · Draw the plume, then doubt it (24)
+L2    verb                    ├── 17 Plume segmentation
+L3  ○ verb                    │   ├── ★ 17.1 Smooth first: Gaussian, median and total variation  [desert scene]
+L3  ○ adverb       strategy   │   ├── ★ 17.2 One threshold: fixed, percentile, Otsu  [desert scene]
+L3  ○ adverb                  │   ├──   17.3 Two thresholds: hysteresis and growing regions  [compressor station]
+L3  ○ verb         strategy   │   ├── ★ 17.4 Connected components: area, merging and suppression  [compressor station]
+L3  ○ verb                    │   ├──   17.5 Morphology: open, close, fill holes, skeleton  [pipeline blowout]
+L3  ○ adverb       strategy   │   ├──   17.6 Watershed: plumes that touch  [gas field]
+L3  ○ adverb       strategy   │   ├──   17.7 Level sets and active contours  [compressor station]
+L3  ○ noun         structure  │   ├──   17.8 A wind cone and a source as priors  [compressor station]
+L3  ○ adverb                  │   ├── ★ 17.9 From a U-Net's probabilities to masks  [desert scene]
+L3  ○ noun                    │   ├──   17.10 One mask for each plume: instance segmentation  ⚒  [gas field]
+L3  ○ verb                    │   ├──   17.11 Score masks: overlap, matching and size  [city scene]
+L3  ○ adverb                  │   ├──   17.12 Markov random fields: graph cut and Gibbs sampling  ⚒  [compressor station]
+L3  ○ noun phrase             │   ├── ★ 17.13 Ensembles: a probability for each pixel  [desert scene]
+L3  ○ noun phrase             │   └──   17.14 A latent Gaussian field and its excursion set  ⚒  [compressor station]
+L2    verb                    └── 18 Plume vetting
+L3  ○ noun                        ├── ★ 18.1 What fools a filter: carbonates, roofs, water, shadows, flares  [city scene]
+L3  ◐ noun         primitive      ├── ★ 18.2 From a candidate to seeds and a background pool  [coal-mine vent]
+L3  ◐ verb         algorithm      ├── ★ 18.3 The absorption-shape test: pairs, a ratio and its misfit  [coal-mine vent]
+L3  ◐ verb         primitive      ├── ★ 18.4 The scene null: copies of the shape, and an honest p-value  [coal-mine vent]
+L3  ○ adjective    strategy       ├──   18.5 Is it shaped like a plume? Length, width and skeleton  [gas field]
+L3  ○ adjective    structure      ├──   18.6 Does it follow the wind? A cone and an origin  [compressor station]
+L3  ○ noun                        ├──   18.7 The connected-area score  ⚒  [desert scene]
+L3  ○ adverb       structure      ├──   18.8 A false-plume classifier: features and a random forest  [city scene]
+L3  ○ verb                        ├──   18.9 The decision: a cut, a p-value or a likelihood ratio  ⚒  [coal-mine vent]
+L3  ○ verb         strategy       └── ★ 18.10 Vet a whole scene with one operator  [desert scene]
 
-VI · How much? (14)
-├── 19 Mass balance
-│   ├── ★ 19.1 What the mask costs: thresholds and lost mass  [compressor station]
-│   ├── ★ 19.2 Integrated mass enhancement (IME)  [compressor station]
-│   ├── ★ 19.3 Cross-sectional flux  [compressor station]
-│   ├── ★ 19.4 Effective wind, and the full error budget  [compressor station]
-│   └──   19.5 Plumes cut by the image, in pieces, overlapping  ⚒  [pipeline blowout]
-├── 20 Fit the image
-│   ├── ★ 20.1 A plume or puff that predicts the picture  [compressor station]
-│   ├── ★ 20.2 Rate and wind trade off: what can't be told apart  [compressor station]
-│   ├──   20.3 Sample it: rate, source, wind and error model  [pipeline blowout]
-│   ├──   20.4 Two leaks in one plume  [gas field]
-│   └──   20.5 Amortised: a posterior in milliseconds  ⚒  [compressor station]
-└── 21 From radiance to rate, in one model
-    ├── ★ 21.1 The plume inside the light model  [desert scene]
-    ├──   21.2 A leak that changes: 4D-Var on the grid model  [gas well]
-    ├──   21.3 Two satellites, one rate  [compressor station]
-    └──   21.4 No gradient? Ensemble inversion  ⚒  [compressor station]
+                              VI · How much? (14)
+L2    verb                    ├── 19 Mass balance
+L3  ○ noun         strategy   │   ├── ★ 19.1 What the mask costs: thresholds and lost mass  [compressor station]
+L3  ○ adverb       strategy   │   ├── ★ 19.2 Integrated mass enhancement (IME)  [compressor station]
+L3  ○ adverb       strategy   │   ├── ★ 19.3 Cross-sectional flux  [compressor station]
+L3  ○ noun         strategy   │   ├── ★ 19.4 Effective wind, and the full error budget  [compressor station]
+L3  ○ adjective               │   └──   19.5 Plumes cut by the image, in pieces, overlapping  ⚒  [pipeline blowout]
+L2    verb                    ├── 20 Fit the image
+L3  ◐ verb         algorithm  │   ├── ★ 20.1 A plume or puff that predicts the picture  [compressor station]
+L3  ○ adjective    primitive  │   ├── ★ 20.2 Rate and wind trade off: what can't be told apart  [compressor station]
+L3  ◐ adverb       algorithm  │   ├──   20.3 Sample it: rate, source, wind and error model  [pipeline blowout]
+L3  ○ noun         algorithm  │   ├──   20.4 Two leaks in one plume  [gas field]
+L3  ○ adverb                  │   └──   20.5 Amortised: a posterior in milliseconds  ⚒  [compressor station]
+L2    adverb                  └── 21 From radiance to rate, in one model
+L3  ○ adverb       algorithm      ├── ★ 21.1 The plume inside the light model  [desert scene]
+L3  ○ noun         algorithm      ├──   21.2 A leak that changes: 4D-Var on the grid model  [gas well]
+L3  ○ noun         primitive      ├──   21.3 Two satellites, one rate  [compressor station]
+L3  ○ adverb                      └──   21.4 No gradient? Ensemble inversion  ⚒  [compressor station]
 
-VII · What is on the ground? (10)
-├── 22 Find the infrastructure
-│   ├── ★ 22.1 Wells, tanks, flares, mines, landfills, farms from above  [gas field]
-│   ├── ★ 22.2 Labels from open maps: shifted, missing, out of date  [gas field]
-│   ├── ★ 22.3 What is in this tile? A classifier  [gas field]
-│   ├── ★ 22.4 Where exactly? Centres and boxes  ⚒  [gas field]
-│   ├──   22.5 Outlines: segment the pad, count the tanks  [gas field]
-│   ├──   22.6 Beyond colour: radar, heat and night lights  [flare]
-│   └──   22.7 A new country: transfer, and an honest split by region  [gas field]
-└── 23 From detections to a map
-    ├── ★ 23.1 One site seen many times: merge, match, deduplicate  [gas field]
-    ├── ★ 23.2 How complete is it? Missed sites, calibrated scores  [gas field]
-    └──   23.3 New since last year: changes on the ground  [gas field]
+                              VII · What is on the ground? (10)
+L2    noun                    ├── 22 Find the infrastructure
+L3  ○ noun                    │   ├── ★ 22.1 Wells, tanks, flares, mines, landfills, farms from above  [gas field]
+L3  ○ noun                    │   ├── ★ 22.2 Labels from open maps: shifted, missing, out of date  [gas field]
+L3  ○ verb                    │   ├── ★ 22.3 What is in this tile? A classifier  [gas field]
+L3  ○ verb                    │   ├── ★ 22.4 Where exactly? Centres and boxes  ⚒  [gas field]
+L3  ○ verb         model      │   ├──   22.5 Outlines: segment the pad, count the tanks  [gas field]
+L3  ○ noun                    │   ├──   22.6 Beyond colour: radar, heat and night lights  [flare]
+L3  ○ adjective               │   └──   22.7 A new country: transfer, and an honest split by region  [gas field]
+L2    noun                    └── 23 From detections to a map
+L3  ○ verb                        ├── ★ 23.1 One site seen many times: merge, match, deduplicate  [gas field]
+L3  ○ adjective                   ├── ★ 23.2 How complete is it? Missed sites, calibrated scores  [gas field]
+L3  ○ noun                        └──   23.3 New since last year: changes on the ground  [gas field]
 
-VIII · Who did it? (7)
-└── 24 Attribution
-    ├── ★ 24.1 Run the air backwards: footprints  [gas field]
-    ├── ★ 24.2 Which site? Linear inversion, or none of them  [gas field]
-    ├── ★ 24.3 The site map as a prior: footprint × infrastructure  [gas field]
-    ├──   24.4 A plume with no site: send the detector back  [gas field]
-    ├──   24.5 Rates can't be negative: log-normal inversion  [gas field]
-    ├──   24.6 The wrong wind: an ensemble of footprints  [gas field]
-    └──   24.7 A footprint emulator  [gas field]
+                              VIII · Who did it? (7)
+L2    verb                    └── 24 Attribution
+L3  ○ verb         primitive      ├── ★ 24.1 Run the air backwards: footprints  [gas field]
+L3  ○ verb         primitive      ├── ★ 24.2 Which site? Linear inversion, or none of them  [gas field]
+L3  ○ noun         algorithm      ├── ★ 24.3 The site map as a prior: footprint × infrastructure  [gas field]
+L3  ○ verb                        ├──   24.4 A plume with no site: send the detector back  [gas field]
+L3  ○ adjective    primitive      ├──   24.5 Rates can't be negative: log-normal inversion  [gas field]
+L3  ○ adjective    primitive      ├──   24.6 The wrong wind: an ensemble of footprints  [gas field]
+L3  ○ adverb       model          └──   24.7 A footprint emulator  [gas field]
 
-IX · What can we see? (4)
-└── 25 Probability of detection
-    ├── ★ 25.1 Detection curves: logistic, log-logistic, probit  [controlled release]
-    ├── ★ 25.2 Wind, surface, Sun and clouds as covariates  [controlled release]
-    ├──   25.3 Fit it from releases and implanted plumes  [controlled release]
-    └──   25.4 Several satellites: seen by at least one  [compressor station]
+                              IX · What can we see? (4)
+L2    noun                    └── 25 Probability of detection
+L3  ◐ noun         model          ├── ★ 25.1 Detection curves: logistic, log-logistic, probit  [controlled release]
+L3  ◐ noun         model          ├── ★ 25.2 Wind, surface, Sun and clouds as covariates  [controlled release]
+L3  ○ verb                        ├──   25.3 Fit it from releases and implanted plumes  [controlled release]
+L3  ○ noun         primitive      └──   25.4 Several satellites: seen by at least one  [compressor station]
 
-X · How often? (18)
-├── 26 Persistency
-│   ├── ★ 26.1 Seen k times out of n: the detection fraction  [gas well]
-│   ├── ★ 26.2 Clear looks, misses and false alarms  [gas well]
-│   ├── ★ 26.3 From a fraction to a rate: binomial to Poisson  [gas well]
-│   ├── ★ 26.4 Wait time, occurrence, survival and hazard  [gas well]
-│   └──   26.5 False alarms that come back: a rate for each site  ⚒  [gas field]
-├── 27 Advanced persistency
-│   ├── ★ 27.1 Day and season: satellites that pass at one hour  [landfill]
-│   ├── ★ 27.2 Leaks with memory: Weibull renewal  [gas well]
-│   ├──   27.3 On and off: episodes that last hours to days  [gas well]
-│   ├──   27.4 Leaks that trigger leaks: Hawkes  [gas field]
-│   ├──   27.5 A rate that drifts: log-Gaussian Cox  ⚒  [coal-mine vent]
-│   ├──   27.6 The emission between overpasses: an OU process  ⚒  [compressor station]
-│   ├── ★ 27.7 Found because it leaked: discovery bias  [gas well]
-│   └──   27.8 Many sites: share what you know, keep them apart  [gas field]
-└── 28 Populations
-    ├── ★ 28.1 When, how big, seen or not: the thinned process  [gas field]
-    ├── ★ 28.2 Heavy tails: a few leaks make most of the gas  [gas field]
-    ├── ★ 28.3 The missing-mass paradox  [gas field]
-    ├──   28.4 The next blowout: extremes  [gas field]
-    └──   28.5 Can you trust it? Simulation-based calibration  [gas field]
+                              X · How often? (18)
+L2    noun                    ├── 26 Persistency
+L3  ○ noun                    │   ├── ★ 26.1 Seen k times out of n: the detection fraction  [gas well]
+L3  ○ noun         structure  │   ├── ★ 26.2 Clear looks, misses and false alarms  [gas well]
+L3  ○ noun         primitive  │   ├── ★ 26.3 From a fraction to a rate: binomial to Poisson  [gas well]
+L3  ○ noun         primitive  │   ├── ★ 26.4 Wait time, occurrence, survival and hazard  [gas well]
+L3  ○ noun                    │   └──   26.5 False alarms that come back: a rate for each site  ⚒  [gas field]
+L2    adjective               ├── 27 Advanced persistency
+L3  ◐ adjective    model      │   ├── ★ 27.1 Day and season: satellites that pass at one hour  [landfill]
+L3  ◐ adjective    model      │   ├── ★ 27.2 Leaks with memory: Weibull renewal  [gas well]
+L3  ○ adjective    algorithm  │   ├──   27.3 On and off: episodes that last hours to days  [gas well]
+L3  ○ adjective    model      │   ├──   27.4 Leaks that trigger leaks: Hawkes  [gas field]
+L3  ○ adjective               │   ├──   27.5 A rate that drifts: log-Gaussian Cox  ⚒  [coal-mine vent]
+L3  ○ adjective               │   ├──   27.6 The emission between overpasses: an OU process  ⚒  [compressor station]
+L3  ○ adjective    primitive  │   ├── ★ 27.7 Found because it leaked: discovery bias  [gas well]
+L3  ○ adverb                  │   └──   27.8 Many sites: share what you know, keep them apart  [gas field]
+L2    noun phrase             └── 28 Populations
+L3  ◐ noun phrase  model          ├── ★ 28.1 When, how big, seen or not: the thinned process  [gas field]
+L3  ◐ adjective    algorithm      ├── ★ 28.2 Heavy tails: a few leaks make most of the gas  [gas field]
+L3  ◐ noun         primitive      ├── ★ 28.3 The missing-mass paradox  [gas field]
+L3  ○ noun                        ├──   28.4 The next blowout: extremes  [gas field]
+L3  ○ verb                        └──   28.5 Can you trust it? Simulation-based calibration  [gas field]
 
-XI · From one leak to a basin (11)
-├── 29 The total
-│   ├── ★ 29.1 Seen, missed and diffuse: one account  [Permian basin]
-│   ├── ★ 29.2 Annual totals from snapshots  [Permian basin]
-│   ├──   29.3 Wide pixels: a basin from TROPOMI  [Permian basin]
-│   └──   29.4 Bottom-up and top-down don't agree  [Permian basin]
-└── 30 Across the scales
-    ├── ★ 30.1 One emission field, three kinds of satellite  [Permian basin]
-    ├── ★ 30.2 Going up: add leaks into wide pixels, lose no mass  [Permian basin]
-    ├── ★ 30.3 Going down: share a wide pixel among its sites  [Permian basin]
-    ├── ★ 30.4 All at once: one joint estimate, no double counting  [Permian basin]
-    ├──   30.5 A plume inside a grid cell: nested transport  ⚒  [Permian basin]
-    ├──   30.6 A snapshot, a day, a year: the same link in time  [gas well]
-    └── ★ 30.7 From surveyed basins to the world, site by site  [world]
+                              XI · From one leak to a basin (11)
+L2    verb                    ├── 29 The total
+L3  ○ verb         primitive  │   ├── ★ 29.1 Seen, missed and diffuse: one account  [Permian basin]
+L3  ○ noun                    │   ├── ★ 29.2 Annual totals from snapshots  [Permian basin]
+L3  ○ noun         setup      │   ├──   29.3 Wide pixels: a basin from TROPOMI  [Permian basin]
+L3  ○ verb                    │   └──   29.4 Bottom-up and top-down don't agree  [Permian basin]
+L2    verb                    └── 30 Across the scales
+L3  ○ noun                        ├── ★ 30.1 One emission field, three kinds of satellite  [Permian basin]
+L3  ○ verb                        ├── ★ 30.2 Going up: add leaks into wide pixels, lose no mass  [Permian basin]
+L3  ○ verb                        ├── ★ 30.3 Going down: share a wide pixel among its sites  [Permian basin]
+L3  ○ adverb                      ├── ★ 30.4 All at once: one joint estimate, no double counting  [Permian basin]
+L3  ○ noun                        ├──   30.5 A plume inside a grid cell: nested transport  ⚒  [Permian basin]
+L3  ○ noun                        ├──   30.6 A snapshot, a day, a year: the same link in time  [gas well]
+L3  ○ verb                        └── ★ 30.7 From surveyed basins to the world, site by site  [world]
 
-XII · The whole globe (21)
-├── 31 The planet as a few boxes
-│   ├── ★ 31.1 One box: sources, sinks and a nine-year lifetime  [world]
-│   ├── ★ 31.2 Two boxes: north, south, and the OH between them  [world]
-│   ├── ★ 31.3 Isotopes: microbes, fossil gas or fire?  [world]
-│   ├── ★ 31.4 More leaks or less OH? Why the growth is ambiguous  [world]
-│   └──   31.5 What a cut buys: forcing, GWP and the delay  [world]
-├── 32 Methane around the planet
-│   ├── ★ 32.1 Carry a gas on a sphere: poles, mass, real winds  ⚒  [world]
-│   ├──   32.2 Up and over: mixing, convection, stratosphere  ⚒  [world]
-│   ├── ★ 32.3 Burn it: OH, soils and the seasons  ⚒  [world]
-│   ├──   32.4 Emission maps: farms, fossil, waste, wetlands, fire  [world]
-│   └──   32.5 What the model should see: stations, satellite columns  [world]
-├── 33 Invert the planet
-│   ├── ★ 33.1 Regions and responses: the analytical inversion  [world]
-│   ├── ★ 33.2 Global 4D-Var: a flux for every cell  ⚒  [world]
-│   ├── ★ 33.3 The ensemble way: a localised filter (LETKF)  [world]
-│   ├──   33.4 Sources and OH together: what data can't separate  [world]
-│   ├──   33.5 Bright deserts, stripes: bias that looks like gas  [world]
-│   └──   33.6 Wetlands: water, heat, and a season that peaks late  [wetland]
-└── 34 The planet's plumes
-    ├── ★ 34.1 Scan the world: find every plume in TROPOMI  [world]
-    ├── ★ 34.2 Real plume or artefact? The second model  [world]
-    ├──   34.3 Faint but steady: stack the days, turn with the wind  [world]
-    ├──   34.4 Wide eyes call sharp eyes: tip and cue  [world]
-    └── ★ 34.5 Global statistics: giants, small leaks, diffuse gas  [world]
+                              XII · The whole globe (21)
+L2    noun                    ├── 31 The planet as a few boxes
+L3  ○ noun                    │   ├── ★ 31.1 One box: sources, sinks and a nine-year lifetime  [world]
+L3  ○ noun                    │   ├── ★ 31.2 Two boxes: north, south, and the OH between them  [world]
+L3  ○ noun                    │   ├── ★ 31.3 Isotopes: microbes, fossil gas or fire?  [world]
+L3  ○ adjective               │   ├── ★ 31.4 More leaks or less OH? Why the growth is ambiguous  [world]
+L3  ○ verb                    │   └──   31.5 What a cut buys: forcing, GWP and the delay  [world]
+L2    noun                    ├── 32 Methane around the planet
+L3  ○ verb                    │   ├── ★ 32.1 Carry a gas on a sphere: poles, mass, real winds  ⚒  [world]
+L3  ○ noun                    │   ├──   32.2 Up and over: mixing, convection, stratosphere  ⚒  [world]
+L3  ○ noun                    │   ├── ★ 32.3 Burn it: OH, soils and the seasons  ⚒  [world]
+L3  ○ noun                    │   ├──   32.4 Emission maps: farms, fossil, waste, wetlands, fire  [world]
+L3  ○ noun                    │   └──   32.5 What the model should see: stations, satellite columns  [world]
+L2    verb                    ├── 33 Invert the planet
+L3  ○ adverb                  │   ├── ★ 33.1 Regions and responses: the analytical inversion  [world]
+L3  ○ adverb                  │   ├── ★ 33.2 Global 4D-Var: a flux for every cell  ⚒  [world]
+L3  ○ adverb       strategy   │   ├── ★ 33.3 The ensemble way: a localised filter (LETKF)  [world]
+L3  ○ noun                    │   ├──   33.4 Sources and OH together: what data can't separate  [world]
+L3  ○ adjective               │   ├──   33.5 Bright deserts, stripes: bias that looks like gas  [world]
+L3  ○ noun                    │   └──   33.6 Wetlands: water, heat, and a season that peaks late  [wetland]
+L2    verb                    └── 34 The planet's plumes
+L3  ○ verb         setup          ├── ★ 34.1 Scan the world: find every plume in TROPOMI  [world]
+L3  ○ verb                        ├── ★ 34.2 Real plume or artefact? The second model  [world]
+L3  ○ adverb                      ├──   34.3 Faint but steady: stack the days, turn with the wind  [world]
+L3  ○ verb                        ├──   34.4 Wide eyes call sharp eyes: tip and cue  [world]
+L3  ○ noun                        └── ★ 34.5 Global statistics: giants, small leaks, diffuse gas  [world]
 
-XIII · Put it to work (5)
-└── 35 Capstones
-    ├──   35.1 One scene, from photons to kilograms an hour  [compressor station]
-    ├──   35.2 One facility, one year, four satellites  [gas well]
-    ├──   35.3 One basin, 40 km wide, with its total  [Permian basin]
-    ├──   35.4 One planet, one year, and its budget by region  ⚒  [world]
-    └──   35.5 Leaks with a meter on them: blind test  ⚒  [controlled release]
+                              XIII · Put it to work (5)
+L1    sentence                └── 35 Capstones
+L1  ○ sentence     algorithm      ├──   35.1 One scene, from photons to kilograms an hour  [compressor station]
+L1  ○ sentence                    ├──   35.2 One facility, one year, four satellites  [gas well]
+L1  ○ sentence                    ├──   35.3 One basin, 40 km wide, with its total  [Permian basin]
+L1  ○ sentence                    ├──   35.4 One planet, one year, and its budget by region  ⚒  [world]
+L1  ○ sentence                    └──   35.5 Leaks with a meter on them: blind test  ⚒  [controlled release]
 ```
 
 (ftm-systems)=
@@ -361,6 +396,8 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 (ftm-ch1)=
 ### 1 · One leak, once through
 
+**Level 1 · sentence.** One leak, from the valve to kilograms an hour.
+
 **ELI5.** Somebody left a tap running in a big garden, and you only have one photo, taken from an aeroplane. You can see a wet stripe in the grass. If you know how wet the grass is, how long the stripe is and how fast the water was running, you can work out how far the tap was open. That is the whole job, with gas in place of water and the wind in place of the slope.
 
 **What it is.** The first notebook opens a valve at 1,000 kg/h, makes a plume, makes the light, makes a picture with noise in it, and then works backwards to a rate. Every step uses the simplest tool there is, and each of them comes back later with a chapter of its own. The second is about sizes. Meteorologists count molecules, chemists count parts per billion, satellites count ppm·m and companies count kilograms an hour, and you have to be able to walk between them.
@@ -388,10 +425,10 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** The errors multiply. Be 20% too high in each of four steps, the gas, the mask, the length and the wind, and the rate comes out 2.1 times too high, although no single step looks bad.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 1.1 ★ | From a valve to kilograms an hour, in one pass | compressor station | source, wind, light, picture, rate; what each step throws away | new |
-| 1.2 ★ | ppb, ppm·m, kg/m², kg/h: the units and the sizes | compressor station | mixing ratio, column, mass, rate; the size of a leak in every unit | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1.1 ★ | From a valve to kilograms an hour, in one pass | sentence | `simulate_plume` (primitive) | compressor station | source, wind, light, picture, rate; what each step throws away | new |
+| 1.2 ★ | ppb, ppm·m, kg/m², kg/h: the units and the sizes | noun | `ppm_m_to_column_mass` (primitive) | compressor station | mixing ratio, column, mass, rate; the size of a leak in every unit | new |
 
 (ftm-part-2)=
 ## Part II · The gas in the wind
@@ -418,6 +455,8 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 (ftm-ch2)=
 ### 2 · The weather near the ground
+
+**Level 2 · noun.** The wind and the heat near the ground.
 
 **ELI5.** On a sunny afternoon the ground is hot, and the air above it bubbles like soup. Smoke from a chimney is thrown about and mixed in no time. On a clear night the ground is cold, the air lies still in layers, and the same smoke stays in a thin ribbon that travels for miles. It is the same chimney and the same wind, but a different soup.
 
@@ -446,14 +485,16 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Take one leak of 1,000 kg/h in a wind of 3 m s⁻¹, and stand 1 km downwind at head height. In the sunniest class the extra methane is 1 ppm, and in the stillest night class it is 90 ppm. The wind is the same in both, so a wrong letter is worth more than a wrong rate. The wind has its own trap: over rough ground 3 m s⁻¹ at 10 m is 4.6 m s⁻¹ at 50 m, and using the lower one makes the leak 35% too small.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 2.1 ★ | Wind profile, friction velocity, heat: Monin–Obukhov | open plain | log wind, friction velocity, Obukhov length, day against night | new |
-| 2.2 | Stability classes and the mixing height | open plain | classes A to F, Golder's curves, bulk Richardson number | new |
-| 2.3 ★ | Which wind? ERA5, WRF, and how wrong they are | compressor station | wind at 10 m and at the plume, time gaps, an error bar for the wind | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2.1 ★ | Wind profile, friction velocity, heat: Monin–Obukhov | noun | `SurfaceLayer` (structure) | open plain | log wind, friction velocity, Obukhov length, day against night | new |
+| 2.2 | Stability classes and the mixing height | noun | `golder_stability_class` (primitive) | open plain | classes A to F, Golder's curves, bulk Richardson number | new |
+| 2.3 ★ | Which wind? ERA5, WRF, and how wrong they are | noun | `MetField` (structure) | compressor station | wind at 10 m and at the plume, time gaps, an error bar for the wind | new |
 
 (ftm-ch3)=
 ### 3 · The Gaussian plume
+
+**Level 2 · noun.** The transport model: a steady plume.
 
 **ELI5.** Walk with a leaking bag of flour on a windy day, and take the average of a thousand photos of the flour behind you. The average is a smooth cone, thickest in the middle and thinner at the sides. There is a formula for that cone, and it has been used for almost every chimney in the world. No single photo looks like it.
 
@@ -483,16 +524,18 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** The formula doesn't know that mixing stops somewhere. On an ordinary afternoon with the lid at 500 m, it has put 28% of the gas above the lid by the time the plume is 10 km away. The real gas is still below, so the ground sees more than the formula says.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 3.1 ★ | From advection–diffusion to the plume formula | compressor station | carrying against mixing, the steady plume, conserved flux | rework, [plume forwards](gauss_plume/01_gaussian_plume_forward.ipynb) |
-| 3.2 ★ | Ground, lid and dispersion curves | compressor station | mirror sources, widths that grow, the mixing height | rework, [plume forwards](gauss_plume/01_gaussian_plume_forward.ipynb) |
-| 3.3 | Plume rise: hot gas, stacks and effective height | flare | momentum, buoyancy, final rise | new |
-| 3.4 | A meandering centreline | pipeline blowout | a wavy axis, a prior on curves, widths on a snapshot | new |
-| 3.5 | Several sources, lines and areas | landfill | sums of plumes, lines, areas, moving sources | new ⚒ |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3.1 ★ | From advection–diffusion to the plume formula | noun | `plume_concentration` (primitive) | compressor station | carrying against mixing, the steady plume, conserved flux | rework, [plume forwards](gauss_plume/01_gaussian_plume_forward.ipynb) |
+| 3.2 ★ | Ground, lid and dispersion curves | noun | `simulate_plume` (primitive) | compressor station | mirror sources, widths that grow, the mixing height | rework, [plume forwards](gauss_plume/01_gaussian_plume_forward.ipynb) |
+| 3.3 | Plume rise: hot gas, stacks and effective height | adjective | `BriggsPlumeRise` (structure) | flare | momentum, buoyancy, final rise | new |
+| 3.4 | A meandering centreline | adjective | `CentrelinePrior` (model) | pipeline blowout | a wavy axis, a prior on curves, widths on a snapshot | new |
+| 3.5 | Several sources, lines and areas | noun | — | landfill | sums of plumes, lines, areas, moving sources | new ⚒ |
 
 (ftm-ch4)=
 ### 4 · The Gaussian puff
+
+**Level 2 · noun.** The transport model: a row of puffs.
 
 **ELI5.** A steam train doesn't make one long cloud. It makes puffs, one after the other, and each one drifts off and grows. If the wind turns, the old puffs keep going their own way and the line bends. If you want to know what the train did ten minutes ago, look at the puffs that are far away.
 
@@ -522,14 +565,16 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Release one puff a minute in a wind of 3 m s⁻¹, so that the puffs start 180 m apart. At 300 m from the source the gas swings between 5% and 180% of the steady plume, because the puffs haven't met yet. By 1 km the difference is under 3%, and at 2 km it is gone.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 4.1 ★ | One puff, then many: when puffs become a plume | compressor station | release interval, overlap, the plume as a limit | rework, [puff forwards](gauss_puff/01_gaussian_puff_forward.ipynb) |
-| 4.2 ★ | Wind and leak that change with time | gas well | wind schedules, history in a picture, a random walk on the rate | rework, [puff rate](gauss_puff/02_puff_emission_rate_estimation.ipynb), [changing rate, puff](gauss_puff/03_puff_state_estimation.ipynb), [changing rate, plume](gauss_plume/03_plume_state_estimation.ipynb) |
-| 4.3 | Random puff paths: why one image isn't the mean | pipeline blowout | correlated gusts, one snapshot, the average of many | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4.1 ★ | One puff, then many: when puffs become a plume | noun | `simulate_puff` (primitive) | compressor station | release interval, overlap, the plume as a limit | rework, [puff forwards](gauss_puff/01_gaussian_puff_forward.ipynb) |
+| 4.2 ★ | Wind and leak that change with time | adjective | `WindSchedule` (structure) | gas well | wind schedules, history in a picture, a random walk on the rate | rework, [puff rate](gauss_puff/02_puff_emission_rate_estimation.ipynb), [changing rate, puff](gauss_puff/03_puff_state_estimation.ipynb), [changing rate, plume](gauss_plume/03_plume_state_estimation.ipynb) |
+| 4.3 | Random puff paths: why one image isn't the mean | adjective | `OUTurbulence` (structure) | pipeline blowout | correlated gusts, one snapshot, the average of many | new |
 
 (ftm-ch5)=
 ### 5 · Turbulence and particles
+
+**Level 2 · noun.** The transport model: particles in turbulence.
 
 **ELI5.** Let go of a thousand tiny balloons and watch them. For the first few seconds each one keeps going the way it started, because the gust that holds it is still blowing. After many gusts they have all forgotten where they were heading, and they spread like a crowd with nowhere to go. Follow enough balloons and you know where the gas is.
 
@@ -558,14 +603,16 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Take gusts of 0.5 m s⁻¹ that last 100 s. Ten seconds after the release the real cloud is 5 m wide, and the random walk has made it 22 m, 4.5 times too wide. After 50 minutes the two agree to 2%, which is why the mistake is easy to miss.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 5.1 ★ | Random walk or Langevin: the memory of an eddy | compressor station | eddy memory, early and late spreading | new |
-| 5.2 | Turbulence that changes with height (Hanna) | open plain | profiles of gusts, the well-mixed test, reflection | new |
-| 5.3 | How many particles? Noise, kernels and cost | compressor station | counting noise, boxes against kernels, time spent in a box | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 5.1 ★ | Random walk or Langevin: the memory of an eddy | noun | `simulate_lagrangian` (primitive) | compressor station | eddy memory, early and late spreading | new |
+| 5.2 | Turbulence that changes with height (Hanna) | adjective | `HannaTurbulence` (structure) | open plain | profiles of gusts, the well-mixed test, reflection | new |
+| 5.3 | How many particles? Noise, kernels and cost | adverb | `simulate_lagrangian` (primitive) | compressor station | counting noise, boxes against kernels, time spent in a box | new |
 
 (ftm-ch6)=
 ### 6 · Finite volumes and large eddies
+
+**Level 2 · noun.** The transport model: a grid of boxes.
 
 **ELI5.** Cut the sky into boxes and count the gas in each one. Every second, some gas walks from each box to its neighbours, and you only have to write down how much crossed each wall. But a leak is as small as your hand and a box is as big as a football field. So the gas starts its life spread over the whole field, long before the wind has done it.
 
@@ -596,13 +643,13 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** With boxes 100 m wide, the plume is already 200 m wide when it is 150 m from the valve. The formula of chapter 3 says 16 m, and the tallest column on the grid is 6% of what it should be. Use the grid far away, and something finer near the source.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 6.1 ★ | The plume on a grid: advection, diffusion, walls | compressor station | boxes, fluxes, a source smaller than a box, step size | rework, [grid model](les_fvm/01_eulerian_dispersion_l2.ipynb), [puff against grid](les_fvm/03_puff_vs_eulerian.ipynb) |
-| 6.2 | Closures: K-theory, Monin–Obukhov, Smagorinsky | open plain | eddy diffusivity from stability, height or shear | new |
-| 6.3 ★ | Large-eddy simulation: what it resolves | pipeline blowout | resolved and unresolved eddies, snapshots, averages | new ⚒ |
-| 6.4 | One leak through all five transport models | compressor station | plume, puff, particles, grid, large eddies, side by side | new ⚒ |
-| 6.5 | Learn the transport: an emulator and its adjoint | compressor station | training on runs, gradients that must match too | new ⚒ |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 6.1 ★ | The plume on a grid: advection, diffusion, walls | noun | `simulate_eulerian_dispersion` (primitive) | compressor station | boxes, fluxes, a source smaller than a box, step size | rework, [grid model](les_fvm/01_eulerian_dispersion_l2.ipynb), [puff against grid](les_fvm/03_puff_vs_eulerian.ipynb) |
+| 6.2 | Closures: K-theory, Monin–Obukhov, Smagorinsky | noun | `smagorinsky_k_h` (primitive) | open plain | eddy diffusivity from stability, height or shear | new |
+| 6.3 ★ | Large-eddy simulation: what it resolves | noun | — | pipeline blowout | resolved and unresolved eddies, snapshots, averages | new ⚒ |
+| 6.4 | One leak through all five transport models | verb | — | compressor station | plume, puff, particles, grid, large eddies, side by side | new ⚒ |
+| 6.5 | Learn the transport: an emulator and its adjoint | adverb | — | compressor station | training on runs, gradients that must match too | new ⚒ |
 
 (ftm-part-3)=
 ## Part III · The light through the gas
@@ -621,6 +668,8 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 (ftm-ch7)=
 ### 7 · Spectroscopy
+
+**Level 2 · noun.** The gas, as lines in a spectrum.
 
 **ELI5.** A wine glass rings at one note, and if you sing that note it shakes. A methane molecule is a tiny glass with thousands of notes, and light at one of them disappears into it. High up, where the air is thin, each note is very sharp. Near the ground the molecules keep bumping into each other and the notes are smeared, but the same amount of light is lost.
 
@@ -649,14 +698,16 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** In our synthetic spectrum the tallest line is 8.9 times taller at 0.03 atm than at 1 atm, and its area is the same. Such sharp lines are easy to miss. Sample the spectrum once per cm⁻¹, and the light that is lost comes out anywhere between 0.4% and 2.2%, depending on where the grid starts. The answer is 1.2%.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 7.1 ★ | Lines from HITRAN: strength, width, pressure | column of air | line lists, intensity, broadening, temperature | rework, [radtrax, methane table](https://jejjohnson.github.io/radtrax/hitran-ch4-table/) |
-| 7.2 ★ | Voigt profiles and cross-section tables | column of air | Doppler and pressure widths, spectral sampling, tables in pressure and temperature | rework, [radtrax, methane table](https://jejjohnson.github.io/radtrax/hitran-ch4-table/), [radtrax, several gases](https://jejjohnson.github.io/radtrax/hitran-multigas-tables/) |
-| 7.3 | Line by line and the continuum, differentiable | column of air | gradients in line parameters, water vapour between the lines | new ⚒ |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 7.1 ★ | Lines from HITRAN: strength, width, pressure | noun | — | column of air | line lists, intensity, broadening, temperature | rework, [radtrax, methane table](https://jejjohnson.github.io/radtrax/hitran-ch4-table/) |
+| 7.2 ★ | Voigt profiles and cross-section tables | noun | `radtrax.spectroscopy.TableOpacity` (structure) | column of air | Doppler and pressure widths, spectral sampling, tables in pressure and temperature | rework, [radtrax, methane table](https://jejjohnson.github.io/radtrax/hitran-ch4-table/), [radtrax, several gases](https://jejjohnson.github.io/radtrax/hitran-multigas-tables/) |
+| 7.3 | Line by line and the continuum, differentiable | adverb | — | column of air | gradients in line parameters, water vapour between the lines | new ⚒ |
 
 (ftm-ch8)=
 ### 8 · Beer–Lambert
+
+**Level 2 · noun.** The light through one slab of gas.
 
 **ELI5.** Put one sheet of tinted glass in front of a lamp and half of the light is gone. Put a second one behind it and you lose half of what was left, not everything. Gas does the same: the first kilogram takes the most, and every kilogram after that finds less light to take. So twice the darkness is more than twice the gas.
 
@@ -685,14 +736,16 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** In a band 8 nm wide the straight line reads a plume of 10,000 ppm·m 12% too low, and one of 30,000 ppm·m 26% too low. Forget the 1.9 ppm of methane that was in the air all along and you get the opposite error. The strongest lines are already dark, so the model without them predicts a signal 1.9 times too large.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 8.1 ★ | One slab of gas: transmittance and optical depth | column of air | optical depth, transmittance, absorption that saturates | new |
-| 8.2 ★ | Linear, Taylor or exact: where the line bends | compressor station | three forward models, strong plumes, a look-up table | new |
-| 8.3 ★ | The light path: Sun, ground, sensor, air mass | desert scene | two-way path, air-mass factor, the gas already there | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 8.1 ★ | One slab of gas: transmittance and optical depth | noun | `radtrax.slab.forward_nonlinear` (primitive) | column of air | optical depth, transmittance, absorption that saturates | new |
+| 8.2 ★ | Linear, Taylor or exact: where the line bends | adverb | `radtrax.slab.build_nb_lut` (setup) | compressor station | three forward models, strong plumes, a look-up table | new |
+| 8.3 ★ | The light path: Sun, ground, sensor, air mass | noun | `radtrax.atmosphere.ViewingGeometry` (structure) | desert scene | two-way path, air-mass factor, the gas already there | new |
 
 (ftm-ch9)=
 ### 9 · The full radiative-transfer model
+
+**Level 2 · noun.** The light through an atmosphere in layers.
 
 **ELI5.** The sky is a pile of blankets. The ones at the bottom are thick and warm, and the ones at the top are thin and cold. Light has to come down through all of them, bounce on the floor and go up through all of them again, and each blanket takes something different. If you pretend it is one thick blanket you are nearly right, and nearly is sometimes not enough.
 
@@ -721,16 +774,18 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Squeeze all the methane of the atmosphere into one slab at the pressure of the ground. In a band near 2.3 µm it takes 4.5% of the light, and the same gas in its layers takes 3.9%. That is 14% too much shadow, before any plume has been added.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 9.1 ★ | An atmosphere in layers: pressure, heat, opacity | column of air | standard atmosphere, layers, optical depth level by level | rework, [radtrax, layers against slab](https://jejjohnson.github.io/radtrax/v0-layers-vs-slab/) |
-| 9.2 ★ | Sun, surface, layers, sensor: radiance end to end | desert scene | solar spectrum, reflectance, solver, instrument | new |
-| 9.3 | Layers against the slab: the error you accept | desert scene | surface-only pressure, error by band | rework, [radtrax, layers against slab](https://jejjohnson.github.io/radtrax/v0-layers-vs-slab/) |
-| 9.4 | Scattering: Rayleigh, aerosol, two-stream | city scene | light that takes another path, haze that hides or fakes gas | new ⚒ |
-| 9.5 | Jacobians, and an emulator of the whole model | desert scene | sensitivities by layer, a fast copy, checks on its slopes | new ⚒ |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 9.1 ★ | An atmosphere in layers: pressure, heat, opacity | noun | `radtrax.atmosphere.afgl_us_standard` (setup) | column of air | standard atmosphere, layers, optical depth level by level | rework, [radtrax, layers against slab](https://jejjohnson.github.io/radtrax/v0-layers-vs-slab/) |
+| 9.2 ★ | Sun, surface, layers, sensor: radiance end to end | noun | `radtrax.ForwardModel` (model) | desert scene | solar spectrum, reflectance, solver, instrument | new |
+| 9.3 | Layers against the slab: the error you accept | adjective | `radtrax.ForwardModel` (model) | desert scene | surface-only pressure, error by band | rework, [radtrax, layers against slab](https://jejjohnson.github.io/radtrax/v0-layers-vs-slab/) |
+| 9.4 | Scattering: Rayleigh, aerosol, two-stream | noun | — | city scene | light that takes another path, haze that hides or fakes gas | new ⚒ |
+| 9.5 | Jacobians, and an emulator of the whole model | verb | — | desert scene | sensitivities by layer, a fast copy, checks on its slopes | new ⚒ |
 
 (ftm-ch10)=
 ### 10 · The instrument
+
+**Level 2 · noun.** The instrument that turns light into a picture.
 
 **ELI5.** Your eye has three kinds of cells for colour, and a satellite may have thirteen or three hundred. Each one opens a window on the rainbow and reports a single number: how bright it was in there. A wide window lets in plenty of light, and the thin dark lines drown in it. A narrow window sees the lines, but it needs longer to see anything at all.
 
@@ -759,11 +814,11 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Average the absorption over the band first, and send the light through afterwards. It saves time and it looks harmless. For a plume of 1,000 ppm·m it makes the signal 1.5 times too strong, because the darkest lines get to count as if they still had light to lose.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 10.1 ★ | Spectral response: from a spectrum to bands | desert scene | band integrals, order of averaging, response curves | rework, [radtrax, band integrals](https://jejjohnson.github.io/radtrax/band-integral-bq-pilot/) |
-| 10.2 | Blur, pixels and noise | desert scene | point spread, pixel size, signal to noise | new |
-| 10.3 ★ | Who sees what: point, area and global mappers | world | pixel, swath, revisit, detection limit | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10.1 ★ | Spectral response: from a spectrum to bands | noun | `radtrax.instrument.SpectralResponseFunction` (structure) | desert scene | band integrals, order of averaging, response curves | rework, [radtrax, band integrals](https://jejjohnson.github.io/radtrax/band-integral-bq-pilot/) |
+| 10.2 | Blur, pixels and noise | noun | `radtrax.instrument.PointSpreadFunction` (structure) | desert scene | point spread, pixel size, signal to noise | new |
+| 10.3 ★ | Who sees what: point, area and global mappers | adjective | — | world | pixel, swath, revisit, detection limit | new |
 
 (ftm-part-4)=
 ## Part IV · Find the gas
@@ -783,6 +838,8 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 (ftm-ch11)=
 ### 11 · Band ratios
+
+**Level 2 · verb.** Find the gas by dividing two bands.
 
 **ELI5.** You have two coloured glasses. Through the red one the gas is dark, and through the blue one you can't see it. So look at the garden through both and compare. Where red is darker than blue says it should be, there may be gas. And if you have a photo of the same garden from last week, compare with that one too.
 
@@ -811,13 +868,15 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Let a field be 1% brighter in one band than the method expects. In our synthetic band that reads as 3,800 ppm·m of methane. A real leak of 1,000 kg/h in a wind of 3 m s⁻¹, spread over 100 m, has about 1,400.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 11.1 ★ | One pass, two bands: MBSP, SBMP and MBMP | desert scene | two bands, two days, both at once | new |
-| 11.2 | Reference day, scale factor, and what fools them | farmland scene | choice of reference, calibration, surfaces that change | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 11.1 ★ | One pass, two bands: MBSP, SBMP and MBMP | verb | `radtrax.retrieval.mbmp.mbmp_signal` (primitive) | desert scene | two bands, two days, both at once | new |
+| 11.2 | Reference day, scale factor, and what fools them | noun | `radtrax.retrieval.mbmp.scale_factor` (primitive) | farmland scene | choice of reference, calibration, surfaces that change | new |
 
 (ftm-ch12)=
 ### 12 · The matched filter
+
+**Level 2 · verb.** Find the gas with the best linear score.
 
 **ELI5.** You are listening for one song in a noisy café. You know the song, and you have sat in the café long enough to know its noise: the coffee machine always hums, and the door always squeaks. So you stop listening to the hum and the squeak, and you listen hard where the song is loud and the café is quiet.
 
@@ -849,15 +908,17 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Take 100 bands and estimate the covariance from 120 pixels. The scores come out 2.4 times noisier than the best filter could make them. Shrinkage brings that down to 1.4, and with 2,000 pixels the plain estimate is within 2% of the best.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 12.1 ★ | Derive it: whitening, target, best linear score | desert scene | unmixing the background, unit response, signal to noise | rework, [radtrax, covariances](https://jejjohnson.github.io/radtrax/mf-covariance-flavours/) |
-| 12.2 ★ | The target: unit absorption, linear or finite plume | desert scene | a fingerprint from the light model, strong plumes | new |
-| 12.3 ★ | The covariance: shrinkage and low rank | desert scene | too few pixels, shrinkage, low-rank plus noise | rework, [radtrax, covariances](https://jejjohnson.github.io/radtrax/mf-covariance-flavours/) |
-| 12.4 ★ | Noise, threshold, and the smallest plume you can see | desert scene | score noise, sensitivity, false alarms against misses | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 12.1 ★ | Derive it: whitening, target, best linear score | verb | `radtrax.retrieval.matched_filter.apply_image` (primitive) | desert scene | unmixing the background, unit response, signal to noise | rework, [radtrax, covariances](https://jejjohnson.github.io/radtrax/mf-covariance-flavours/) |
+| 12.2 ★ | The target: unit absorption, linear or finite plume | noun | `radtrax.retrieval.matched_filter.unit_absorption_target` (primitive) | desert scene | a fingerprint from the light model, strong plumes | new |
+| 12.3 ★ | The covariance: shrinkage and low rank | noun | `radtrax.retrieval.matched_filter.estimate_cov_lowrank` (setup) | desert scene | too few pixels, shrinkage, low-rank plus noise | rework, [radtrax, covariances](https://jejjohnson.github.io/radtrax/mf-covariance-flavours/) |
+| 12.4 ★ | Noise, threshold, and the smallest plume you can see | noun | `radtrax.retrieval.matched_filter.detection_threshold` (primitive) | desert scene | score noise, sensitivity, false alarms against misses | new |
 
 (ftm-ch13)=
 ### 13 · Advanced matched filters
+
+**Level 2 · adjective.** Mixed, local or heavy-tailed: a background that isn't one Gaussian.
 
 **ELI5.** The café has a kitchen, a terrace and a hall, and each of them is noisy in its own way. If you learn one noise for the whole place, you learn a noise that exists nowhere. So you learn three, and in every room you listen with the right one. But a room has to be big enough. If the song is playing in half of a tiny room, you will think that the song is the noise.
 
@@ -889,19 +950,21 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Put a plume of 45 pixels into a cluster, with 100 bands. In a cluster of 10,000 pixels all of the gas comes back. In a cluster of 300 you get 56% of it, and in a cluster of 150 only 26%. The filter has learned that this kind of ground simply looks like methane.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 13.1 ★ | Clusters: a Gaussian mixture of backgrounds | city scene | one background per surface, mixtures | rework, [radtrax, covariances](https://jejjohnson.github.io/radtrax/mf-covariance-flavours/) |
-| 13.2 ★ | How many clusters? Size, shrinkage, soft or hard | city scene | small clusters, choosing the number, shared strength | new |
-| 13.3 | Local windows, and one filter per detector column | farmland scene | moving statistics, stripes, grouping by any map | rework, [radtrax, covariances](https://jejjohnson.github.io/radtrax/mf-covariance-flavours/) ⚒ |
-| 13.4 | The plume in its own background: two passes | compressor station | contamination, masking, estimating again | new ⚒ |
-| 13.5 | Sparse, positive and albedo-corrected | desert scene | few pixels hold gas, bright and dark ground | new ⚒ |
-| 13.6 | Heavy tails: log-normal, Student-t, ACE | city scene | outliers, log scale, angle in place of size | new ⚒ |
-| 13.7 | Several gases at once | flare | CO₂, water vapour and methane fitted together | new ⚒ |
-| 13.8 | One background from many scenes, streamed | desert scene | running mean and covariance, archives that don't fit in memory | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 13.1 ★ | Clusters: a Gaussian mixture of backgrounds | adjective | `radtrax.retrieval.matched_filter.gmm_cluster_background` (setup) | city scene | one background per surface, mixtures | rework, [radtrax, covariances](https://jejjohnson.github.io/radtrax/mf-covariance-flavours/) |
+| 13.2 ★ | How many clusters? Size, shrinkage, soft or hard | noun | `radtrax.retrieval.matched_filter.apply_cluster_mf` (primitive) | city scene | small clusters, choosing the number, shared strength | new |
+| 13.3 | Local windows, and one filter per detector column | adjective | `radtrax.retrieval.matched_filter.adaptive_window_background` (setup) | farmland scene | moving statistics, stripes, grouping by any map | rework, [radtrax, covariances](https://jejjohnson.github.io/radtrax/mf-covariance-flavours/) ⚒ |
+| 13.4 | The plume in its own background: two passes | adverb | — | compressor station | contamination, masking, estimating again | new ⚒ |
+| 13.5 | Sparse, positive and albedo-corrected | adjective | — | desert scene | few pixels hold gas, bright and dark ground | new ⚒ |
+| 13.6 | Heavy tails: log-normal, Student-t, ACE | adjective | — | city scene | outliers, log scale, angle in place of size | new ⚒ |
+| 13.7 | Several gases at once | noun | — | flare | CO₂, water vapour and methane fitted together | new ⚒ |
+| 13.8 | One background from many scenes, streamed | adverb | `radtrax.retrieval.matched_filter.streaming_background` (setup) | desert scene | running mean and covariance, archives that don't fit in memory | new |
 
 (ftm-ch14)=
 ### 14 · The background
+
+**Level 2 · noun.** The scene as it would be without the plume.
 
 **ELI5.** Somebody stands in front of a painting, and you want to know what is behind them. You could guess from the rest of the wall. You could look at the edges of the painting and carry the lines on. You could paint it again from what you know about the painter. Or you could study a thousand paintings until you can fill in any hole. Each way gives you a picture of something that you never saw.
 
@@ -932,17 +995,19 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Learn six patterns from a scene where 2% of the pixels hold gas. Five of them are the ground, and the sixth is the plume. The background now explains the methane too, and 12% of the gas is left in the answer. Take those pixels out before learning, and all of it comes back.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 14.1 ★ | What would we see without the plume? Four answers | farmland scene | scene statistics, other bands, simulation, learning | new |
-| 14.2 ★ | Predict it from the other bands: PCA, kernels, GP | farmland scene | regression, masked pixels, an error bar | new ⚒ |
-| 14.3 ★ | Simulate it: surfaces through the full light model | city scene | surface spectra, geometry, water vapour, synthetic scenes | new |
-| 14.4 ★ | Learn it: an autoencoder and a flow | farmland scene | a low-dimensional scene, likelihood, anomaly | new |
-| 14.5 | Simulate, then learn: pretrain and fine-tune | city scene | synthetic first, real second, what carries over | new |
-| 14.6 | Carry the background's error into the gas | farmland scene | predictive variance, correlated errors, honest pixels | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 14.1 ★ | What would we see without the plume? Four answers | noun | — | farmland scene | scene statistics, other bands, simulation, learning | new |
+| 14.2 ★ | Predict it from the other bands: PCA, kernels, GP | adverb | — | farmland scene | regression, masked pixels, an error bar | new ⚒ |
+| 14.3 ★ | Simulate it: surfaces through the full light model | adverb | `radtrax.ForwardModel` (model) | city scene | surface spectra, geometry, water vapour, synthetic scenes | new |
+| 14.4 ★ | Learn it: an autoencoder and a flow | adverb | — | farmland scene | a low-dimensional scene, likelihood, anomaly | new |
+| 14.5 | Simulate, then learn: pretrain and fine-tune | adverb | — | city scene | synthetic first, real second, what carries over | new |
+| 14.6 | Carry the background's error into the gas | adjective | — | farmland scene | predictive variance, correlated errors, honest pixels | new |
 
 (ftm-ch15)=
 ### 15 · The full retrieval
+
+**Level 2 · verb.** Retrieve the gas, with a prior and an error bar.
 
 **ELI5.** A doctor doesn't look at one number. They have an idea of what a healthy person is like, they take measurements, and they look for the story that explains all of them best. If the measurements are poor they stay close to their first idea. And a good doctor tells you which part of the answer came from the tests and which part from that idea.
 
@@ -971,14 +1036,16 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Give the retrieval a guess that is too sure of itself. With a prior only 1.5 times as wide as the noise, it reports 70% of the plume and a tidy error bar. The other 30% is the guess, and nothing in the map says so unless you plot the averaging kernel.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 15.1 ★ | Optimal estimation: prior, Jacobian, posterior | column of air | prior, forward model, averaging kernel, degrees of freedom | new |
-| 15.2 | The matched filter as its flat-prior limit | desert scene | one gas, one pass, no prior | new |
-| 15.3 | Methane, water and surface, fitted together | farmland scene | a joint state, trade-offs between causes | new ⚒ |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 15.1 ★ | Optimal estimation: prior, Jacobian, posterior | verb | `radtrax.retrieval.var3d.run_gauss_newton` (algorithm) | column of air | prior, forward model, averaging kernel, degrees of freedom | new |
+| 15.2 | The matched filter as its flat-prior limit | adjective | `radtrax.retrieval.matched_filter.apply_image` (primitive) | desert scene | one gas, one pass, no prior | new |
+| 15.3 | Methane, water and surface, fitted together | noun | — | farmland scene | a joint state, trade-offs between causes | new ⚒ |
 
 (ftm-ch16)=
 ### 16 · Learned detectors
+
+**Level 2 · adverb.** With a network that has seen many plumes.
 
 **ELI5.** You can tell somebody what a cat is, or you can show them a thousand cats. Showing works well, as long as the cats in the book look like the cats in the street. If every cat in the book sits on a white floor, the first striped carpet will be a cat.
 
@@ -1008,12 +1075,12 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Train a small network on plumes over plain noise. On new tiles of the same kind it raises false alarms in 5% of the empty ones. Give it tiles with soft patches and an occasional road, and it raises them in 64%. It never learned what a road is, because nobody showed it one without gas.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 16.1 ★ | Implant a plume, and see if you find it | desert scene | injection, recovery curves, real backgrounds | new |
-| 16.2 ★ | Train a U-Net on simulated plumes in real scenes | desert scene | simulated gas, real ground, a probability for each pixel | new |
-| 16.3 | Simulated or real labels: mixing and domain shift | city scene | domain gap, label noise, mixtures | new |
-| 16.4 | Matched filter or network? Score them fairly | city scene | same false alarms, hard cases, plumes by size | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 16.1 ★ | Implant a plume, and see if you find it | verb | `radtrax.slab.inject_plume` (primitive) | desert scene | injection, recovery curves, real backgrounds | new |
+| 16.2 ★ | Train a U-Net on simulated plumes in real scenes | verb | `geonnax.UNet` (model) | desert scene | simulated gas, real ground, a probability for each pixel | new |
+| 16.3 | Simulated or real labels: mixing and domain shift | noun | — | city scene | domain gap, label noise, mixtures | new |
+| 16.4 | Matched filter or network? Score them fairly | verb | — | city scene | same false alarms, hard cases, plumes by size | new |
 
 (ftm-part-5)=
 ## Part V · Draw the plume, then doubt it
@@ -1033,6 +1100,8 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 (ftm-ch17)=
 ### 17 · Plume segmentation
+
+**Level 2 · verb.** Draw the plume.
 
 **ELI5.** You spill coffee on a tablecloth that already has a pattern, and you want to cut out exactly the stain. Squint first, so that the pattern blurs. Then choose how dark is dark enough, and keep the pieces that are big enough to be a stain. A cleverer helper has seen a thousand stained tablecloths, and a careful one tells you, for every thread, how sure they are that it is stained.
 
@@ -1065,25 +1134,27 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Put a plume into noise of width one on a map of 200 by 200 pixels, so that the plume covers 0.6% of it. Otsu puts the threshold at 0.01 noise widths, the middle of the noise, and marks half of the background as plume, in 256 pieces. Make the plume cover 13% of the map and the threshold climbs to 0.88 noise widths. Otsu looks for two groups of pixels of similar weight, and a plume is almost never one of them.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 17.1 ★ | Smooth first: Gaussian, median and total variation | desert scene | noise, edges kept or lost, how much to blur | new |
-| 17.2 ★ | One threshold: fixed, percentile, Otsu | desert scene | histograms, false alarms, small plumes | new |
-| 17.3 | Two thresholds: hysteresis and growing regions | compressor station | seeds, faint tails, regions that leak | new |
-| 17.4 ★ | Connected components: area, merging and suppression | compressor station | 4 or 8 neighbours, a smallest area, overlapping pieces | new |
-| 17.5 | Morphology: open, close, fill holes, skeleton | pipeline blowout | structuring elements, gaps, the centreline | new |
-| 17.6 | Watershed: plumes that touch | gas field | markers, basins, two plumes in one mask | new |
-| 17.7 | Level sets and active contours | compressor station | a smooth edge, Chan–Vese, a moving front | new |
-| 17.8 | A wind cone and a source as priors | compressor station | a downwind sector, the origin, masks that start at a source | new |
-| 17.9 ★ | From a U-Net's probabilities to masks | desert scene | calibration, a threshold from false alarms, pieces | new |
-| 17.10 | One mask for each plume: instance segmentation | gas field | boxes and masks, plumes that overlap, shape gates | new ⚒ |
-| 17.11 | Score masks: overlap, matching and size | city scene | IoU, matched plumes, scores by size of plume | new |
-| 17.12 | Markov random fields: graph cut and Gibbs sampling | compressor station | neighbours that agree, the best mask, samples of masks | new ⚒ |
-| 17.13 ★ | Ensembles: a probability for each pixel | desert scene | members, their spread, a calibrated probability | new |
-| 17.14 | A latent Gaussian field and its excursion set | compressor station | a field under the map, a level, a region above it | new ⚒ |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 17.1 ★ | Smooth first: Gaussian, median and total variation | verb | — | desert scene | noise, edges kept or lost, how much to blur | new |
+| 17.2 ★ | One threshold: fixed, percentile, Otsu | adverb | `PlumeMask` (strategy) | desert scene | histograms, false alarms, small plumes | new |
+| 17.3 | Two thresholds: hysteresis and growing regions | adverb | — | compressor station | seeds, faint tails, regions that leak | new |
+| 17.4 ★ | Connected components: area, merging and suppression | verb | `PlumeMask` (strategy) | compressor station | 4 or 8 neighbours, a smallest area, overlapping pieces | new |
+| 17.5 | Morphology: open, close, fill holes, skeleton | verb | — | pipeline blowout | structuring elements, gaps, the centreline | new |
+| 17.6 | Watershed: plumes that touch | adverb | `geoops.segment.Watershed` (strategy) | gas field | markers, basins, two plumes in one mask | new |
+| 17.7 | Level sets and active contours | adverb | `geoops.segment.ChanVese` (strategy) | compressor station | a smooth edge, Chan–Vese, a moving front | new |
+| 17.8 | A wind cone and a source as priors | noun | `WindAdvectionCone` (structure) | compressor station | a downwind sector, the origin, masks that start at a source | new |
+| 17.9 ★ | From a U-Net's probabilities to masks | adverb | — | desert scene | calibration, a threshold from false alarms, pieces | new |
+| 17.10 | One mask for each plume: instance segmentation | noun | — | gas field | boxes and masks, plumes that overlap, shape gates | new ⚒ |
+| 17.11 | Score masks: overlap, matching and size | verb | — | city scene | IoU, matched plumes, scores by size of plume | new |
+| 17.12 | Markov random fields: graph cut and Gibbs sampling | adverb | — | compressor station | neighbours that agree, the best mask, samples of masks | new ⚒ |
+| 17.13 ★ | Ensembles: a probability for each pixel | noun phrase | — | desert scene | members, their spread, a calibrated probability | new |
+| 17.14 | A latent Gaussian field and its excursion set | noun phrase | — | compressor station | a field under the map, a level, a region above it | new ⚒ |
 
 (ftm-ch18)=
 ### 18 · Plume vetting
+
+**Level 2 · verb.** Doubt the plume, and test it.
 
 **ELI5.** A cloud that looks like a rabbit is not a rabbit. If you look at enough clouds you will find a rabbit every day. So before you shout, ask three questions: does it also hop, does it run the way rabbits run, and how many rabbits do you see on days when there are none?
 
@@ -1114,18 +1185,18 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Take the scene of the vetting notebook and its plume, and make the gas weaker while the candidate keeps its pixels. At 1,035 ppm·m on average $D_\text{norm}$ is 0.14, and at 518 ppm·m it is 0.17. At 259 ppm·m it is 0.37, so EMIT's fixed cut of 0.3 throws the plume away, while none of 60 copies of its shape on the same scene scores as well. At 124 ppm·m both tests lose it.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 18.1 ★ | What fools a filter: carbonates, roofs, water, shadows, flares | city scene | surfaces that look like methane, heat, dark pixels | new |
-| 18.2 ★ | From a candidate to seeds and a background pool | coal-mine vent | the top pixels, growth, similar ground outside | rework, [vetting](vetting/01_vetting_one_scene.ipynb) |
-| 18.3 ★ | The absorption-shape test: pairs, a ratio and its misfit | coal-mine vent | pixel pairs, a ratio spectrum, shape against size | rework, [vetting](vetting/01_vetting_one_scene.ipynb) |
-| 18.4 ★ | The scene null: copies of the shape, and an honest p-value | coal-mine vent | copies turned and moved, scores where there is no gas | rework, [vetting](vetting/01_vetting_one_scene.ipynb) |
-| 18.5 | Is it shaped like a plume? Length, width and skeleton | gas field | fibre length, major axis, compact impostors | new |
-| 18.6 | Does it follow the wind? A cone and an origin | compressor station | a downwind sector, the source at the tip, the direction | new |
-| 18.7 | The connected-area score | desert scene | the highest threshold that keeps an area, scenes ranked by extent | new ⚒ |
-| 18.8 | A false-plume classifier: features and a random forest | city scene | contrast, z-score, quantile features, labels | new |
-| 18.9 | The decision: a cut, a p-value or a likelihood ratio | coal-mine vent | thresholds that depend on the sensor, the fit's noise | new ⚒ |
-| 18.10 ★ | Vet a whole scene with one operator | desert scene | every candidate, its null, a table of scores | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 18.1 ★ | What fools a filter: carbonates, roofs, water, shadows, flares | noun | — | city scene | surfaces that look like methane, heat, dark pixels | new |
+| 18.2 ★ | From a candidate to seeds and a background pool | noun | `select_seeds` (primitive) | coal-mine vent | the top pixels, growth, similar ground outside | rework, [vetting](vetting/01_vetting_one_scene.ipynb) |
+| 18.3 ★ | The absorption-shape test: pairs, a ratio and its misfit | verb | `vet_candidate` (algorithm) | coal-mine vent | pixel pairs, a ratio spectrum, shape against size | rework, [vetting](vetting/01_vetting_one_scene.ipynb) |
+| 18.4 ★ | The scene null: copies of the shape, and an honest p-value | verb | `null_pvalue` (primitive) | coal-mine vent | copies turned and moved, scores where there is no gas | rework, [vetting](vetting/01_vetting_one_scene.ipynb) |
+| 18.5 | Is it shaped like a plume? Length, width and skeleton | adjective | `PlumeShapeFilter` (strategy) | gas field | fibre length, major axis, compact impostors | new |
+| 18.6 | Does it follow the wind? A cone and an origin | adjective | `WindAdvectionCone` (structure) | compressor station | a downwind sector, the source at the tip, the direction | new |
+| 18.7 | The connected-area score | noun | — | desert scene | the highest threshold that keeps an area, scenes ranked by extent | new ⚒ |
+| 18.8 | A false-plume classifier: features and a random forest | adverb | `PlumeQNDFeatures` (structure) | city scene | contrast, z-score, quantile features, labels | new |
+| 18.9 | The decision: a cut, a p-value or a likelihood ratio | verb | — | coal-mine vent | thresholds that depend on the sensor, the fit's noise | new ⚒ |
+| 18.10 ★ | Vet a whole scene with one operator | verb | `PlumeVetting` (strategy) | desert scene | every candidate, its null, a table of scores | new |
 
 (ftm-part-6)=
 ## Part VI · How much?
@@ -1144,6 +1215,8 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 (ftm-ch19)=
 ### 19 · Mass balance
+
+**Level 2 · verb.** Turn the mass in the picture into a rate.
 
 **ELI5.** You want to know how many people an hour enter a long corridor, and you have one photo of it. Count the people in the photo, and divide by the time it takes to walk through. Or draw a line on the floor, and count how many cross it. Both work, as long as you know how fast people walk, and where the corridor ends.
 
@@ -1174,16 +1247,18 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Simulate a plume of 1,000 kg/h, 6 km long, in a wind of 3 m s⁻¹. The mask holds 98% of the gas. Use the length of the plume along the wind, and the rate comes out at 990 kg/h. Use the square root of its area, which is the usual choice, with the same wind, and it comes out at 2,300. That length is fine too, but only with the wind that was calibrated for it.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 19.1 ★ | What the mask costs: thresholds and lost mass | compressor station | threshold, connected pixels, what the mask leaves out | new |
-| 19.2 ★ | Integrated mass enhancement (IME) | compressor station | mass, length, residence time | new |
-| 19.3 ★ | Cross-sectional flux | compressor station | mass through a line, many lines, scatter | new |
-| 19.4 ★ | Effective wind, and the full error budget | compressor station | wind and length that belong together, calibration, sources of error | new |
-| 19.5 | Plumes cut by the image, in pieces, overlapping | pipeline blowout | fetch, fragments, two plumes in one mask | new ⚒ |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 19.1 ★ | What the mask costs: thresholds and lost mass | noun | `PlumeMask` (strategy) | compressor station | threshold, connected pixels, what the mask leaves out | new |
+| 19.2 ★ | Integrated mass enhancement (IME) | adverb | `IMEEstimate` (strategy) | compressor station | mass, length, residence time | new |
+| 19.3 ★ | Cross-sectional flux | adverb | `CrossSectionalFlux` (strategy) | compressor station | mass through a line, many lines, scatter | new |
+| 19.4 ★ | Effective wind, and the full error budget | noun | `EffectiveWindSpeed` (strategy) | compressor station | wind and length that belong together, calibration, sources of error | new |
+| 19.5 | Plumes cut by the image, in pieces, overlapping | adjective | — | pipeline blowout | fetch, fragments, two plumes in one mask | new ⚒ |
 
 (ftm-ch20)=
 ### 20 · Fit the image
+
+**Level 2 · verb.** Fit a plume model to the picture.
 
 **ELI5.** You find footprints on a beach. You could measure them one by one. Or you could imagine a person with a certain height and weight, draw the footprints they would leave, and change the person until your drawing matches the beach. The second way uses everything, even the places with no footprints. But a heavy child and a light adult can leave the same marks.
 
@@ -1214,16 +1289,18 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Give the fit a perfect picture with no noise at all, and a wind that is known to 30%. For a leak of 1,000 kg/h, nine answers in ten lie between 610 and 1,640. More pixels won't help, and neither will a better camera.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 20.1 ★ | A plume or puff that predicts the picture | compressor station | image as data, likelihood, start points | rework, [plume rate](gauss_plume/02_plume_emission_rate_estimation.ipynb), [puff rate](gauss_puff/02_puff_emission_rate_estimation.ipynb) |
-| 20.2 ★ | Rate and wind trade off: what can't be told apart | compressor station | ratio of rate to wind, priors that decide | new |
-| 20.3 | Sample it: rate, source, wind and error model | pipeline blowout | NUTS, heavy-tailed noise, posterior checks | rework, [plume rate](gauss_plume/02_plume_emission_rate_estimation.ipynb) |
-| 20.4 | Two leaks in one plume | gas field | how many sources, switches, shared wind | new |
-| 20.5 | Amortised: a posterior in milliseconds | compressor station | train once, many images, checks on calibration | new ⚒ |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 20.1 ★ | A plume or puff that predicts the picture | verb | `infer_emission_rate` (algorithm) | compressor station | image as data, likelihood, start points | rework, [plume rate](gauss_plume/02_plume_emission_rate_estimation.ipynb), [puff rate](gauss_puff/02_puff_emission_rate_estimation.ipynb) |
+| 20.2 ★ | Rate and wind trade off: what can't be told apart | adjective | `fit_diagnostics` (primitive) | compressor station | ratio of rate to wind, priors that decide | new |
+| 20.3 | Sample it: rate, source, wind and error model | adverb | `infer_emission_rate` (algorithm) | pipeline blowout | NUTS, heavy-tailed noise, posterior checks | rework, [plume rate](gauss_plume/02_plume_emission_rate_estimation.ipynb) |
+| 20.4 | Two leaks in one plume | noun | `infer_multi_source` (algorithm) | gas field | how many sources, switches, shared wind | new |
+| 20.5 | Amortised: a posterior in milliseconds | adverb | — | compressor station | train once, many images, checks on calibration | new ⚒ |
 
 (ftm-ch21)=
 ### 21 · From radiance to rate, in one model
+
+**Level 2 · adverb.** In one model, straight from the radiance.
 
 **ELI5.** In the game of whispers, each child passes the message on, and each one changes it a little. In the end you can't tell who made the mistake. It is better to ask the last child and the first child at the same time.
 
@@ -1251,12 +1328,12 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Two satellites agree, so the error bar should be small. Give each of them a hidden offset of 10%, as calibrations often have, and a noise of 3%. Average them as if only the noise were there, and the 95% interval holds the truth 43% of the time.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 21.1 ★ | The plume inside the light model | desert scene | no separate retrieval, radiance residuals | new |
-| 21.2 | A leak that changes: 4D-Var on the grid model | gas well | adjoint, window, background gas | new |
-| 21.3 | Two satellites, one rate | compressor station | offsets, quality flags, shared error | new |
-| 21.4 | No gradient? Ensemble inversion | compressor station | ensembles in place of slopes, spread | new ⚒ |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 21.1 ★ | The plume inside the light model | adverb | `solve_coupled` (algorithm) | desert scene | no separate retrieval, radiance residuals | new |
+| 21.2 | A leak that changes: 4D-Var on the grid model | noun | `solve_4dvar` (algorithm) | gas well | adjoint, window, background gas | new |
+| 21.3 | Two satellites, one rate | noun | `fuse_observations` (primitive) | compressor station | offsets, quality flags, shared error | new |
+| 21.4 | No gradient? Ensemble inversion | adverb | — | compressor station | ensembles in place of slopes, spread | new ⚒ |
 
 (ftm-part-7)=
 ## Part VII · What is on the ground?
@@ -1275,6 +1352,8 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 (ftm-ch22)=
 ### 22 · Find the infrastructure
+
+**Level 2 · noun.** The infrastructure on the ground.
 
 **ELI5.** Look down from an aeroplane and play a game: who can spot a swimming pool? After ten pools you are very quick. Now fly to another country, where the pools are round or covered or painted green. You are suddenly not so quick any more. A computer plays the same game with oil tanks, and has the same problem.
 
@@ -1305,18 +1384,20 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Make thirty regions, each with its own look and its own share of sites, and train on them. Split the tiles at random and the model is right 81% of the time. Hold out whole regions and it drops to 62%, when always guessing the commoner answer gives 60%. It had learned the regions, not the sites.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 22.1 ★ | Wells, tanks, flares, mines, landfills, farms from above | gas field | what each one looks like, and how it leaks | new |
-| 22.2 ★ | Labels from open maps: shifted, missing, out of date | gas field | registers, offsets, absent labels | new |
-| 22.3 ★ | What is in this tile? A classifier | gas field | image tiles, rare classes, bands beyond colour | new |
-| 22.4 ★ | Where exactly? Centres and boxes | gas field | heatmaps, boxes, small objects | new ⚒ |
-| 22.5 | Outlines: segment the pad, count the tanks | gas field | masks, shapes, counts | new |
-| 22.6 | Beyond colour: radar, heat and night lights | flare | metal in radar, hot spots, lights in the desert | new |
-| 22.7 | A new country: transfer, and an honest split by region | gas field | leakage between tiles, new regions, few labels | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 22.1 ★ | Wells, tanks, flares, mines, landfills, farms from above | noun | — | gas field | what each one looks like, and how it leaks | new |
+| 22.2 ★ | Labels from open maps: shifted, missing, out of date | noun | — | gas field | registers, offsets, absent labels | new |
+| 22.3 ★ | What is in this tile? A classifier | verb | — | gas field | image tiles, rare classes, bands beyond colour | new |
+| 22.4 ★ | Where exactly? Centres and boxes | verb | — | gas field | heatmaps, boxes, small objects | new ⚒ |
+| 22.5 | Outlines: segment the pad, count the tanks | verb | `geonnax.UNet` (model) | gas field | masks, shapes, counts | new |
+| 22.6 | Beyond colour: radar, heat and night lights | noun | — | flare | metal in radar, hot spots, lights in the desert | new |
+| 22.7 | A new country: transfer, and an honest split by region | adjective | — | gas field | leakage between tiles, new regions, few labels | new |
 
 (ftm-ch23)=
 ### 23 · From detections to a map
+
+**Level 2 · noun.** The map of sites, and what it is missing.
 
 **ELI5.** Five friends count the trees in a park, each on their own. Some trees are counted five times, some never, and one friend counted a lamp post. To get one good list you have to decide when two sightings are the same tree, cross out the lamp post, and guess how many trees nobody saw.
 
@@ -1345,11 +1426,11 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Take a detector that finds 95% of the sites and is wrong on only 2% of the empty tiles. Run it over a million tiles, of which one in a thousand holds a site. It returns 21,000 detections, and 950 of them are real.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 23.1 ★ | One site seen many times: merge, match, deduplicate | gas field | radius, names, one row per site | new |
-| 23.2 ★ | How complete is it? Missed sites, calibrated scores | gas field | base rates, precision, recall, capture twice | new |
-| 23.3 | New since last year: changes on the ground | gas field | change between dates, new pads, abandoned ones | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 23.1 ★ | One site seen many times: merge, match, deduplicate | verb | — | gas field | radius, names, one row per site | new |
+| 23.2 ★ | How complete is it? Missed sites, calibrated scores | adjective | — | gas field | base rates, precision, recall, capture twice | new |
+| 23.3 | New since last year: changes on the ground | noun | — | gas field | change between dates, new pads, abandoned ones | new |
 
 (ftm-part-8)=
 ## Part VIII · Who did it?
@@ -1368,6 +1449,8 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 (ftm-ch24)=
 ### 24 · Attribution
+
+**Level 2 · verb.** Attribute the gas to a site.
 
 **ELI5.** You smell toast in a house with ten kitchens. The nearest kitchen is the first one you think of. But if you feel where the draught comes from, you can follow it back and knock on the right door. And if there is no kitchen in that direction, maybe your plan of the house is wrong.
 
@@ -1398,15 +1481,15 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Scatter 60 sites over ten by ten kilometres, and let the wind be wrong by 20 degrees. Blaming the nearest site is right 39% of the time, and following the wind 69%. Now leave the guilty site off the map, as happens for one site in five. In a quarter of those cases the method is more than 90% sure of somebody innocent.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 24.1 ★ | Run the air backwards: footprints | gas field | backward particles, sensitivity to the ground | new |
-| 24.2 ★ | Which site? Linear inversion, or none of them | gas field | rates per site, an extra class for nobody | new |
-| 24.3 ★ | The site map as a prior: footprint × infrastructure | gas field | wind evidence times what is there | new |
-| 24.4 | A plume with no site: send the detector back | gas field | surprise as a signal, looking again | new |
-| 24.5 | Rates can't be negative: log-normal inversion | gas field | positive rates, skewed errors | new |
-| 24.6 | The wrong wind: an ensemble of footprints | gas field | many winds, transport error as covariance | new |
-| 24.7 | A footprint emulator | gas field | a network for the footprint, calibration | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 24.1 ★ | Run the air backwards: footprints | verb | `compute_footprint` (primitive) | gas field | backward particles, sensitivity to the ground | new |
+| 24.2 ★ | Which site? Linear inversion, or none of them | verb | `linear_gaussian_inversion` (primitive) | gas field | rates per site, an extra class for nobody | new |
+| 24.3 ★ | The site map as a prior: footprint × infrastructure | noun | `infer_masked_k_sources` (algorithm) | gas field | wind evidence times what is there | new |
+| 24.4 | A plume with no site: send the detector back | verb | — | gas field | surprise as a signal, looking again | new |
+| 24.5 | Rates can't be negative: log-normal inversion | adjective | `lognormal_inversion` (primitive) | gas field | positive rates, skewed errors | new |
+| 24.6 | The wrong wind: an ensemble of footprints | adjective | `ensemble_footprints` (primitive) | gas field | many winds, transport error as covariance | new |
+| 24.7 | A footprint emulator | adverb | `FootprintEmulator` (model) | gas field | a network for the footprint, calibration | new |
 
 (ftm-part-9)=
 ## Part IX · What can we see?
@@ -1425,6 +1508,8 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 (ftm-ch25)=
 ### 25 · Probability of detection
+
+**Level 2 · noun.** The chance that a satellite sees a leak.
 
 **ELI5.** You are fishing with a net. Whales never get through and tiny fish always do, and for the ones in between it depends on the day. If you count your catch and say "there are only big fish in this sea", you have measured your net.
 
@@ -1455,12 +1540,12 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Fit a curve on releases made in calm weather, between 1 and 3 m s⁻¹. It says that 500 kg/h is seen 92% of the time, and it fits those releases well. In a wind of 8 m s⁻¹ the same leak is seen 21% of the time.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 25.1 ★ | Detection curves: logistic, log-logistic, probit | controlled release | half-point, slope, choice of link | rework, [detection curves](population/03_pod_gallery.ipynb) |
-| 25.2 ★ | Wind, surface, Sun and clouds as covariates | controlled release | rate over wind, brightness, angle | rework, [detection curves](population/03_pod_gallery.ipynb) |
-| 25.3 | Fit it from releases and implanted plumes | controlled release | misses are data, simulated against metered | new |
-| 25.4 | Several satellites: seen by at least one | compressor station | union, coverage, uncertain curves | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 25.1 ★ | Detection curves: logistic, log-logistic, probit | noun | `LogisticPOD` (model) | controlled release | half-point, slope, choice of link | rework, [detection curves](population/03_pod_gallery.ipynb) |
+| 25.2 ★ | Wind, surface, Sun and clouds as covariates | noun | `FullVaryingCoefficientPOD` (model) | controlled release | rate over wind, brightness, angle | rework, [detection curves](population/03_pod_gallery.ipynb) |
+| 25.3 | Fit it from releases and implanted plumes | verb | — | controlled release | misses are data, simulated against metered | new |
+| 25.4 | Several satellites: seen by at least one | noun | `pod_union` (primitive) | compressor station | union, coverage, uncertain curves | new |
 
 (ftm-part-10)=
 ## Part X · How often?
@@ -1480,6 +1565,8 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 (ftm-ch26)=
 ### 26 · Persistency
+
+**Level 2 · noun.** How often a site leaks.
 
 **ELI5.** Your neighbour sings in the shower. You walk past the house fifteen times and you hear singing three times. Does the neighbour sing a fifth of the time? Only if you would always have heard it, and sometimes a lorry went by. And three times out of fifteen is also what you might get from somebody who sings twice as often.
 
@@ -1512,16 +1599,18 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** A site leaks 40% of the time, and the satellite sees it half of the time when it does. The plain share says 20%. Correct it for the misses and the average is right, but after 15 looks nine answers in ten lie between 13% and 80%. And 3.5% of such sites were never seen at all.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 26.1 ★ | Seen k times out of n: the detection fraction | gas well | looks, detections, small numbers | new |
-| 26.2 ★ | Clear looks, misses and false alarms | gas well | cloud, valid looks, hidden on and off | new |
-| 26.3 ★ | From a fraction to a rate: binomial to Poisson | gas well | events per day, looks per day, the limit | new |
-| 26.4 ★ | Wait time, occurrence, survival and hazard | gas well | next event, chance in a shift, quiet spells | new |
-| 26.5 | False alarms that come back: a rate for each site | gas field | impostors that stay, false alarms by site, a channel for them | new ⚒ |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 26.1 ★ | Seen k times out of n: the detection fraction | noun | — | gas well | looks, detections, small numbers | new |
+| 26.2 ★ | Clear looks, misses and false alarms | noun | `OverpassObservation` (structure) | gas well | cloud, valid looks, hidden on and off | new |
+| 26.3 ★ | From a fraction to a rate: binomial to Poisson | noun | `fit_poisson_rate` (primitive) | gas well | events per day, looks per day, the limit | new |
+| 26.4 ★ | Wait time, occurrence, survival and hazard | noun | `expected_wait_time` (primitive) | gas well | next event, chance in a shift, quiet spells | new |
+| 26.5 | False alarms that come back: a rate for each site | noun | — | gas field | impostors that stay, false alarms by site, a channel for them | new ⚒ |
 
 (ftm-ch27)=
 ### 27 · Advanced persistency
+
+**Level 2 · adjective.** Seasonal, ageing, clustered: a rate that depends on the past.
 
 **ELI5.** A geyser isn't a dripping tap. After it has blown it needs time to fill up again, so just after an eruption you are safe. A baby is different again: one cry is often followed by three more. And a bakery smells of bread only in the morning, so if you always walk past at seven you will think that it smells all day.
 
@@ -1554,19 +1643,21 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Take 200,000 sites that leak 10% of the time, and look at each of them ten times with a perfect camera. Follow only those that were seen at least once, as everybody does, and they seem to leak 15% of the time. Leave out the look that found them, and count only what came after. Then it is 10% again.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 27.1 ★ | Day and season: satellites that pass at one hour | landfill | daily and yearly cycles, aliasing | rework, [intensities](population/02_intensity_gallery.ipynb) |
-| 27.2 ★ | Leaks with memory: Weibull renewal | gas well | age since the last event, recharge, wear | rework, [intensities](population/02_intensity_gallery.ipynb) |
-| 27.3 | On and off: episodes that last hours to days | gas well | hidden two-state source, duty cycle, shared episodes | new |
-| 27.4 | Leaks that trigger leaks: Hawkes | gas field | clusters, branching ratio, background rate | new |
-| 27.5 | A rate that drifts: log-Gaussian Cox | coal-mine vent | random intensity, smoothness, overdispersion | new ⚒ |
-| 27.6 | The emission between overpasses: an OU process | compressor station | mean reversion, smoothing, gaps | new ⚒ |
-| 27.7 ★ | Found because it leaked: discovery bias | gas well | conditioning on the first sighting | new |
-| 27.8 | Many sites: share what you know, keep them apart | gas field | partial pooling, shrinkage, sites seen once | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 27.1 ★ | Day and season: satellites that pass at one hour | adjective | `DiurnalSeasonalIntensity` (model) | landfill | daily and yearly cycles, aliasing | rework, [intensities](population/02_intensity_gallery.ipynb) |
+| 27.2 ★ | Leaks with memory: Weibull renewal | adjective | `WeibullRenewalIntensity` (model) | gas well | age since the last event, recharge, wear | rework, [intensities](population/02_intensity_gallery.ipynb) |
+| 27.3 | On and off: episodes that last hours to days | adjective | `fit_persistence` (algorithm) | gas well | hidden two-state source, duty cycle, shared episodes | new |
+| 27.4 | Leaks that trigger leaks: Hawkes | adjective | `pyrox_xtreme.point_processes.operators.ExponentialHawkes` (model) | gas field | clusters, branching ratio, background rate | new |
+| 27.5 | A rate that drifts: log-Gaussian Cox | adjective | — | coal-mine vent | random intensity, smoothness, overdispersion | new ⚒ |
+| 27.6 | The emission between overpasses: an OU process | adjective | — | compressor station | mean reversion, smoothing, gaps | new ⚒ |
+| 27.7 ★ | Found because it leaked: discovery bias | adjective | `log_prob_given_discovery` (primitive) | gas well | conditioning on the first sighting | new |
+| 27.8 | Many sites: share what you know, keep them apart | adverb | — | gas field | partial pooling, shrinkage, sites seen once | new |
 
 (ftm-ch28)=
 ### 28 · Populations
+
+**Level 2 · noun phrase.** A population of leaks: when, how big, and seen or not.
 
 **ELI5.** Ask people in the street how big their family was when they were children, and work out the average. Your answer will be too high. Big families send more children into the street, so you meet them more often. Satellites meet big leaks more often in the same way.
 
@@ -1597,13 +1688,13 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Simulate a population of large sources with a satellite that sees half of the leaks at 300 kg/h. It catches 29% of the leaks and 52% of the gas. The average plume it reports is 350 kg/h, and the true average is 200.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 28.1 ★ | When, how big, seen or not: the thinned process | gas field | events, marks, thinning, one likelihood | rework, [thinned process](population/04_stationary_numpyro_mcmc.ipynb) |
-| 28.2 ★ | Heavy tails: a few leaks make most of the gas | gas field | log-normal, power law, mixtures | rework, [thinned process](population/04_stationary_numpyro_mcmc.ipynb) |
-| 28.3 ★ | The missing-mass paradox | gas field | selection, seen average, missing mass | rework, [missing mass](population/01_missing_mass_paradox.ipynb) |
-| 28.4 | The next blowout: extremes | gas field | tails beyond the data, return levels | new |
-| 28.5 | Can you trust it? Simulation-based calibration | gas field | rank tests, prior swaps, coverage | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 28.1 ★ | When, how big, seen or not: the thinned process | noun phrase | `tmtpp_iw_model` (model) | gas field | events, marks, thinning, one likelihood | rework, [thinned process](population/04_stationary_numpyro_mcmc.ipynb) |
+| 28.2 ★ | Heavy tails: a few leaks make most of the gas | adjective | `fit_size_distribution_iw` (algorithm) | gas field | log-normal, power law, mixtures | rework, [thinned process](population/04_stationary_numpyro_mcmc.ipynb) |
+| 28.3 ★ | The missing-mass paradox | noun | `simulate_paradox` (primitive) | gas field | selection, seen average, missing mass | rework, [missing mass](population/01_missing_mass_paradox.ipynb) |
+| 28.4 | The next blowout: extremes | noun | — | gas field | tails beyond the data, return levels | new |
+| 28.5 | Can you trust it? Simulation-based calibration | verb | — | gas field | rank tests, prior swaps, coverage | new |
 
 (ftm-part-11)=
 ## Part XI · From one leak to a basin
@@ -1622,6 +1713,8 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 (ftm-ch29)=
 ### 29 · The total
+
+**Level 2 · verb.** Add up a basin.
 
 **ELI5.** You want to know how much water a town wastes. You can see some broken pipes, you know that you missed others, and every tap in town drips a little. Add up all three. If you leave out the drips, or count a broken pipe also as a drip, the number is wrong, and it looks fine.
 
@@ -1652,15 +1745,17 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Where it breaks.** Visit 200 of 20,000 sites, chosen at random, measure each perfectly, and scale up. Two surveys out of three come out too low, with a typical answer 13% under the truth. Nothing is wrong with the method on average. The top 5% of the sites hold 65% of the gas, and most surveys don't meet enough of them.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 29.1 ★ | Seen, missed and diffuse: one account | Permian basin | three terms, no overlap, shared error | new |
-| 29.2 ★ | Annual totals from snapshots | Permian basin | means under heavy tails, sampling error, time | new |
-| 29.3 | Wide pixels: a basin from TROPOMI | Permian basin | background, transport, a flux for an area | new |
-| 29.4 | Bottom-up and top-down don't agree | Permian basin | inventories, reconciling two error bars | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 29.1 ★ | Seen, missed and diffuse: one account | verb | `total_emission` (primitive) | Permian basin | three terms, no overlap, shared error | new |
+| 29.2 ★ | Annual totals from snapshots | noun | — | Permian basin | means under heavy tails, sampling error, time | new |
+| 29.3 | Wide pixels: a basin from TROPOMI | noun | `load_tropomi_l2` (setup) | Permian basin | background, transport, a flux for an area | new |
+| 29.4 | Bottom-up and top-down don't agree | verb | — | Permian basin | inventories, reconciling two error bars | new |
 
 (ftm-ch30)=
 ### 30 · Across the scales
+
+**Level 2 · verb.** Go up and down between a leak, a pixel and a basin.
 
 **ELI5.** One friend has a magnifying glass, one has glasses, and one looks from a mountain. The first sees every ant but only on one leaf. The last sees the whole forest and no ants at all. They are looking at the same forest, so their stories must fit together. If the magnifying glass teaches you how many ants live on a leaf, and the mountain tells you how many leaves there are, you can count all the ants.
 
@@ -1707,15 +1802,15 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 Together they are better than any of them alone, and they still have a blind spot. Take the 400 kg/h of diffuse gas out of a cell and put 28 leaks in its place, each too small to be seen. The total stays the same, and it varies by about 110 kg/h from cell to cell, under a pixel noise of 600. Only a better detection limit or the map of sites can tell the two apart.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 30.1 ★ | One emission field, three kinds of satellite | Permian basin | the same field, three observation maps | new |
-| 30.2 ★ | Going up: add leaks into wide pixels, lose no mass | Permian basin | conservative coarsening, correction for misses | new |
-| 30.3 ★ | Going down: share a wide pixel among its sites | Permian basin | subtract, then share by the site map | new |
-| 30.4 ★ | All at once: one joint estimate, no double counting | Permian basin | joint likelihood, offsets, shared pixels | new |
-| 30.5 | A plume inside a grid cell: nested transport | Permian basin | near field and far field, handing over the gas | new ⚒ |
-| 30.6 | A snapshot, a day, a year: the same link in time | gas well | episodes, overpasses, annual mass | new |
-| 30.7 ★ | From surveyed basins to the world, site by site | world | leaks per site type, counts, extrapolation | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 30.1 ★ | One emission field, three kinds of satellite | noun | — | Permian basin | the same field, three observation maps | new |
+| 30.2 ★ | Going up: add leaks into wide pixels, lose no mass | verb | — | Permian basin | conservative coarsening, correction for misses | new |
+| 30.3 ★ | Going down: share a wide pixel among its sites | verb | — | Permian basin | subtract, then share by the site map | new |
+| 30.4 ★ | All at once: one joint estimate, no double counting | adverb | — | Permian basin | joint likelihood, offsets, shared pixels | new |
+| 30.5 | A plume inside a grid cell: nested transport | noun | — | Permian basin | near field and far field, handing over the gas | new ⚒ |
+| 30.6 | A snapshot, a day, a year: the same link in time | noun | — | gas well | episodes, overpasses, annual mass | new |
+| 30.7 ★ | From surveyed basins to the world, site by site | verb | — | world | leaks per site type, counts, extrapolation | new |
 
 (ftm-part-12)=
 ## Part XII · The whole globe
@@ -1735,6 +1830,8 @@ Together they are better than any of them alone, and they still have a blind spo
 
 (ftm-ch31)=
 ### 31 · The planet as a few boxes
+
+**Level 2 · noun.** The planet, as one box or two.
 
 **ELI5.** Fill a bathtub with the plug half out. The water rises until as much runs out as comes in, and then it stays there. Open the tap a little more and it rises again, slowly, to a new level. But if you only see the water rise, you can't tell whether somebody opened the tap or pushed the plug in.
 
@@ -1764,16 +1861,18 @@ Together they are better than any of them alone, and they still have a blind spo
 
 **Where it breaks.** Start the box at 1,820 ppb. In one world the sources grow by 4%, and in the other the drain slows by 4%. After twenty years the first has risen by 64.7 ppb and the second by 64.0, and at no time are they more than about 1 ppb apart. Add an isotope and the question changes: 22 Tg a year from gas fields and 22 Tg from microbes raise the level equally and push $\delta$ in opposite directions.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 31.1 ★ | One box: sources, sinks and a nine-year lifetime | world | budget, lifetime, steady state | new |
-| 31.2 ★ | Two boxes: north, south, and the OH between them | world | mixing across the equator, gradient | new |
-| 31.3 ★ | Isotopes: microbes, fossil gas or fire? | world | isotope ratio, signatures, fractionation | new |
-| 31.4 ★ | More leaks or less OH? Why the growth is ambiguous | world | two causes, one curve, extra tracers | new |
-| 31.5 | What a cut buys: forcing, GWP and the delay | world | warming per tonne, time horizons, response | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 31.1 ★ | One box: sources, sinks and a nine-year lifetime | noun | — | world | budget, lifetime, steady state | new |
+| 31.2 ★ | Two boxes: north, south, and the OH between them | noun | — | world | mixing across the equator, gradient | new |
+| 31.3 ★ | Isotopes: microbes, fossil gas or fire? | noun | — | world | isotope ratio, signatures, fractionation | new |
+| 31.4 ★ | More leaks or less OH? Why the growth is ambiguous | adjective | — | world | two causes, one curve, extra tracers | new |
+| 31.5 | What a cut buys: forcing, GWP and the delay | verb | — | world | warming per tonne, time horizons, response | new |
 
 (ftm-ch32)=
 ### 32 · Methane around the planet
+
+**Level 2 · noun.** The gas, carried around a globe.
 
 **ELI5.** Peel an orange and try to lay the skin flat on a table. It tears, or it wrinkles. A map of the world has the same problem: near the poles the boxes become as thin as a needle. And the wind that you were given is a list of numbers on a map, not real air. If you are careless, your gas appears out of nowhere just because the numbers don't add up.
 
@@ -1804,16 +1903,18 @@ Together they are better than any of them alone, and they still have a blind spo
 
 **Where it breaks.** Take a wind that neither gathers nor spreads air, write it down at the centres of boxes of 4 by 5 degrees, and average it to the walls. The numbers look the same, and they no longer add up. Methane that was 1,900 ppb everywhere changes by 2.1% a day, which is 41 ppb. All the leaks of the world add about 200 ppb in a year. Take the flux through each wall from the streamfunction, and the change is zero to rounding.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 32.1 ★ | Carry a gas on a sphere: poles, mass, real winds | world | fluxes on a globe, consistent winds, small boxes | new ⚒ |
-| 32.2 | Up and over: mixing, convection, stratosphere | world | columns, storms, exchange above | new ⚒ |
-| 32.3 ★ | Burn it: OH, soils and the seasons | world | loss rates, reaction speed, seasons | new ⚒ |
-| 32.4 | Emission maps: farms, fossil, waste, wetlands, fire | world | inventories, seasons, error by sector | new |
-| 32.5 | What the model should see: stations, satellite columns | world | averaging kernels, stations, sampling | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 32.1 ★ | Carry a gas on a sphere: poles, mass, real winds | verb | — | world | fluxes on a globe, consistent winds, small boxes | new ⚒ |
+| 32.2 | Up and over: mixing, convection, stratosphere | noun | — | world | columns, storms, exchange above | new ⚒ |
+| 32.3 ★ | Burn it: OH, soils and the seasons | noun | — | world | loss rates, reaction speed, seasons | new ⚒ |
+| 32.4 | Emission maps: farms, fossil, waste, wetlands, fire | noun | — | world | inventories, seasons, error by sector | new |
+| 32.5 | What the model should see: stations, satellite columns | noun | — | world | averaging kernels, stations, sampling | new |
 
 (ftm-ch33)=
 ### 33 · Invert the planet
+
+**Level 2 · verb.** Invert the planet for its fluxes.
 
 **ELI5.** A hundred people are baking in a big house, and you stand in the hall with your eyes closed. You can smell that there is more cinnamon today. Which kitchen was it? If you know how the air moves through the house and roughly who likes cinnamon, you can make a good guess. But if your nose is a little off on the left side, you will blame the kitchens on the left.
 
@@ -1844,17 +1945,19 @@ Together they are better than any of them alone, and they still have a blind spo
 
 **Where it breaks.** Cut the world into 18 bands of latitude. Nothing leaks anywhere, and the satellite reads 10 ppb too high over the bands with the great northern deserts. The inversion answers with 37 Tg a year of new sources there, with an error bar of 12, and with almost the same amount of sinks next door. The global total stays right, and so nobody notices.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 33.1 ★ | Regions and responses: the analytical inversion | world | response functions, closed form, aggregation | new |
-| 33.2 ★ | Global 4D-Var: a flux for every cell | world | adjoint, window, long memory | new ⚒ |
-| 33.3 ★ | The ensemble way: a localised filter (LETKF) | world | local analysis, lag, inflation | new |
-| 33.4 | Sources and OH together: what data can't separate | world | null directions, extra species | new |
-| 33.5 | Bright deserts, stripes: bias that looks like gas | world | bias in the data, bias in the flux | new |
-| 33.6 | Wetlands: water, heat, and a season that peaks late | wetland | temperature, flooding, seasonality | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 33.1 ★ | Regions and responses: the analytical inversion | adverb | — | world | response functions, closed form, aggregation | new |
+| 33.2 ★ | Global 4D-Var: a flux for every cell | adverb | — | world | adjoint, window, long memory | new ⚒ |
+| 33.3 ★ | The ensemble way: a localised filter (LETKF) | adverb | `filterax.LETKF` (strategy) | world | local analysis, lag, inflation | new |
+| 33.4 | Sources and OH together: what data can't separate | noun | — | world | null directions, extra species | new |
+| 33.5 | Bright deserts, stripes: bias that looks like gas | adjective | — | world | bias in the data, bias in the flux | new |
+| 33.6 | Wetlands: water, heat, and a season that peaks late | noun | — | wetland | temperature, flooding, seasonality | new |
 
 (ftm-ch34)=
 ### 34 · The planet's plumes
+
+**Level 2 · verb.** Find the planet's plumes, and count them.
 
 **ELI5.** From very high up you can watch the whole country at once, but a bonfire is only a single grey dot. If a dot looks strange you call a friend who lives there and ask them to go and look. And if there is a dot that you are not sure about, you look at the same place every day. A real bonfire comes back, and a speck on your glasses moves with you.
 
@@ -1884,13 +1987,13 @@ Together they are better than any of them alone, and they still have a blind spo
 
 **Where it breaks.** Average 200 days over a steady source without turning them first. The wind blew from everywhere, so the plume becomes a faint round smudge. Its peak 30 to 60 km away is 14% of what it is when every day is turned with its wind.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 34.1 ★ | Scan the world: find every plume in TROPOMI | world | tiles of a global map, a plume classifier | new |
-| 34.2 ★ | Real plume or artefact? The second model | world | coastlines, albedo, features that explain | new |
-| 34.3 | Faint but steady: stack the days, turn with the wind | world | averaging, rotation, sources below the limit | new |
-| 34.4 | Wide eyes call sharp eyes: tip and cue | world | hotspots, tasking, what to look at next | new |
-| 34.5 ★ | Global statistics: giants, small leaks, diffuse gas | world | size distribution, shares, limits of each satellite | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 34.1 ★ | Scan the world: find every plume in TROPOMI | verb | `load_tropomi_l2` (setup) | world | tiles of a global map, a plume classifier | new |
+| 34.2 ★ | Real plume or artefact? The second model | verb | — | world | coastlines, albedo, features that explain | new |
+| 34.3 | Faint but steady: stack the days, turn with the wind | adverb | — | world | averaging, rotation, sources below the limit | new |
+| 34.4 | Wide eyes call sharp eyes: tip and cue | verb | — | world | hotspots, tasking, what to look at next | new |
+| 34.5 ★ | Global statistics: giants, small leaks, diffuse gas | noun | — | world | size distribution, shares, limits of each satellite | new |
 
 (ftm-part-13)=
 ## Part XIII · Put it to work
@@ -1909,6 +2012,8 @@ Together they are better than any of them alone, and they still have a blind spo
 
 (ftm-ch35)=
 ### 35 · Capstones
+
+**Level 1 · sentence.** One scene, one facility, one basin, one planet, and a blind test.
 
 **ELI5.** You have learned to mix paint, to hold a brush and to draw a face. Now somebody sits down in front of you, and you have to paint them.
 
@@ -1936,13 +2041,13 @@ Together they are better than any of them alone, and they still have a blind spo
 
 **Where it breaks.** Follow one site for a year with 15 clear looks and a rate that is good to 30%. The mass for the year lies between 0.3 and 2.0 times the truth, nine times in ten. Now make every single rate perfect, and the range is still 0.3 to 1.9. Take 60 looks with the poor rate, and it is 0.6 to 1.5. Look more often before you look more sharply.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 35.1 | One scene, from photons to kilograms an hour | compressor station | the whole chain, with one error bar | new |
-| 35.2 | One facility, one year, four satellites | gas well | looks, misses, on and off, an annual mass | new |
-| 35.3 | One basin, 40 km wide, with its total | Permian basin | points, wide pixels, sites, diffuse gas | new |
-| 35.4 | One planet, one year, and its budget by region | world | transport, inversion, regions, stations held out | new ⚒ |
-| 35.5 | Leaks with a meter on them: blind test | controlled release | metered truth, coverage, what the chain gets wrong | new ⚒ |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 35.1 | One scene, from photons to kilograms an hour | sentence | `EmitPlumes` (algorithm) | compressor station | the whole chain, with one error bar | new |
+| 35.2 | One facility, one year, four satellites | sentence | — | gas well | looks, misses, on and off, an annual mass | new |
+| 35.3 | One basin, 40 km wide, with its total | sentence | — | Permian basin | points, wide pixels, sites, diffuse gas | new |
+| 35.4 | One planet, one year, and its budget by region | sentence | — | world | transport, inversion, regions, stations held out | new ⚒ |
+| 35.5 | Leaks with a meter on them: blind test | sentence | — | controlled release | metered truth, coverage, what the chain gets wrong | new ⚒ |
 
 (ftm-left-out)=
 ## What this page leaves out
