@@ -36,5 +36,6 @@ are covered by `tests/test_build_docs.py`. mystmd is a Node CLI:
 - A new public sub-package needs a page in `docs/api/` and an entry in the
   `nav` of `mkdocs.yml`.
 - Example notebooks are executed `.ipynb` files in `docs/notebooks/`, listed
-  in the `toc` of `docs/myst.yml`; see
+  in the `toc` of `docs/myst.yml` under the part and chapter they cover in
+  `docs/notebooks/tutorials.md`; see
   `.github/instructions/docs-examples.instructions.md`.
