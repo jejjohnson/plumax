@@ -2098,6 +2098,8 @@ The closed-form and the ensemble inversion, 33.1 and 33.3, can start on a model 
 (ftm-written)=
 ## Where the written pages go
 
+The sidebar follows these contents: every notebook sits under the part and chapter it covers, with the number of its row, and a chapter without a notebook yet is only listed here. A notebook that covers several rows is in the sidebar once.
+
 The theory and design pages stay where they are, because they hold the derivations. The series takes over the notebooks below.
 
 | Written page | Goes into |

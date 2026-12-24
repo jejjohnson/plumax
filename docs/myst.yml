@@ -64,7 +64,64 @@ project:
     '\op': '\mathrm{#1}'
   toc:
     - file: index.md
-    - file: notebooks/tutorials.md
+    # Follows the parts, chapters and numbers of `notebooks/tutorials.md`. A new page goes
+    # under its chapter there; a chapter without a page yet is only on that page.
+    - title: "Tutorials: Follow the methane"
+      children:
+        - file: notebooks/tutorials.md
+          title: "Contents: the whole plan"
+        - title: II · The gas in the wind
+          children:
+            - title: "3 · The Gaussian plume"
+              children:
+                - file: notebooks/gauss_plume/01_gaussian_plume_forward.ipynb
+                  title: "3.1 The plume forwards"
+            - title: "4 · The Gaussian puff"
+              children:
+                - file: notebooks/gauss_puff/01_gaussian_puff_forward.ipynb
+                  title: "4.1 The puff forwards"
+                - file: notebooks/gauss_puff/03_puff_state_estimation.ipynb
+                  title: "4.2 A rate that changes, with puffs"
+                - file: notebooks/gauss_plume/03_plume_state_estimation.ipynb
+                  title: "4.2 A rate that changes, with plumes"
+            - title: "6 · Finite volumes and large eddies"
+              children:
+                - file: notebooks/les_fvm/01_eulerian_dispersion_l2.ipynb
+                  title: "6.1 The plume on a grid"
+                - file: notebooks/les_fvm/03_puff_vs_eulerian.ipynb
+                  title: "6.1 Puffs against the grid"
+        - title: V · Draw the plume, then doubt it
+          children:
+            - title: "18 · Plume vetting"
+              children:
+                - file: notebooks/vetting/01_vetting_one_scene.ipynb
+                  title: "18.3 Vetting one scene"
+        - title: VI · How much?
+          children:
+            - title: "20 · Fit the image"
+              children:
+                - file: notebooks/gauss_plume/02_plume_emission_rate_estimation.ipynb
+                  title: "20.1 A plume's emission rate"
+                - file: notebooks/gauss_puff/02_puff_emission_rate_estimation.ipynb
+                  title: "20.1 A puff's emission rate"
+        - title: IX · What can we see?
+          children:
+            - title: "25 · Probability of detection"
+              children:
+                - file: notebooks/population/03_pod_gallery.ipynb
+                  title: "25.1 Detection curves"
+        - title: X · How often?
+          children:
+            - title: "27 · Advanced persistency"
+              children:
+                - file: notebooks/population/02_intensity_gallery.ipynb
+                  title: "27.1 Intensities"
+            - title: "28 · Populations"
+              children:
+                - file: notebooks/population/04_stationary_numpyro_mcmc.ipynb
+                  title: "28.1 The thinned process, fitted"
+                - file: notebooks/population/01_missing_mass_paradox.ipynb
+                  title: "28.3 The missing mass"
     - title: Design
       children:
         - file: design/roadmap.md
@@ -108,31 +165,6 @@ project:
         - file: theory/satellites.md
         - file: theory/equations.md
         - file: theory/notation.md
-    - title: Notebooks
-      children:
-        - title: Gaussian plume
-          children:
-            - file: notebooks/gauss_plume/01_gaussian_plume_forward.ipynb
-            - file: notebooks/gauss_plume/02_plume_emission_rate_estimation.ipynb
-            - file: notebooks/gauss_plume/03_plume_state_estimation.ipynb
-        - title: Gaussian puff
-          children:
-            - file: notebooks/gauss_puff/01_gaussian_puff_forward.ipynb
-            - file: notebooks/gauss_puff/02_puff_emission_rate_estimation.ipynb
-            - file: notebooks/gauss_puff/03_puff_state_estimation.ipynb
-        - title: Eulerian FV
-          children:
-            - file: notebooks/les_fvm/01_eulerian_dispersion_l2.ipynb
-            - file: notebooks/les_fvm/03_puff_vs_eulerian.ipynb
-        - title: Source population
-          children:
-            - file: notebooks/population/01_missing_mass_paradox.ipynb
-            - file: notebooks/population/02_intensity_gallery.ipynb
-            - file: notebooks/population/03_pod_gallery.ipynb
-            - file: notebooks/population/04_stationary_numpyro_mcmc.ipynb
-        - title: Plume vetting
-          children:
-            - file: notebooks/vetting/01_vetting_one_scene.ipynb
     - title: Project
       children:
         - file: changelog.md
