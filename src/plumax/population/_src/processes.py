@@ -27,6 +27,7 @@ import math
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
+import einx
 import equinox as eqx
 import jax
 import jax.numpy as jnp
@@ -416,8 +417,14 @@ def padded_event_buffer(
         ([1.0, 3.0, 5.0], [True, True, False])
     """
     start, stop = (float(edge) for edge in window)
+    given_times = np.asarray(times, dtype=float)
+    if given_times.size:
+        flat_times = einx.id("... -> (...)", given_times)
+    else:
+        # einx rejects a zero-size axis; no times of any shape is an empty 1-D list
+        flat_times = np.zeros((0,), dtype=float)
     # s = t − t₀ before the call: an event at t₁ is then exactly T, and is kept
-    window_times = np.ravel(np.asarray(times, dtype=float)) - start
+    window_times = flat_times - start
     point_processes = require_pyrox_xtreme("padded_event_buffer")
     events = point_processes.pad_events(
         window_times, stop - start, max_events=max_events
