@@ -105,6 +105,22 @@ def test_fixed_point_satisfies_both_similarity_equations(heat):
     assert np.all(np.sign(inv_l) == -np.sign(heat))  # heating → unstable
 
 
+def test_light_wind_night_gives_the_state_at_the_stable_limit():
+    """No solution exists for H = −20 W m⁻² at 2 m s⁻¹: u* and 1/L stop at the limit."""
+    night = make_field(
+        u_of_z=lambda z: 2.0 + 0.0 * z, temperature_of_z=lambda z: 290.0 + 0.0 * z
+    )
+    layer = MoninObukhov()(night, z0=Z0, sensible_heat_flux=-20.0)
+    z_ref = 0.5 * GRID.dz
+    log_ratio = np.log(z_ref / Z0)
+    np.testing.assert_allclose(
+        layer.u_star, KARMAN * 2.0 / (1.5 * log_ratio), rtol=1e-12
+    )
+    np.testing.assert_allclose(
+        layer.inverse_obukhov_length, log_ratio / (10.0 * (z_ref - Z0)), rtol=1e-12
+    )
+
+
 @pytest.mark.slow
 def test_convective_velocity_scale():
     heat = 200.0

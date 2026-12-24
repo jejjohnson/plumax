@@ -26,10 +26,10 @@ from typing import TYPE_CHECKING, Any, ClassVar, Literal
 import einx
 import numpy as np
 from jaxtyping import Bool, Float
+from pipekit_array.arrays import check_positive
 from scipy import ndimage, optimize, signal
 
 from plumax._src.errors import DomainError, ParameterError
-from plumax._src.tracing import require_positive
 from plumax.errors import MissingExtraError
 from plumax.geo._src.plume_array import angle_frame, transect_line
 from plumax.geo.plume_array import pixel_area, squeeze_single_band
@@ -328,12 +328,12 @@ def fit_transect_gaussians(
         >>> bool(fits["converged"][0])
         True
     """
-    require_positive("min_width", min_width)
+    check_positive(min_width, "min_width", error=ParameterError)
     offset = np.asarray(profiles.offset, dtype=np.float64)
     spacing_sample = profiles.sample_spacing
     # m_max = 2 h
     bound = 2.0 * float(np.max(np.abs(offset))) if max_offset is None else max_offset
-    require_positive("max_offset", bound)
+    check_positive(bound, "max_offset", error=ParameterError)
     lower = np.array([0.0, -bound, min_width])
     upper = np.array([np.inf, bound, np.inf])
     moments = transect_moments(profiles)
@@ -454,8 +454,8 @@ def smooth_centreline(
         raise ParameterError(
             f"polyorder must be in [0, window), got {polyorder} for window {window}"
         )
-    require_positive("n_iter", n_iter, allow_zero=True)
-    require_positive("threshold", threshold)
+    check_positive(n_iter, "n_iter", allow_zero=True, error=ParameterError)
+    check_positive(threshold, "threshold", error=ParameterError)
     if rejected not in ("smoothed", "zero"):
         raise ParameterError(f"rejected must be 'smoothed' or 'zero', got {rejected!r}")
     dtype = np.result_type(np.asarray(centre).dtype, np.float32)
@@ -537,8 +537,10 @@ def fit_width_law(
         >>> round(reference_width, 6), round(exponent, 6)
         (100.0, 0.8)
     """
-    require_positive("reference_distance", reference_distance)
-    require_positive("initial_width", initial_width, allow_zero=True)
+    check_positive(reference_distance, "reference_distance", error=ParameterError)
+    check_positive(
+        initial_width, "initial_width", allow_zero=True, error=ParameterError
+    )
     distance = np.asarray(distance, dtype=np.float64)
     width = np.asarray(width, dtype=np.float64)
     kept = np.isfinite(width) & (width > initial_width) & (distance > 0.0)
@@ -684,9 +686,9 @@ def _check_sampling(
 ) -> None:
     if n_transects < 1:
         raise ParameterError(f"n_transects must be ≥ 1, got {n_transects}")
-    require_positive("spacing", spacing)
-    require_positive("half_length", half_length)
-    require_positive("sample_spacing", spacing_sample)
+    check_positive(spacing, "spacing", error=ParameterError)
+    check_positive(half_length, "half_length", error=ParameterError)
+    check_positive(spacing_sample, "sample_spacing", error=ParameterError)
     if spacing < pixel_side * (1.0 - 1e-9):
         raise ParameterError(
             f"spacing {spacing} m is below one pixel ({pixel_side} m): closer "

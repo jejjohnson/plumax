@@ -26,11 +26,12 @@ import numpy as np
 import numpyro
 import numpyro.distributions as dist
 from jaxtyping import Array, Float
+from pipekit_array.arrays import check_positive
 
 from plumax._src.checks import check_observations
+from plumax._src.errors import ParameterError
 from plumax._src.nuts import run_nuts
 from plumax._src.scalar_emission import LognormalEmission
-from plumax._src.tracing import require_positive
 from plumax.gauss_plume._src.dispersion import check_stability
 from plumax.gauss_plume.likelihoods import GaussianNoise, Noise
 from plumax.gauss_puff._src.puff import _puffs_at
@@ -449,14 +450,14 @@ def _validate_inference_inputs(
         raise ValueError(
             f"{func_name}: `source_location` must contain exactly three values"
         )
-    require_positive("release_frequency", release_frequency, caller=func_name)
+    check_positive(release_frequency, "release_frequency", error=ParameterError)
     if not (t_end > t_start):
         raise ValueError(
             f"{func_name}: `t_end` must be > `t_start` "
             f"(got t_start={t_start!r}, t_end={t_end!r})"
         )
-    require_positive("prior_mean", prior_mean, caller=func_name)
-    require_positive("prior_std", prior_std, caller=func_name)
+    check_positive(prior_mean, "prior_mean", error=ParameterError)
+    check_positive(prior_std, "prior_std", error=ParameterError)
     return obs, coords, times
 
 
@@ -622,8 +623,8 @@ def infer_emission_timeseries(
         prior_mean,
         prior_std,
     )
-    require_positive("rw_step_std", rw_step_std, caller="infer_emission_timeseries")
-    require_positive("obs_noise_std", obs_noise_std, caller="infer_emission_timeseries")
+    check_positive(rw_step_std, "rw_step_std", error=ParameterError)
+    check_positive(obs_noise_std, "obs_noise_std", error=ParameterError)
 
     schedule = WindSchedule.from_speed_direction(wind_times, wind_speed, wind_direction)
     release_times = make_release_times(t_start, t_end, release_frequency)

@@ -6,7 +6,7 @@ Both score detection i by the importance-corrected mark term of
     mᵢ(θ) = log Σₛ exp(ℓᵢₛ + log P_d(qᵢₛ) + log f(qᵢₛ | θ)),
 
 with the thinned rate p̄(θ) = ∫ P_d(q) f(q | θ) dq in log space
-(``integrix.expect.log_simpson``; p̄ = 1 without a POD).
+(pyrox-xtreme's ``log_mean_retention``; p̄ = 1 without a POD).
 
 * :func:`mark_iw_model`: the marks given the detections,
   Σᵢ mᵢ(θ) − N log p̄(θ), the λ-free part of the likelihood.
@@ -89,10 +89,10 @@ def log_thinned_rate(
 ) -> Float[Array, ""]:
     """log p̄(θ) = log ∫ P_d(q) f(q | θ) dq, 0 without a POD.
 
-    Log-space Simpson on [q_lo, q_hi], plus the mass above q_hi at the POD's
-    value there, P_d(q_hi) P(Q > q_hi | θ), so a heavy tail beyond the grid is
-    not dropped. The mass below q_lo is left out: a detection curve is
-    nondecreasing in Q, and q_lo sits far below every detection.
+    Pyrox-xtreme's ``log_mean_retention``: log-space Simpson on [q_lo, q_hi], plus
+    the mass above q_hi at the POD's value there, P_d(q_hi) P(Q > q_hi | θ), so a
+    heavy tail beyond the grid is not dropped. The mass below q_lo is left out: a
+    detection curve is nondecreasing in Q, and q_lo sits far below every detection.
 
     Args:
         mark: The mark family.
@@ -103,16 +103,21 @@ def log_thinned_rate(
 
     Returns:
         log p̄.
+
+    Raises:
+        ImportError: Without the ``population`` extra, for a ``log_pod``.
     """
     if log_pod is None:
         # a normalised f integrates to one
         return jnp.zeros(())
-    integrand = _log_integrand(mark, theta, log_pod)
-    inside = integrix_expect.log_simpson(integrand, support[0], support[1], n=n_nodes)
-    # P_d(q_hi) P(Q > q_hi), the tail beyond the last node
-    upper = jnp.asarray(support[1], dtype=float)
-    beyond = log_pod(upper) + mark.log_survival(upper, **theta)
-    return jnp.logaddexp(inside, beyond)
+    point_processes = require_pyrox_xtreme("log_thinned_rate")
+    return point_processes.primitives.log_mean_retention(
+        log_pod,
+        lambda rate: mark.log_prob(rate, **theta),
+        lambda rate: mark.log_survival(rate, **theta),
+        support,
+        n_nodes=n_nodes,
+    )
 
 
 def default_support(evidence: EventEvidence) -> tuple[float, float]:

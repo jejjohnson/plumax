@@ -56,7 +56,9 @@ import lineax as lx
 from jax.typing import ArrayLike
 from jaxtyping import Float
 from kernellib.functional import matern_kernel
+from pipekit_array.arrays import check_positive
 
+from plumax._src.errors import ParameterError
 from plumax._src.scalar_emission import (
     GaussianEmission,
     gaussian_total,
@@ -64,7 +66,6 @@ from plumax._src.scalar_emission import (
     require_prior,
     sample_lognormal_total,
 )
-from plumax._src.tracing import require_positive
 from plumax._src.vardax import PSD_TAGS, require_vardax, row_operator
 
 
@@ -166,8 +167,8 @@ def matern32_covariance(
     # Validate eagerly for concrete inputs; skip under jit/grad/vmap (the doc
     # advertises gradient-based tuning of variance / length_scale, where these
     # would be tracers and a Python ``<=`` test would raise).
-    require_positive("variance", variance, caller="matern32_covariance")
-    require_positive("length_scale", length_scale, caller="matern32_covariance")
+    check_positive(variance, "variance", error=ParameterError)
+    check_positive(length_scale, "length_scale", error=ParameterError)
     coords = jnp.asarray(coordinates, dtype=float)
     if coords.shape[0] == 0:
         # einx rejects empty axes; no points have an empty covariance
@@ -467,7 +468,7 @@ def lognormal_inversion(
     # Eager positivity check; skipped under jit/vmap over `prior_mean` (where a
     # host-bool conversion would raise). The lognormal form q = q_a·exp(δ)
     # implicitly assumes q_a > 0; a non-positive concrete q_a is a usage error.
-    require_positive("prior_mean", prior_emission_rate, caller="lognormal_inversion")
+    check_positive(prior_emission_rate, "prior_mean", error=ParameterError)
 
     # F̃ = F diag(q_a)
     log_jacobian = einx.multiply(

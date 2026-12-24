@@ -240,9 +240,9 @@ def test_simulate_plume_rejects_bad_inputs():
         domain_y=(-500.0, 500.0, 10),
         domain_z=(0.0, 200.0, 5),
     )
-    with pytest.raises(ValueError, match=r"`emission_rate` must be > 0"):
+    with pytest.raises(ValueError, match=r"'emission_rate' must be > 0"):
         simulate_plume(emission_rate=-0.1, **common)
-    with pytest.raises(ValueError, match=r"`wind_speed` must be > 0"):
+    with pytest.raises(ValueError, match=r"'wind_speed' must be > 0"):
         simulate_plume(
             emission_rate=0.1,
             source_location=(0.0, 0.0, 2.0),
@@ -266,7 +266,7 @@ def test_simulate_plume_rejects_bad_inputs():
             domain_y=(-500.0, 500.0, 10),
             domain_z=(0.0, 200.0, 5),
         )
-    with pytest.raises(ValueError, match=r"`source_location\[2\]` must be ≥ 0"):
+    with pytest.raises(ValueError, match=r"'source_location\[2\]' must be ≥ 0"):
         simulate_plume(
             emission_rate=0.1,
             source_location=(0.0, 0.0, -1.0),

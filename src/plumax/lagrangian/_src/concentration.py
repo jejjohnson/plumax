@@ -20,13 +20,14 @@ from typing import TYPE_CHECKING
 import jax
 import jax.numpy as jnp
 import numpy as np
+from pipekit_array.arrays import check_positive
 from tracerax.advect import Langevin, Walls, integrate
 from tracerax.bin import Cells, Residence, column, steady_concentration
 from tracerax.particles import at_point, with_turbulent_velocity
 
 from plumax._src.dataset import label_concentrations
 from plumax._src.domain import cell_centres, edge_axis
-from plumax._src.tracing import require_positive
+from plumax._src.errors import ParameterError
 from plumax.lagrangian._src.wind_interp import wind_from_speed_direction
 
 
@@ -87,14 +88,11 @@ def simulate_lagrangian(
     """
     import xarray as xr
 
-    require_positive("emission_rate", emission_rate, caller="simulate_lagrangian")
-    require_positive(
-        "source_location[2]",
-        source_location[2],
-        caller="simulate_lagrangian",
-        allow_zero=True,
+    check_positive(emission_rate, "emission_rate", error=ParameterError)
+    check_positive(
+        source_location[2], "source_location[2]", allow_zero=True, error=ParameterError
     )
-    require_positive("t_end", t_end, caller="simulate_lagrangian", allow_zero=True)
+    check_positive(t_end, "t_end", allow_zero=True, error=ParameterError)
 
     if wind is None:
         if wind_speed is None or wind_direction is None:

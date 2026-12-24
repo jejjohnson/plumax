@@ -31,7 +31,7 @@ from integrix import rule as integrix_rule
 from jax import jit, vmap
 from jax.typing import ArrayLike
 from jaxtyping import Float
-from pipekit_array.arrays import safe_atan2, safe_sqrt
+from pipekit_array.arrays import check_positive, safe_atan2, safe_sqrt
 
 from plumax._src.dataset import label_concentrations
 from plumax._src.domain import (
@@ -40,7 +40,7 @@ from plumax._src.domain import (
     flat_mesh,
     node_axis,
 )
-from plumax._src.tracing import require_positive
+from plumax._src.errors import ParameterError
 from plumax._src.wind import wind_components
 from plumax.gauss_plume._src.dispersion import check_stability
 from plumax.gauss_plume.dispersion import (
@@ -284,8 +284,8 @@ def simulate_plume(
     """
     import xarray as xr  # lazy — only this entry point requires xarray
 
-    require_positive("emission_rate", emission_rate, caller="simulate_plume")
-    require_positive("wind_speed", wind_speed, caller="simulate_plume")
+    check_positive(emission_rate, "emission_rate", error=ParameterError)
+    check_positive(wind_speed, "wind_speed", error=ParameterError)
     is_golder = isinstance(stability_class, GolderDispersion)
     if not is_golder:
         check_stability(stability_class, caller="simulate_plume")

@@ -91,7 +91,7 @@ def test_zero_rate_accepted_and_yields_zero_source():
                 "source_location": (100.0, 100.0, 20.0),
                 "source_radius": -1.0,
             },
-            r"`source_radius` must be > 0",
+            r"'source_radius' must be > 0",
             id="negative_radius",
         ),
     ],

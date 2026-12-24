@@ -41,10 +41,11 @@ from integrix import rule as integrix_rule
 from jax import jit, vmap
 from jax.typing import ArrayLike
 from jaxtyping import Array, Float
+from pipekit_array.arrays import check_positive
 
 from plumax._src.dataset import label_concentrations
 from plumax._src.domain import check_domain, check_source, flat_mesh, node_axis
-from plumax._src.tracing import require_positive
+from plumax._src.errors import ParameterError
 from plumax.gauss_plume._src.dispersion import check_stability
 from plumax.gauss_puff._src.wind import _check_time_resolution
 from plumax.gauss_puff.dispersion import (
@@ -68,9 +69,7 @@ def release_interval_to_frequency(release_interval: float) -> float:
     ``f = 1 / Δt``. Both Δt and f are common ways to parametrise puff cadence;
     this pair of helpers makes the conversion explicit.
     """
-    require_positive(
-        "release_interval", release_interval, caller="release_interval_to_frequency"
-    )
+    check_positive(release_interval, "release_interval", error=ParameterError)
     return 1.0 / release_interval
 
 
@@ -79,9 +78,7 @@ def frequency_to_release_interval(release_frequency: float) -> float:
 
     ``Δt = 1 / f``.
     """
-    require_positive(
-        "release_frequency", release_frequency, caller="frequency_to_release_interval"
-    )
+    check_positive(release_frequency, "release_frequency", error=ParameterError)
     return 1.0 / release_frequency
 
 
@@ -560,12 +557,12 @@ def simulate_puff(
             f"simulate_puff: `wind_direction` shape {wind_direction.shape} "
             f"must match `time_array` shape {time_array.shape}"
         )
-    require_positive("wind_speed", wind_speed, caller="simulate_puff", allow_zero=True)
+    check_positive(wind_speed, "wind_speed", allow_zero=True, error=ParameterError)
 
     check_domain("domain_x", domain_x, caller="simulate_puff")
     check_domain("domain_y", domain_y, caller="simulate_puff")
     check_domain("domain_z", domain_z, caller="simulate_puff")
-    require_positive("release_frequency", release_frequency, caller="simulate_puff")
+    check_positive(release_frequency, "release_frequency", error=ParameterError)
 
     dispersion_params = scheme_params_dict[stability_class]
 
@@ -593,9 +590,7 @@ def simulate_puff(
 
     if np.ndim(emission_rate) == 0:
         q_scalar = float(emission_rate)
-        require_positive(
-            "emission_rate", q_scalar, caller="simulate_puff", allow_zero=True
-        )
+        check_positive(q_scalar, "emission_rate", allow_zero=True, error=ParameterError)
         # m_i = Q Δt_i
         puff_mass = jnp.asarray(q_scalar * durations, dtype=dtype)
     else:
@@ -607,8 +602,8 @@ def simulate_puff(
                 f"[t_start, t_end) at release_frequency={release_frequency}, "
                 f"got {emission_array.shape}"
             )
-        require_positive(
-            "emission_rate", emission_array, caller="simulate_puff", allow_zero=True
+        check_positive(
+            emission_array, "emission_rate", allow_zero=True, error=ParameterError
         )
         # m_i = Q_i Δt_i
         puff_mass = jnp.asarray(emission_array * np.asarray(durations), dtype=dtype)

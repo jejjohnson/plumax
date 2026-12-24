@@ -39,21 +39,17 @@ import equinox as eqx
 import jax.numpy as jnp
 import numpy as np
 from gridax import (
-    avg_xbwd_ybwd_2d,
-    diff_x_fwd_2d,
-    diff_y_fwd_2d,
     diffuse,
     diffuse_vertical,
     interior,
-    tensor_strain,
+    smagorinsky_diffusivity,
 )
 from jax.typing import ArrayLike
 from jaxtyping import Array, Float
-from pipekit_array.arrays import check_values
+from pipekit_array.arrays import check_positive, check_values
 from pipekit_ops import is_concrete
 
 from plumax._src.errors import ParameterError
-from plumax._src.tracing import require_positive
 from plumax.gauss_puff.dispersion import (
     calculate_pg_dispersion,
     get_pg_params,
@@ -192,10 +188,8 @@ def pg_eddy_diffusivity(
     ValueError
         If ``wind_speed`` or ``reference_distance`` is non-positive.
     """
-    require_positive("wind_speed", wind_speed, caller="pg_eddy_diffusivity")
-    require_positive(
-        "reference_distance", reference_distance, caller="pg_eddy_diffusivity"
-    )
+    check_positive(wind_speed, "wind_speed", error=ParameterError)
+    check_positive(reference_distance, "reference_distance", error=ParameterError)
     params = get_pg_params(stability_class)
     distance = jnp.asarray(reference_distance, dtype=jnp.float32)
     _, crosswind_spread, vertical_spread = calculate_pg_dispersion(distance, params)
@@ -328,13 +322,9 @@ def smagorinsky_k_h(
     mixes along levels, and ∂u/∂z in the boundary layer would swamp it on a grid
     with Δz ≪ Δx.
 
-    Algorithm:
-        1. Evaluate the wind at ``t`` on its C-grid stagger: u on U-points, v on
-           V-points, level by level.
-        2. D_T lands on T-points; D_S lands on corners, and D_S² is averaged from
-           the four corners to the T-point, so a checkerboard in D_S cannot
-           cancel.
-        3. K_h = (c_s Δ)² |D| on interior T-points.
+    The wind at ``t`` goes to :func:`gridax.smagorinsky_diffusivity`, level by level.
+    D_S² is averaged from the four corners to the T-point, so a checkerboard in D_S
+    cannot cancel.
 
     The wind's ghost ring is an edge pad, so a wind gradient normal to a wall
     reads zero across it, and the outermost interior cells along that wall are
@@ -374,31 +364,11 @@ def smagorinsky_k_h(
     References:
         Smagorinsky (1963), Mon. Wea. Rev. 91, 99–164.
     """
-    require_positive("c_s", c_s, caller="smagorinsky_k_h")
-    spacing_x, spacing_y = grid.dx, grid.dy
+    check_positive(c_s, "c_s", error=ParameterError)
     wind_east, wind_north, _ = wind(jnp.asarray(t, dtype=grid.x.dtype))
-
-    # D_T = ∂u/∂x − ∂v/∂y at T-points
-    tension = interior(tensor_strain(wind_east, wind_north, grid.grid), grid.grid)
-    # D_S = ∂v/∂x + ∂u/∂y at corners. Corner row 0 and column 0 sit on the south
-    # and west walls, between the wind's ghost and first interior cells, and the
-    # stencils drop the outermost row and column of their input; pad one cell on
-    # those sides so these corners are computed from the wind's ghost ring
-    sides = ((0, 0), (1, 0), (1, 0))
-    padded_u = jnp.pad(wind_east[1:-1], sides, mode="edge")
-    padded_v = jnp.pad(wind_north[1:-1], sides, mode="edge")
-    shear = diff_x_fwd_2d(padded_v) / spacing_x + diff_y_fwd_2d(padded_u) / spacing_y
-    # ⟨D_S²⟩ at T-points; the average drops a last row and column
-    shear_squared = avg_xbwd_ybwd_2d(jnp.pad(shear**2, ((0, 0), (0, 1), (0, 1))))
-    # |D|² = D_T² + ⟨D_S²⟩
-    deformation_squared = tension**2 + shear_squared
-    # |D| with a zero gradient at rest: √ has an infinite slope at 0, so take it of
-    # 1 there (the double-where trick), keeping uniform-wind adjoints finite
-    is_at_rest = deformation_squared == 0.0
-    safe_squared = jnp.where(is_at_rest, 1.0, deformation_squared)
-    deformation = jnp.where(is_at_rest, 0.0, jnp.sqrt(safe_squared))
-    # K_h = (c_s Δ)² |D|, with Δ² = Δx Δy
-    return c_s**2 * spacing_x * spacing_y * deformation
+    # K_h = (c_s Δ)² |D| at T-points, with a zero ghost ring
+    diffusivity = smagorinsky_diffusivity(wind_east, wind_north, grid.grid, c_s=c_s)
+    return interior(diffusivity, grid.grid)
 
 
 def make_eddy_diffusivity(

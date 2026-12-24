@@ -68,14 +68,10 @@ def test_quadrature_path_recovers_the_homogeneous_limit():
     np.testing.assert_allclose(probability, -math.expm1(-3.0), rtol=1e-13)
 
 
-@pytest.mark.slow
-def test_wait_time_quadrature_converges_at_second_order():
-    # the trapezoid on the log-spaced grid: second order in the cell ratio
+def test_wait_time_quadrature_is_exact_on_a_flat_rate():
+    # the survival rule takes λ constant in a cell, so 1/λ up to rounding
     flat = DiurnalSinusoidalIntensity(lambda_0=2.0, amplitude=0.0, phase_hours=14.0)
-    wait = expected_wait_time(flat, 0.3)
-    np.testing.assert_allclose(wait, 0.5, rtol=5e-5)
-    finer = expected_wait_time(flat, 0.3, n_cells=4096)
-    assert abs(float(finer) - 0.5) < abs(float(wait) - 0.5) / 3.0
+    np.testing.assert_allclose(expected_wait_time(flat, 0.3), 0.5, rtol=1e-10)
 
 
 @pytest.mark.slow

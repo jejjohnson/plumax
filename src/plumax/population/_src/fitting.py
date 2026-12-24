@@ -40,9 +40,10 @@ from integrix import rule as integrix_rule
 from jax.scipy.special import ndtr
 from jax.scipy.stats import norm as jax_norm
 from jax.typing import ArrayLike
+from pipekit_array.arrays import check_positive
 
+from plumax._src.errors import ParameterError
 from plumax._src.nuts import run_nuts
-from plumax._src.tracing import require_positive
 from plumax.population._src.fitting_iw import (
     MarkPosterior,
     TMTPPPosterior,
@@ -99,9 +100,9 @@ def lognorm_cdf(x: ArrayLike, x50: float, s: float) -> np.ndarray:
         ValueError: If any of ``x``, ``x50``, ``s`` are non-positive.
     """
     rates = np.asarray(x)
-    require_positive("x", rates, caller="lognorm_cdf")
-    require_positive("x50", x50, caller="lognorm_cdf")
-    require_positive("s", s, caller="lognorm_cdf")
+    check_positive(rates, "x", error=ParameterError)
+    check_positive(x50, "x50", error=ParameterError)
+    check_positive(s, "s", error=ParameterError)
     # P_d = Φ((ln x − ln x₅₀) / s), which keeps its lower tail
     return scipy.special.ndtr((np.log(rates) - np.log(x50)) / s)
 
@@ -221,7 +222,7 @@ def run_mcmc(
         )
     if np.any(~np.isfinite(data_values)):
         raise ValueError("run_mcmc: `data_values` must contain only finite values")
-    require_positive("data_values", data_values, caller="run_mcmc")
+    check_positive(data_values, "data_values", error=ParameterError)
     if np.any((data_values < x_min) | (data_values > x_max)):
         raise ValueError(
             "run_mcmc: all `data_values` must lie within the closed support "

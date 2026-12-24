@@ -47,15 +47,15 @@ import lineax as lx
 import numpy as np
 from jax.flatten_util import ravel_pytree
 from jaxtyping import Array, Float
+from pipekit_array.arrays import check_positive
 
 from plumax._src.controlled import AbstractControlledSource
-from plumax._src.errors import ControlBlockError, PayloadError
+from plumax._src.errors import ControlBlockError, ParameterError, PayloadError
 from plumax._src.scalar_emission import (
     GaussianEmission,
     LognormalEmission,
     require_scalar,
 )
-from plumax._src.tracing import require_positive
 from plumax._src.vardax import PSD_TAGS, require_argminax, require_vardax
 from plumax.coupled._src.forward import (
     CoupledForward,
@@ -221,12 +221,7 @@ class CoupledPrior:
                 # σ per element
                 broadcast_std = jnp.broadcast_to(entry, shape)
                 std = einx.id("... -> (...)", broadcast_std)
-                require_positive(
-                    f"std[{name}]",
-                    std,
-                    caller="CoupledPrior.from_blocks",
-                    error=ControlBlockError,
-                )
+                check_positive(std, f"std[{name}]", error=ControlBlockError)
                 # Σ_b = diag(σ²)
                 blocks.append(jnp.square(std))
             elif entry.shape == (size, size):
@@ -611,8 +606,8 @@ class CoupledResult:
             >>> bool(jnp.allclose(rate.emission_rate, 0.35))
             True
         """
-        require_positive("speed", speed, caller="with_wind")
-        require_positive("speed_std", speed_std, caller="with_wind", allow_zero=True)
+        check_positive(speed, "speed", error=ParameterError)
+        check_positive(speed_std, "speed_std", allow_zero=True, error=ParameterError)
         if self.line_density is None or self.line_density_std is None:
             raise PayloadError(
                 "CoupledResult.with_wind: this result retrieved Q, not the line "

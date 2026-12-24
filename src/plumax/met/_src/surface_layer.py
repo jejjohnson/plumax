@@ -2,11 +2,9 @@
 
 Tier I's Monin–Obukhov dispersion, Tier II's Hanna turbulence and Tier III's
 eddy diffusivity all need the friction velocity ``u*``, the Obukhov length
-``L`` and the convective velocity ``w*``. Everything here is
-``jit``/``grad``/``vmap``-safe: the coupled ``u*``–``L`` system is solved by a
-fixed number of fixed-point iterations, and every branch is evaluated on a
-clipped argument so the unused side of a ``where`` never produces NaN
-gradients.
+``L`` and the convective velocity ``w*``. The similarity functions and the
+coupled ``u*``–``L`` solve are :mod:`geophysix.surface_layer`'s; this module reads
+the lowest level of a :class:`~plumax.met.field.MetField` for them.
 """
 
 from __future__ import annotations
@@ -15,14 +13,20 @@ import dataclasses
 from typing import Any
 
 import equinox as eqx
-import jax
 import jax.numpy as jnp
-import numpy as np
+from geophysix.surface_layer import (
+    convective_velocity,
+    friction_velocity as friction_velocity,
+    heat_correction,
+    heat_gradient,
+    momentum_correction,
+    momentum_gradient,
+    surface_layer_scales,
+)
 from geophysix.thermo import dry_air_density
 from gridax import avg_x_bwd_2d, avg_y_bwd_2d
 from jaxtyping import Array, Float
-from pipekit_array.arrays import check_values, safe_sqrt
-from pipekit_ops import is_concrete
+from pipekit_array.arrays import check_positive, safe_sqrt
 
 from plumax._src.constants import (
     CP_DRY as CP_DRY,
@@ -35,190 +39,69 @@ from plumax._src.errors import ParameterError, PlumaxError
 from plumax.met.field import MetField
 
 
-#: Floor on ``u*`` [m s⁻¹] where it divides ``1/L``, so calm columns stay finite.
+#: Floor on ``u*`` [m s⁻¹] that geophysix applies where it divides ``1/L``, so calm
+#: columns stay finite.
 U_STAR_FLOOR = 1.0e-3
-
-
-def _unstable_root(zeta: Float[Array, "*shape"]) -> Float[Array, "*shape"]:
-    # x = (1 − 16 ζ⁻)^{1/4},  ζ⁻ = min(ζ, 0), so ζ ≥ 0 gives x = 1
-    unstable_part = jnp.minimum(zeta, 0.0)
-    return (1.0 - 16.0 * unstable_part) ** 0.25
 
 
 def phi_m(zeta: Float[Array, "*shape"]) -> Float[Array, "*shape"]:
     """Dimensionless wind shear φ_m(ζ) = (κ z / u*) ∂U/∂z.
 
-    φ_m = (1 − 16ζ)^{−1/4} for ζ < 0,  1 + 5ζ for ζ ≥ 0  (Businger–Dyer).
+    φ_m = (1 − 16ζ)^{−1/4} for ζ < 0,  1 + 5ζ for ζ ≥ 0  (Businger–Dyer), from
+    :func:`geophysix.surface_layer.momentum_gradient`.
 
     Args:
         zeta: Stability parameter ζ = z / L.
 
     Returns:
         φ_m at each ζ.
-
-    Examples:
-        Neutral, unstable and stable:
-
-        >>> import jax.numpy as jnp
-        >>> values = phi_m(jnp.array([0.0, -1.0, 0.2]))
-        >>> bool(jnp.allclose(values, jnp.array([1.0, 17.0**-0.25, 2.0])))
-        True
-
-        Works under ``jit`` and keeps the input's dtype:
-
-        >>> import jax
-        >>> jax.jit(phi_m)(jnp.zeros(3, dtype=jnp.float32)).dtype
-        dtype('float32')
-
-    References:
-        Dyer (1974), Boundary-Layer Meteorology 7, 363–372.
     """
-    stable_part = jnp.maximum(zeta, 0.0)
-    # (1 − 16ζ)^{−1/4}
-    unstable = 1.0 / _unstable_root(zeta)
-    # 1 + 5ζ
-    stable = 1.0 + 5.0 * stable_part
-    return jnp.where(zeta < 0.0, unstable, stable)
+    return momentum_gradient(zeta)
 
 
 def phi_h(zeta: Float[Array, "*shape"]) -> Float[Array, "*shape"]:
     """Dimensionless temperature gradient φ_h(ζ).
 
-    φ_h = (1 − 16ζ)^{−1/2} for ζ < 0,  1 + 5ζ for ζ ≥ 0  (Businger–Dyer).
+    φ_h = (1 − 16ζ)^{−1/2} for ζ < 0,  1 + 5ζ for ζ ≥ 0  (Businger–Dyer), from
+    :func:`geophysix.surface_layer.heat_gradient`.
 
     Args:
         zeta: Stability parameter ζ = z / L.
 
     Returns:
         φ_h at each ζ.
-
-    Examples:
-        Neutral, unstable and stable:
-
-        >>> import jax.numpy as jnp
-        >>> values = phi_h(jnp.array([0.0, -1.0, 0.2]))
-        >>> bool(jnp.allclose(values, jnp.array([1.0, 17.0**-0.5, 2.0])))
-        True
     """
-    stable_part = jnp.maximum(zeta, 0.0)
-    # (1 − 16ζ)^{−1/2} = x⁻²
-    unstable = 1.0 / _unstable_root(zeta) ** 2
-    # 1 + 5ζ
-    stable = 1.0 + 5.0 * stable_part
-    return jnp.where(zeta < 0.0, unstable, stable)
+    return heat_gradient(zeta)
 
 
 def psi_m(zeta: Float[Array, "*shape"]) -> Float[Array, "*shape"]:
     """Integrated momentum stability correction ψ_m(ζ), zero at neutral.
 
-    ψ_m = 2 ln((1+x)/2) + ln((1+x²)/2) − 2 atan x + π/2 for ζ < 0 (x as in
-    φ_m), and −5ζ for ζ ≥ 0. It satisfies φ_m = 1 − ζ dψ_m/dζ.
+    φ_m = 1 − ζ dψ_m/dζ, and ψ_m = −5ζ for ζ ≥ 0, from
+    :func:`geophysix.surface_layer.momentum_correction`.
 
     Args:
         zeta: Stability parameter ζ = z / L.
 
     Returns:
         ψ_m at each ζ.
-
-    Examples:
-        Zero at neutral, −5ζ when stable, and φ_m = 1 − ζ ψ_m′ when unstable:
-
-        >>> import jax
-        >>> import jax.numpy as jnp
-        >>> bool(jnp.allclose(psi_m(jnp.array([0.0, 0.2])), jnp.array([0.0, -1.0])))
-        True
-        >>> zeta = jnp.array(-1.0)
-        >>> bool(jnp.isclose(phi_m(zeta), 1.0 - zeta * jax.grad(psi_m)(zeta)))
-        True
-
-    References:
-        Paulson (1970), Journal of Applied Meteorology 9, 857–861.
     """
-    root = _unstable_root(zeta)
-    stable_part = jnp.maximum(zeta, 0.0)
-    # 2 ln((1 + x)/2)
-    first = 2.0 * jnp.log((1.0 + root) / 2.0)
-    # ln((1 + x²)/2)
-    second = jnp.log((1.0 + root**2) / 2.0)
-    # −2 atan x + π/2
-    third = -2.0 * jnp.arctan(root) + jnp.pi / 2.0
-    unstable = first + second + third
-    # −5ζ
-    stable = -5.0 * stable_part
-    return jnp.where(zeta < 0.0, unstable, stable)
+    return momentum_correction(zeta)
 
 
 def psi_h(zeta: Float[Array, "*shape"]) -> Float[Array, "*shape"]:
     """Integrated heat stability correction ψ_h(ζ), zero at neutral.
 
-    ψ_h = 2 ln((1 + x²)/2) for ζ < 0,  −5ζ for ζ ≥ 0.
+    ψ_h = 2 ln((1 + (1 − 16ζ)^{1/2})/2) for ζ < 0,  −5ζ for ζ ≥ 0, from
+    :func:`geophysix.surface_layer.heat_correction`.
 
     Args:
         zeta: Stability parameter ζ = z / L.
 
     Returns:
         ψ_h at each ζ.
-
-    Examples:
-        Zero at neutral, −5ζ when stable, 2 ln((1 + √17)/2) at ζ = −1:
-
-        >>> import jax.numpy as jnp
-        >>> values = psi_h(jnp.array([0.0, -1.0, 0.2]))
-        >>> expected = jnp.array([0.0, 2.0 * jnp.log((1.0 + 17.0**0.5) / 2.0), -1.0])
-        >>> bool(jnp.allclose(values, expected))
-        True
     """
-    root = _unstable_root(zeta)
-    stable_part = jnp.maximum(zeta, 0.0)
-    # 2 ln((1 + x²)/2)
-    unstable = 2.0 * jnp.log((1.0 + root**2) / 2.0)
-    # −5ζ
-    stable = -5.0 * stable_part
-    return jnp.where(zeta < 0.0, unstable, stable)
-
-
-def friction_velocity(
-    wind_speed: Float[Array, "*#batch"],
-    z: float | Float[Array, "*#batch"],
-    z0: float | Float[Array, "*#batch"],
-    inverse_obukhov_length: Float[Array, "*#batch"],
-) -> Float[Array, " ..."]:
-    """Friction velocity from the stability-corrected log law.
-
-    u* = κ U / (ln(z/z₀) − ψ_m(z/L) + ψ_m(z₀/L)).
-
-    Args:
-        wind_speed: Wind speed U at height z [m s⁻¹].
-        z: Reference height above ground [m].
-        z0: Roughness length z₀ [m].
-        inverse_obukhov_length: 1/L [m⁻¹].
-
-    Returns:
-        u* [m s⁻¹].
-
-    Examples:
-        Neutral: the plain log law κU / ln(z/z₀):
-
-        >>> import jax.numpy as jnp
-        >>> u_star = friction_velocity(jnp.array(5.0), 10.0, 0.1, jnp.array(0.0))
-        >>> bool(jnp.isclose(u_star, 0.4 * 5.0 / jnp.log(100.0)))
-        True
-
-        Unstable air mixes more momentum down, so u* grows:
-
-        >>> unstable = friction_velocity(jnp.array(5.0), 10.0, 0.1, jnp.array(-0.05))
-        >>> bool(unstable > u_star)
-        True
-    """
-    # ln(z / z₀)
-    log_ratio = jnp.log(z / z0)
-    # ψ_m(z/L)
-    correction_top = psi_m(z * inverse_obukhov_length)
-    # ψ_m(z₀/L)
-    correction_bottom = psi_m(z0 * inverse_obukhov_length)
-    denominator = log_ratio - correction_top + correction_bottom
-    # u* = κ U / (…)
-    return KARMAN * wind_speed / denominator
+    return heat_correction(zeta)
 
 
 class SurfaceLayer(eqx.Module):
@@ -256,13 +139,14 @@ class MoninObukhov(eqx.Module):
     Algorithm:
         1. Take the lowest T-level (height z = Δz/2 above the grid's surface):
            wind speed from the neighbouring U- and V-points, T, p and ρ.
-        2. Start neutral (1/L = 0) and iterate u* ← log law, 1/L ← −b/u*³
-           ``n_iterations`` times, with u* floored at :data:`U_STAR_FLOOR`
-           where it divides.
+        2. Solve u* and 1/L together from neutral air, ``n_iterations`` times, by
+           :func:`geophysix.surface_layer.surface_layer_scales`.
         3. Evaluate w* where H > 0.
 
-    Calm and neutral gives u* = 0, 1/L = 0, w* = 0. Very stable cases
-    (z/L ≳ 1) converge slowly; check the residual there.
+    Calm and neutral gives u* = 0, 1/L = 0, w* = 0. In light wind the two equations
+    have no solution past a downward heat flux of a few W m⁻²; there the result is
+    the state at that limit, u* = κU / (1.5 ln(z/z₀)) and
+    1/L = ln(z/z₀) / (10 (z − z₀)).
 
     Attributes:
         n_iterations: Fixed-point iterations of the u*–L system (≥ 1).
@@ -326,10 +210,7 @@ class MoninObukhov(eqx.Module):
         sensible_heat_flux: float | Float[Array, "*#columns"],
     ) -> SurfaceLayer:
         z0 = jnp.asarray(z0, dtype=field.u.dtype)
-        xp = np if is_concrete(z0) else jnp
-        # bad = ¬(z₀ > 0), so NaN fails
-        bad = ~xp.all(xp.asarray(z0) > 0.0)
-        z0 = check_values(z0, bad, "z0 must be positive", error=ParameterError)
+        z0 = check_positive(z0, "z0", error=ParameterError)
 
         # --- lowest level ---
         # z = Δz / 2 above the grid's surface
@@ -354,39 +235,21 @@ class MoninObukhov(eqx.Module):
         heat_flux = jnp.broadcast_to(
             jnp.asarray(sensible_heat_flux, dtype=wind_speed.dtype), wind_speed.shape
         )
-        # b = κ g H / (ρ c_p T)
-        buoyancy = KARMAN * GRAVITY * heat_flux / (density * CP_DRY * temperature)
 
-        # --- u*–L fixed point ---
-        def step(_, carry):
-            _, inverse_length = carry
-            u_star = friction_velocity(wind_speed, reference_height, z0, inverse_length)
-            # 1/L = −b / max(u*, u*_min)³
-            floored_cube = jnp.maximum(u_star, U_STAR_FLOOR) ** 3
-            return u_star, -buoyancy / floored_cube
-
-        neutral = jnp.zeros_like(wind_speed)
-        initial = (
-            friction_velocity(wind_speed, reference_height, z0, neutral),
-            neutral,
+        # --- scales ---
+        # u* and 1/L together; past the stable limit, the state at the limit
+        u_star, inverse_length = surface_layer_scales(
+            wind_speed,
+            reference_height,
+            z0,
+            heat_flux,
+            temperature,
+            density,
+            stable_limit="cap",
+            n_iterations=self.n_iterations,
         )
-        _, inverse_length = jax.lax.fori_loop(0, self.n_iterations, step, initial)
-        u_star = friction_velocity(wind_speed, reference_height, z0, inverse_length)
-
-        # --- convective velocity ---
-        # g H⁺ h / (ρ c_p T)
-        convective_cube = (
-            GRAVITY
-            * jnp.maximum(heat_flux, 0.0)
-            * field.pbl_height
-            / (density * CP_DRY * temperature)
-        )
-        # cbrt has an infinite slope at 0: evaluate it only where H > 0 so the
-        # stable/neutral side of the `where` keeps finite gradients
-        is_convective = convective_cube > 0.0
-        safe_cube = jnp.where(is_convective, convective_cube, 1.0)
-        # w* = (…)^{1/3}
-        w_star = jnp.where(is_convective, jnp.cbrt(safe_cube), 0.0)
+        # w* = (g H h / (ρ c_p T))^{1/3} for H > 0
+        w_star = convective_velocity(heat_flux, field.pbl_height, temperature, density)
         return SurfaceLayer(
             u_star=u_star, inverse_obukhov_length=inverse_length, w_star=w_star
         )

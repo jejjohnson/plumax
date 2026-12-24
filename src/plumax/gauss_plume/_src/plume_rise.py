@@ -40,11 +40,10 @@ from __future__ import annotations
 import equinox as eqx
 import jax.numpy as jnp
 from jaxtyping import Array, Float
-from pipekit_array.arrays import safe_power
+from pipekit_array.arrays import check_positive, safe_power
 
 from plumax._src.constants import GRAVITY
 from plumax._src.errors import ParameterError
-from plumax._src.tracing import require_positive
 
 
 #: Default potential-temperature gradient ∂θ/∂z [K m⁻¹] of the stable classes
@@ -144,10 +143,14 @@ class BriggsPlumeRise(eqx.Module):
             raise ParameterError(
                 f"stability_class must be one of A-F, got {self.stability_class!r}"
             )
-        require_positive("exit_velocity", self.exit_velocity, allow_zero=True)
-        require_positive("exit_temperature", self.exit_temperature)
-        require_positive("stack_diameter", self.stack_diameter)
-        require_positive("ambient_temperature", self.ambient_temperature)
+        check_positive(
+            self.exit_velocity, "exit_velocity", allow_zero=True, error=ParameterError
+        )
+        check_positive(self.exit_temperature, "exit_temperature", error=ParameterError)
+        check_positive(self.stack_diameter, "stack_diameter", error=ParameterError)
+        check_positive(
+            self.ambient_temperature, "ambient_temperature", error=ParameterError
+        )
 
     @property
     def is_stable(self) -> bool:

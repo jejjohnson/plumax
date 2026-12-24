@@ -35,11 +35,12 @@ import numpyro
 import numpyro.distributions as dist
 from jax.typing import ArrayLike
 from jaxtyping import Float
+from pipekit_array.arrays import check_positive
 
 from plumax._src.checks import check_observations
+from plumax._src.errors import ParameterError
 from plumax._src.nuts import run_nuts
 from plumax._src.scalar_emission import EmpiricalEmission, LognormalEmission
-from plumax._src.tracing import require_positive
 from plumax._src.wind import wind_components
 from plumax.gauss_plume._src.dispersion import check_stability, stacked_params
 from plumax.gauss_plume.dispersion import (
@@ -317,18 +318,16 @@ def infer_emission_rate(
         On invalid stability class, non-positive wind speed, shape mismatches
         between ``observations`` and ``observation_coords``, or empty data.
     """
-    require_positive("wind_speed", wind_speed, caller="infer_emission_rate")
+    check_positive(wind_speed, "wind_speed", error=ParameterError)
     if not infer_stability:
         check_stability(stability_class, caller="infer_emission_rate")
     obs, coords = check_observations(
         "infer_emission_rate", observations, observation_coords
     )
-    require_positive("prior_mean", prior_mean, caller="infer_emission_rate")
-    require_positive("prior_std", prior_std, caller="infer_emission_rate")
-    require_positive("obs_noise_std", obs_noise_std, caller="infer_emission_rate")
-    require_positive(
-        "background_prior_std", background_prior_std, caller="infer_emission_rate"
-    )
+    check_positive(prior_mean, "prior_mean", error=ParameterError)
+    check_positive(prior_std, "prior_std", error=ParameterError)
+    check_positive(obs_noise_std, "obs_noise_std", error=ParameterError)
+    check_positive(background_prior_std, "background_prior_std", error=ParameterError)
 
     wind_east, wind_north = wind_components(wind_speed, wind_direction, xp=np)
     wind_u, wind_v = float(wind_east), float(wind_north)
@@ -635,7 +634,7 @@ def infer_multi_source(
         On a non-positive wind speed, an unknown stability class, mismatched
         shapes, non-positive prior or noise scales, or an invalid slot layout.
     """
-    require_positive("wind_speed", wind_speed, caller="infer_multi_source")
+    check_positive(wind_speed, "wind_speed", error=ParameterError)
     check_stability(stability_class, caller="infer_multi_source")
     obs, coords = check_observations(
         "infer_multi_source", observations, observation_coords
@@ -646,7 +645,7 @@ def infer_multi_source(
         ("obs_noise_std", obs_noise_std),
         ("background_prior_std", background_prior_std),
     ):
-        require_positive(name, value, caller="infer_multi_source")
+        check_positive(value, name, error=ParameterError)
     _check_multi_source_layout(k_max, candidate_locations, source_bounds, prior_active)
 
     wind_east, wind_north = wind_components(wind_speed, wind_direction, xp=np)

@@ -21,8 +21,9 @@ import einx
 import jax
 import jax.numpy as jnp
 import numpy as np
-from jaxtyping import Array, Float, Int
-from scipy.stats import kstest
+from diagnostix.skill import calibration_ranks, rank_uniformity
+from jaxtyping import Array, ArrayLike, Float, Int
+from scipy.stats import kstwo
 
 
 if TYPE_CHECKING:
@@ -34,20 +35,24 @@ class SBCResult:
     """Ranks of the true parameters among their posterior draws.
 
     Attributes:
-        ranks: r = #{s : θ⁽ˢ⁾ < θ*}, in 0…L, per simulation and parameter.
+        ranks: r = #{s : θ⁽ˢ⁾ < θ*}, whole numbers in 0…L, per simulation and
+            parameter; NaN where a draw or the truth is NaN.
         ks_pvalues: KS p-value of the ranks against uniform, per parameter.
         param_names: The parameters, in the order of the columns.
         n_draws: L, the posterior draws per fit.
     """
 
-    ranks: Int[Array, "sample param"] = field(repr=False)
+    ranks: Float[Array, "sample param"] = field(repr=False)
     ks_pvalues: Float[Array, " param"]
     param_names: tuple[str, ...]
     n_draws: int
 
 
 def rank_uniformity_pvalues(
-    ranks: Int[Array, "sample param"], n_draws: int, *, seed: int = 0
+    ranks: Float[ArrayLike, "sample param"] | Int[ArrayLike, "sample param"],
+    n_draws: int,
+    *,
+    seed: int = 0,
 ) -> Float[Array, " param"]:
     """KS p-value of SBC ranks against uniform, with ties broken at random.
 
@@ -74,11 +79,10 @@ def rank_uniformity_pvalues(
     """
     host_ranks = np.asarray(ranks, dtype=float)
     jitter = np.random.default_rng(seed).uniform(size=host_ranks.shape)
-    # u = (r + U) / (L + 1)
-    positions = (host_ranks + jitter) / (n_draws + 1)
-    by_param = einx.id("draw param -> param draw", positions)
-    pvalues = [kstest(column, "uniform").pvalue for column in by_param]
-    return jnp.asarray(pvalues)
+    # D of u = (r + U) / (L + 1), per parameter
+    distance = rank_uniformity(host_ranks, n_draws, jitter)
+    # P(D_n ≥ D) for uniform ranks
+    return jnp.asarray(kstwo.sf(distance.statistic, distance.n_cases))
 
 
 def run_sbc(
@@ -148,13 +152,15 @@ def run_sbc(
     draws_shape = jax.eval_shape(fit, fit_key, data_shape)
     num_draws = int(draws_shape[names[0]].shape[0])
 
-    def one(simulation_key: Array) -> Int[Array, " param"]:
+    def one(simulation_key: Array) -> Float[Array, " param"]:
         prior_key, data_key, fit_key = jax.random.split(simulation_key, 3)
         truth = prior_sample(prior_key)
         data = simulate(data_key, truth)
         draws = fit(fit_key, data)
         # r = #{s : θ⁽ˢ⁾ < θ*}
-        return jnp.stack([jnp.sum(draws[name] < truth[name]) for name in names])
+        return jnp.stack(
+            [calibration_ranks(draws[name], truth[name]) for name in names]
+        )
 
     ranks = jax.lax.map(one, jax.random.split(key, n_sims), batch_size=batch_size)
     return SBCResult(

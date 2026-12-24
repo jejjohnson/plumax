@@ -17,11 +17,10 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 from jaxtyping import Array, ArrayLike, Bool, Float
-from pipekit_array.arrays import check_values
+from pipekit_array.arrays import check_positive, check_values
 from pipekit_ops import is_concrete
 from radtrax import DegenerateInputError, ParameterError, ShapeError
 
-from plumax._src.tracing import require_positive
 from plumax.vetting._src.morphology import dilate, union_masks
 
 
@@ -97,9 +96,7 @@ def select_seeds(
     if k < 1:
         raise ParameterError(f"select_seeds: k must be >= 1, got {k}")
     cap_percentile = _check_percentile(cap_percentile)
-    require_positive(
-        "grow", grow, caller="select_seeds", allow_zero=True, error=ParameterError
-    )
+    check_positive(grow, "grow", allow_zero=True, error=ParameterError)
     mf = jnp.asarray(mf)
     mask = jnp.asarray(mask, dtype=bool)
     _check_image("select_seeds", mf, mask, "mask")
@@ -184,9 +181,7 @@ def background_pool(
          [0 0 0 0 0 0]
          [0 0 0 0 0 0]]
     """
-    require_positive(
-        "box", box, caller="background_pool", allow_zero=True, error=ParameterError
-    )
+    check_positive(box, "box", allow_zero=True, error=ParameterError)
     mf = jnp.asarray(mf)
     seeds = jnp.asarray(seeds, dtype=bool)
     _check_image("background_pool", mf, seeds, "seeds")

@@ -231,7 +231,7 @@ def test_simulate_puff_rejects_negative_scalar_emission_rate():
     from plumax.gauss_puff import simulate_puff
 
     time_array = np.linspace(0, 10, 5, dtype=np.float32)
-    with pytest.raises(ValueError, match=r"`emission_rate` must be ≥ 0"):
+    with pytest.raises(ValueError, match=r"'emission_rate' must be ≥ 0"):
         simulate_puff(
             emission_rate=-0.01,
             source_location=(0.0, 0.0, 2.0),
@@ -250,7 +250,7 @@ def test_infer_emission_rate_rejects_bad_prior_mean():
     obs = np.array([1e-6, 2e-6])
     coords = (np.array([200.0, 400.0]), np.zeros(2), np.ones(2))
     times = np.array([10.0, 20.0])
-    with pytest.raises(ValueError, match=r"`prior_mean` must be > 0"):
+    with pytest.raises(ValueError, match=r"'prior_mean' must be > 0"):
         infer_emission_rate(
             observations=obs,
             observation_coords=coords,

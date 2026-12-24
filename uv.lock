@@ -20,21 +20,21 @@ resolution-markers = [
 overrides = [
     { name = "argminax", git = "https://github.com/jejjohnson/argminax?rev=v0.1.1" },
     { name = "diagnostix", git = "https://github.com/jejjohnson/diagnostix?tag=v0.0.12" },
-    { name = "functax", git = "https://github.com/jejjohnson/functax?tag=v0.0.18" },
+    { name = "functax", git = "https://github.com/jejjohnson/functax?tag=v0.0.21" },
     { name = "gaussx", git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx&rev=gaussx-v0.10.0" },
     { name = "gaussx-infer", git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx-infer&rev=gaussx-v0.10.0" },
     { name = "gaussx-linalg", git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx-linalg&rev=gaussx-v0.10.0" },
     { name = "gaussx-sketch", git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx-sketch&rev=gaussx-v0.10.0" },
     { name = "geonnax", git = "https://github.com/jejjohnson/geonnax?tag=v0.0.10" },
-    { name = "geophysix", git = "https://github.com/jejjohnson/geophysix?tag=v0.0.12" },
-    { name = "gridax", extras = ["jax", "pipekit"], git = "https://github.com/jejjohnson/gridax?subdirectory=packages%2Fgridax&tag=gridax-v0.4.4" },
-    { name = "integrix", git = "https://github.com/jejjohnson/integrix?tag=v0.0.17" },
-    { name = "pipekit-array", extras = ["compat", "numpy", "xarray"], git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-array&tag=pipekit-ops-v0.4.3" },
-    { name = "pipekit-cycle", git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-cycle&tag=pipekit-ops-v0.4.3" },
-    { name = "pipekit-experiment", git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-experiment&tag=pipekit-ops-v0.4.3" },
-    { name = "pipekit-jax", git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-jax&tag=pipekit-ops-v0.4.3" },
-    { name = "pipekit-ops", git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-ops&tag=pipekit-ops-v0.4.3" },
-    { name = "pipekit-train", extras = ["equinox", "cache"], git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-train&tag=pipekit-ops-v0.4.3" },
+    { name = "geophysix", git = "https://github.com/jejjohnson/geophysix?tag=v0.0.15" },
+    { name = "gridax", extras = ["jax", "pipekit"], git = "https://github.com/jejjohnson/gridax?subdirectory=packages%2Fgridax&tag=gridax-v0.4.9" },
+    { name = "integrix", git = "https://github.com/jejjohnson/integrix?tag=v0.0.19" },
+    { name = "pipekit-array", extras = ["compat", "numpy", "xarray"], git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-array&tag=pipekit-array-v0.3.7" },
+    { name = "pipekit-cycle", git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-cycle&tag=pipekit-array-v0.3.7" },
+    { name = "pipekit-experiment", git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-experiment&tag=pipekit-array-v0.3.7" },
+    { name = "pipekit-jax", git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-jax&tag=pipekit-array-v0.3.7" },
+    { name = "pipekit-ops", git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-ops&tag=pipekit-array-v0.3.7" },
+    { name = "pipekit-train", extras = ["equinox", "cache"], git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-train&tag=pipekit-array-v0.3.7" },
     { name = "radiomax", git = "https://github.com/jejjohnson/radiomax?rev=v0.0.16" },
     { name = "spectraldiffx", git = "https://github.com/jejjohnson/spectraldiffx.git?rev=0.1.2" },
     { name = "vardax", git = "https://github.com/jejjohnson/vardax?tag=v0.3.10" },
@@ -1179,8 +1179,8 @@ wheels = [
 
 [[package]]
 name = "functax"
-version = "0.0.18"
-source = { git = "https://github.com/jejjohnson/functax?tag=v0.0.18#ea7f2bf563382c8329a97612b9e3e54f8f7b71c0" }
+version = "0.0.21"
+source = { git = "https://github.com/jejjohnson/functax?tag=v0.0.21#475ae4ca282b73ee3e70ab6a0a6ef7590a2e97fe" }
 dependencies = [
     { name = "numpy" },
 ]
@@ -1310,8 +1310,8 @@ wheels = [
 
 [[package]]
 name = "geophysix"
-version = "0.0.12"
-source = { git = "https://github.com/jejjohnson/geophysix?tag=v0.0.12#fd978d0b1c163fe0af0cac6cad4f3ae6cb8cbeda" }
+version = "0.0.15"
+source = { git = "https://github.com/jejjohnson/geophysix?tag=v0.0.15#4ca88f3fa56b04cdb4445a38adea5cf64da8a0f1" }
 dependencies = [
     { name = "numpy" },
     { name = "pipekit-array", extra = ["compat", "numpy", "xarray"] },
@@ -1537,8 +1537,8 @@ grpc = [
 
 [[package]]
 name = "gridax"
-version = "0.4.4"
-source = { git = "https://github.com/jejjohnson/gridax?subdirectory=packages%2Fgridax&tag=gridax-v0.4.4#83c8b27c3db87ec0c2814ed51fa38545c775f914" }
+version = "0.4.9"
+source = { git = "https://github.com/jejjohnson/gridax?subdirectory=packages%2Fgridax&tag=gridax-v0.4.9#b70296fa52aafee8db2fff5e90ff1c578c497bb5" }
 dependencies = [
     { name = "geophysix" },
     { name = "jaxtyping" },
@@ -1551,7 +1551,7 @@ dependencies = [
 [package.optional-dependencies]
 jax = [
     { name = "equinox" },
-    { name = "gaussx" },
+    { name = "gaussx-linalg" },
     { name = "jax" },
     { name = "jaxlib" },
     { name = "lineax" },
@@ -1559,7 +1559,7 @@ jax = [
 ]
 pipekit = [
     { name = "equinox" },
-    { name = "gaussx" },
+    { name = "gaussx-linalg" },
     { name = "integrix" },
     { name = "jax" },
     { name = "jaxlib" },
@@ -1800,14 +1800,14 @@ wheels = [
 
 [[package]]
 name = "integrix"
-version = "0.0.17"
-source = { git = "https://github.com/jejjohnson/integrix?tag=v0.0.17#c035e9d08e7af0c1328f722abf245e967e9d2245" }
+version = "0.0.19"
+source = { git = "https://github.com/jejjohnson/integrix?tag=v0.0.19#62f1758bc5ab9f7f8f9f38ebbfd72691d3435c22" }
 dependencies = [
     { name = "diffrax" },
     { name = "einx" },
     { name = "equinox" },
     { name = "functax" },
-    { name = "gaussx" },
+    { name = "gaussx-infer" },
     { name = "jax" },
     { name = "jaxlib" },
     { name = "jaxtyping" },
@@ -3362,8 +3362,8 @@ wheels = [
 
 [[package]]
 name = "pipekit-array"
-version = "0.3.5"
-source = { git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-array&tag=pipekit-ops-v0.4.3#a19f7ffc12a44473bb54b7d6625da82f274a2403" }
+version = "0.3.7"
+source = { git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-array&tag=pipekit-array-v0.3.7#135a9806a5c1573696d7e42aaecfaea5d408a38f" }
 dependencies = [
     { name = "pipekit-ops" },
 ]
@@ -3382,7 +3382,7 @@ xarray = [
 [[package]]
 name = "pipekit-cycle"
 version = "0.3.2"
-source = { git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-cycle&tag=pipekit-ops-v0.4.3#a19f7ffc12a44473bb54b7d6625da82f274a2403" }
+source = { git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-cycle&tag=pipekit-array-v0.3.7#135a9806a5c1573696d7e42aaecfaea5d408a38f" }
 dependencies = [
     { name = "pipekit-ops" },
 ]
@@ -3390,15 +3390,15 @@ dependencies = [
 [[package]]
 name = "pipekit-experiment"
 version = "0.2.4"
-source = { git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-experiment&tag=pipekit-ops-v0.4.3#a19f7ffc12a44473bb54b7d6625da82f274a2403" }
+source = { git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-experiment&tag=pipekit-array-v0.3.7#135a9806a5c1573696d7e42aaecfaea5d408a38f" }
 dependencies = [
     { name = "pipekit-ops" },
 ]
 
 [[package]]
 name = "pipekit-jax"
-version = "0.4.2"
-source = { git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-jax&tag=pipekit-ops-v0.4.3#a19f7ffc12a44473bb54b7d6625da82f274a2403" }
+version = "0.4.3"
+source = { git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-jax&tag=pipekit-array-v0.3.7#135a9806a5c1573696d7e42aaecfaea5d408a38f" }
 dependencies = [
     { name = "equinox" },
     { name = "jax" },
@@ -3409,13 +3409,13 @@ dependencies = [
 
 [[package]]
 name = "pipekit-ops"
-version = "0.4.3"
-source = { git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-ops&tag=pipekit-ops-v0.4.3#a19f7ffc12a44473bb54b7d6625da82f274a2403" }
+version = "0.4.4"
+source = { git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-ops&tag=pipekit-array-v0.3.7#135a9806a5c1573696d7e42aaecfaea5d408a38f" }
 
 [[package]]
 name = "pipekit-train"
-version = "0.5.0"
-source = { git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-train&tag=pipekit-ops-v0.4.3#a19f7ffc12a44473bb54b7d6625da82f274a2403" }
+version = "0.5.1"
+source = { git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-train&tag=pipekit-array-v0.3.7#135a9806a5c1573696d7e42aaecfaea5d408a38f" }
 dependencies = [
     { name = "pipekit-experiment" },
     { name = "pipekit-ops" },
@@ -3567,15 +3567,15 @@ requires-dist = [
     { name = "diffrax", specifier = ">=0.6" },
     { name = "einx", specifier = ">=0.4" },
     { name = "equinox", specifier = ">=0.11" },
-    { name = "functax", git = "https://github.com/jejjohnson/functax?tag=v0.0.18" },
-    { name = "functax", marker = "extra == 'geo'", git = "https://github.com/jejjohnson/functax?tag=v0.0.18" },
+    { name = "functax", git = "https://github.com/jejjohnson/functax?tag=v0.0.21" },
+    { name = "functax", marker = "extra == 'geo'", git = "https://github.com/jejjohnson/functax?tag=v0.0.21" },
     { name = "gaussx-infer", git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx-infer&rev=gaussx-v0.10.0" },
     { name = "gaussx-linalg", git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx-linalg&rev=gaussx-v0.10.0" },
-    { name = "geophysix", git = "https://github.com/jejjohnson/geophysix?tag=v0.0.12" },
+    { name = "geophysix", git = "https://github.com/jejjohnson/geophysix?tag=v0.0.15" },
     { name = "georeader-spaceml", marker = "extra == 'geo'", specifier = ">=2.4.1" },
     { name = "geotoolz-ops", extras = ["morph"], marker = "extra == 'geo'", git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fgeotoolz-ops&tag=geotoolz-ops-v0.20.1" },
-    { name = "gridax", git = "https://github.com/jejjohnson/gridax?subdirectory=packages%2Fgridax&tag=gridax-v0.4.4" },
-    { name = "integrix", git = "https://github.com/jejjohnson/integrix?tag=v0.0.17" },
+    { name = "gridax", git = "https://github.com/jejjohnson/gridax?subdirectory=packages%2Fgridax&tag=gridax-v0.4.9" },
+    { name = "integrix", git = "https://github.com/jejjohnson/integrix?tag=v0.0.19" },
     { name = "ipython", marker = "extra == 'notebooks'" },
     { name = "jax", specifier = ">=0.10" },
     { name = "jaxlib", specifier = ">=0.10" },
@@ -3586,11 +3586,11 @@ requires-dist = [
     { name = "numpyro", marker = "extra == 'inference'", specifier = ">=0.21" },
     { name = "numpyro", marker = "extra == 'population'", specifier = ">=0.21" },
     { name = "optimistix", specifier = ">=0.0.10" },
-    { name = "pipekit-array", git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-array&tag=pipekit-ops-v0.4.3" },
-    { name = "pipekit-ops", git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-ops&tag=pipekit-ops-v0.4.3" },
-    { name = "pipekit-train", extras = ["equinox", "cache"], marker = "extra == 'emulate'", git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-train&tag=pipekit-ops-v0.4.3" },
+    { name = "pipekit-array", git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-array&tag=pipekit-array-v0.3.7" },
+    { name = "pipekit-ops", git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-ops&tag=pipekit-array-v0.3.7" },
+    { name = "pipekit-train", extras = ["equinox", "cache"], marker = "extra == 'emulate'", git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-train&tag=pipekit-array-v0.3.7" },
     { name = "pyproj", marker = "extra == 'io'" },
-    { name = "pyrox-xtreme", marker = "extra == 'population'", git = "https://github.com/jejjohnson/pyrox?subdirectory=packages%2Fpyrox-xtreme&tag=pyrox-xtreme-v0.0.5" },
+    { name = "pyrox-xtreme", marker = "extra == 'population'", git = "https://github.com/jejjohnson/pyrox?subdirectory=packages%2Fpyrox-xtreme&tag=pyrox-xtreme-v0.0.6" },
     { name = "pyyaml", marker = "extra == 'population'", specifier = ">=6" },
     { name = "radtrax", git = "https://github.com/jejjohnson/radtrax?tag=v0.2.4" },
     { name = "scikit-learn", marker = "extra == 'geo'", specifier = ">=1.4" },
@@ -3600,7 +3600,7 @@ requires-dist = [
     { name = "sesmax-experiment", git = "https://github.com/jejjohnson/sesmax?subdirectory=packages%2Fsesmax-experiment&tag=sesmax-core-v0.4.0" },
     { name = "sesmax-param", git = "https://github.com/jejjohnson/sesmax?subdirectory=packages%2Fsesmax-param&tag=sesmax-core-v0.4.0" },
     { name = "tqdm", marker = "extra == 'geo'", specifier = ">=4" },
-    { name = "tracerax", git = "https://github.com/jejjohnson/tracerax?tag=v0.2.0" },
+    { name = "tracerax", git = "https://github.com/jejjohnson/tracerax?tag=v0.2.2" },
     { name = "typing-extensions", marker = "extra == 'geo'", specifier = ">=4" },
     { name = "vardax", marker = "extra == 'assim'", git = "https://github.com/jejjohnson/vardax?tag=v0.3.10" },
     { name = "xarray" },
@@ -3619,11 +3619,11 @@ dev = [
     { name = "hypothesis", specifier = ">=6.100" },
     { name = "loguru", specifier = ">=0.7.3" },
     { name = "numpyro", specifier = ">=0.21" },
-    { name = "pipekit-cycle", git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-cycle&tag=pipekit-ops-v0.4.3" },
-    { name = "pipekit-train", extras = ["equinox", "cache"], git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-train&tag=pipekit-ops-v0.4.3" },
+    { name = "pipekit-cycle", git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-cycle&tag=pipekit-array-v0.3.7" },
+    { name = "pipekit-train", extras = ["equinox", "cache"], git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-train&tag=pipekit-array-v0.3.7" },
     { name = "poethepoet", specifier = ">=0.49.0" },
     { name = "pre-commit", specifier = ">=4.5.1" },
-    { name = "pyrox-xtreme", git = "https://github.com/jejjohnson/pyrox?subdirectory=packages%2Fpyrox-xtreme&tag=pyrox-xtreme-v0.0.5" },
+    { name = "pyrox-xtreme", git = "https://github.com/jejjohnson/pyrox?subdirectory=packages%2Fpyrox-xtreme&tag=pyrox-xtreme-v0.0.6" },
     { name = "pytest", specifier = ">=9.0.3" },
     { name = "pytest-cov", specifier = ">=7.1.0" },
     { name = "pytest-xdist", specifier = ">=3.5" },
@@ -4047,8 +4047,8 @@ wheels = [
 
 [[package]]
 name = "pyrox-xtreme"
-version = "0.0.5"
-source = { git = "https://github.com/jejjohnson/pyrox?subdirectory=packages%2Fpyrox-xtreme&tag=pyrox-xtreme-v0.0.5#1a0fe2c9fc828e21ab04b2553a095fa62db86a28" }
+version = "0.0.6"
+source = { git = "https://github.com/jejjohnson/pyrox?subdirectory=packages%2Fpyrox-xtreme&tag=pyrox-xtreme-v0.0.6#29ac916eef69fe9cb148e5cf9f2ebdcc69e3d188" }
 dependencies = [
     { name = "einops" },
     { name = "equinox" },
@@ -5195,8 +5195,8 @@ wheels = [
 
 [[package]]
 name = "tracerax"
-version = "0.2.0"
-source = { git = "https://github.com/jejjohnson/tracerax?tag=v0.2.0#102c6ded6f72d2dcd3cab9b6313ace710c1743dd" }
+version = "0.2.2"
+source = { git = "https://github.com/jejjohnson/tracerax?tag=v0.2.2#20884d4f72fa1a94663517dbee102804b74f462f" }
 dependencies = [
     { name = "diffrax" },
     { name = "einx" },
@@ -5207,6 +5207,7 @@ dependencies = [
     { name = "jax" },
     { name = "jaxtyping" },
     { name = "pipekit-array", extra = ["compat", "numpy", "xarray"] },
+    { name = "pipekit-ops" },
 ]
 
 [[package]]

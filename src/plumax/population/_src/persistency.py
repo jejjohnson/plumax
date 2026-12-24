@@ -30,14 +30,13 @@ import einx
 import equinox as eqx
 import jax
 import jax.numpy as jnp
-from functax import quad as functax_quad
-from integrix import rule as integrix_rule
 from jaxtyping import Array, ArrayLike, Bool, Float, PRNGKeyArray
 
 from plumax.population._src._pyrox_xtreme import require_pyrox_xtreme
 from plumax.population._src.fitting_iw import TMTPPPosterior
 from plumax.population._src.processes import (
     NODES_PER_DAY,
+    LogIntensity,
     _quadrature_points,
     expected_events,
     poisson_kernel,
@@ -233,41 +232,18 @@ def _weibull_residual_mean(inter_event: Any, age: Array) -> Float[Array, ""]:
     return jnp.where(x < _WEIBULL_ASYMPTOTIC_X, exact, asymptotic)
 
 
-def _survival_wait(
+def _mean_wait(
     kernel: Any, start: Array, *, n_cells: int, nodes_per_cell: int
 ) -> Float[Array, ""]:
-    # E[Δt | t] = ∫₀^∞ exp(−Λ(t, t + s)) ds on the log-spaced survival grid
-    # --- survival grid ---
-    log_spaced = jnp.geomspace(MIN_WAIT, MAX_WAIT, n_cells, dtype=start.dtype)
-    lags = einx.id("first, rest -> (first + rest)", jnp.zeros(1), log_spaced)
-
-    # --- compensator ---
-    # ΔΛₖ = ∫ λ(t + s) ds over cell k
-    increments = jax.vmap(
-        lambda low, high: expected_events(
-            kernel, start + low, start + high, num_points=nodes_per_cell
-        )
-    )(lags[:-1], lags[1:])
-    # Λ(t, t + sₖ) = Σ_{j ≤ k} ΔΛⱼ
-    cumulative = einx.id(
-        "first, rest -> (first + rest)", jnp.zeros(1), jnp.cumsum(increments)
+    # E[Δt | t] = ∫₀^∞ exp(−Λ(t, t + s)) ds
+    point_processes = require_pyrox_xtreme("plumax.population.persistency")
+    return point_processes.primitives.ipp_mean_residual_life(
+        start,
+        LogIntensity(kernel, n_integration_points=nodes_per_cell),
+        n_cells=n_cells,
+        min_wait=MIN_WAIT,
+        max_wait=MAX_WAIT,
     )
-
-    # --- survival ---
-    # S(sₖ) = exp(−Λ(t, t + sₖ))
-    survival = jnp.exp(-cumulative)
-    # ∫₀^{s_max} S(s) ds, trapezoid weights on the lags sₖ
-    lag_rule = functax_quad.trapezoid(lags)
-    body = integrix_rule.integrate(lag_rule, survival).value
-    # λ̄ over the last decade [s_max / 10, s_max]
-    last_decade = lags >= 0.1 * MAX_WAIT
-    decade_start = jnp.argmax(last_decade)
-    mean_rate = (cumulative[-1] - cumulative[decade_start]) / (
-        lags[-1] - lags[decade_start]
-    )
-    # ∫_{s_max}^∞ S ds ≈ S(s_max) / λ̄
-    tail = survival[-1] / mean_rate
-    return body + tail
 
 
 def expected_count(
@@ -354,7 +330,7 @@ def expected_wait_time(
     t: ArrayLike,
     *,
     n_cells: int = 2048,
-    nodes_per_cell: int = 9,
+    nodes_per_cell: int = 33,
     **theta: Any,
 ) -> Float[Array, ""]:
     """Expected wait until the next event, E[Δt | t] = ∫₀^∞ exp(−Λ(t, t + s)) ds.
@@ -367,12 +343,15 @@ def expected_wait_time(
            ``MAX_WAIT``, so the first cells resolve short waits and the last ones long
            waits at a fixed cost.
         2. Accumulate Λ(t, t + s) cell by cell with Simpson's rule.
-        3. Trapezoid the survival function S(s) = exp(−Λ(t, t + s)) over the grid.
+        3. Integrate the survival function S(s) = exp(−Λ(t, t + s)) over every cell as
+           if λ were constant in it.
         4. Close the tail beyond s_max with the mean rate λ̄ of the last decade,
            ∫ S ds ≈ S(s_max) / λ̄, which is exact for a constant rate.
 
-    Late cells outgrow a diurnal cycle, which is safe because S only has weight out
-    there when λ is small enough that the ripple in Λ is small too.
+    This is pyrox-xtreme's ``ipp_mean_residual_life``. Without a closed-form
+    compensator, the nodes of a cell must resolve a diurnal cycle at the lags where S
+    still has weight. A cell at lag s is about 1.1 % of s wide by default, so 33 nodes
+    do up to s ≈ 100 days; raise ``nodes_per_cell`` for a slower source.
 
     Args:
         intensity: A registry name or a kernel instance.
@@ -387,6 +366,7 @@ def expected_wait_time(
     Raises:
         ValueError: For a renewal or Hawkes process (see the ``conditional_``
             functions), or parameters with an instance.
+        ImportError: Without the ``population`` extra, unless the rate is constant.
 
     Examples:
         The memoryless wait of a constant rate:
@@ -409,7 +389,7 @@ def expected_wait_time(
     if isinstance(kernel, ConstantIntensity):
         # E[Δt] = 1 / λ₀
         return 1.0 / jnp.asarray(kernel.lambda_0, dtype=start.dtype)
-    return _survival_wait(kernel, start, n_cells=n_cells, nodes_per_cell=nodes_per_cell)
+    return _mean_wait(kernel, start, n_cells=n_cells, nodes_per_cell=nodes_per_cell)
 
 
 def conditional_occurrence_probability(
@@ -551,7 +531,7 @@ def conditional_wait_time(
             intensity.inter_event, start - intensity.last_event
         )
     # each cell's compensator is closed-form, so one node per cell end is enough
-    return _survival_wait(intensity, start, n_cells=n_cells, nodes_per_cell=3)
+    return _mean_wait(intensity, start, n_cells=n_cells, nodes_per_cell=3)
 
 
 def _is_none(leaf: Any) -> bool:

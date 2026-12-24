@@ -37,8 +37,9 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 from jax.typing import ArrayLike
+from pipekit_array.arrays import check_positive
 
-from plumax._src.tracing import require_positive
+from plumax._src.errors import ParameterError
 
 
 class Instrument(eqx.Module):
@@ -151,9 +152,7 @@ class Instrument(eqx.Module):
         # (every jnp op inside a trace is, even on concrete inputs) and a
         # host-bool conversion would raise. Guard on ``obs_variance`` itself, using the
         # shared ``_is_traced`` helper to match the inversion modules.
-        require_positive(
-            "obs_variance", obs_variance, caller=f"Instrument {self.name!r}"
-        )
+        check_positive(obs_variance, "obs_variance", error=ParameterError)
         if self.variance_inflation is not None:
             # R ← ρ R, the per-pixel variance inflation
             obs_variance = obs_variance * jnp.asarray(

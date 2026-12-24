@@ -16,9 +16,9 @@ import equinox as eqx
 import jax.numpy as jnp
 from jaxtyping import Array, Float
 from kernellib.functional import matern_kernel
+from pipekit_array.arrays import check_positive
 
 from plumax._src.errors import ParameterError
-from plumax._src.tracing import require_positive
 
 
 #: √3, the scale of the Matérn-3/2 kernel.
@@ -94,9 +94,9 @@ class CentrelinePrior(eqx.Module):
     jitter: float = 1e-8
 
     def __check_init__(self) -> None:
-        require_positive("length_scale", self.length_scale)
-        require_positive("amplitude", self.amplitude)
-        require_positive("jitter", self.jitter, allow_zero=True)
+        check_positive(self.length_scale, "length_scale", error=ParameterError)
+        check_positive(self.amplitude, "amplitude", error=ParameterError)
+        check_positive(self.jitter, "jitter", allow_zero=True, error=ParameterError)
         if self.kind not in _KINDS:
             raise ParameterError(
                 f"kind must be one of {list(_KINDS)}, got {self.kind!r}"

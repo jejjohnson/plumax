@@ -11,9 +11,9 @@ from __future__ import annotations
 import einx
 import numpy as np
 from jaxtyping import Float
+from pipekit_array.arrays import check_positive
 
 from plumax._src.errors import GridMismatchError, PlumaxError
-from plumax._src.tracing import require_positive
 
 
 def per_tile_background(
@@ -64,7 +64,7 @@ def per_tile_background(
             f"per_tile_background: receptors must be ({values.size}, 2); "
             f"got {positions.shape}"
         )
-    require_positive("tile_m", tile_m, caller="per_tile_background", error=PlumaxError)
+    check_positive(tile_m, "tile_m", error=PlumaxError)
     # a receptor is placed when both of its coordinates are finite
     placed = einx.all("obs c -> obs", np.isfinite(positions))
     if not placed.all():

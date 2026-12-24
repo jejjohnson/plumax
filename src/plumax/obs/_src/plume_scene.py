@@ -32,6 +32,7 @@ import jax.numpy as jnp
 import numpy as np
 import xarray as xr
 from jaxtyping import Array, Bool, Float, Int
+from pipekit_array.arrays import check_positive
 from pipekit_ops import import_optional
 
 from plumax._src.errors import (
@@ -43,7 +44,6 @@ from plumax._src.errors import (
     UnitsError,
 )
 from plumax._src.geometry import direction_from_centroid
-from plumax._src.tracing import require_positive
 from plumax.coupled import Instrument, QualityFlag
 from plumax.met._src.frames import LocalFrame
 from plumax.met._src.time import TimeAxis
@@ -215,7 +215,7 @@ def load_emit_plume_complex(
             )
             scene.instrument.averaging_kernel  # Aₙ, shape (N_Ωy,)
     """
-    require_positive("margin_px", margin_px, allow_zero=True)
+    check_positive(margin_px, "margin_px", allow_zero=True, error=ParameterError)
     if uncertainty_of not in ("truth", "score"):
         raise ParameterError(
             f"uncertainty_of must be 'truth' or 'score', got {uncertainty_of!r}"

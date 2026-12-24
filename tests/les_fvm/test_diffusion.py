@@ -87,12 +87,12 @@ def test_pg_eddy_diffusivity_positive_values():
 
 
 def test_pg_eddy_diffusivity_rejects_zero_wind_speed():
-    with pytest.raises(ValueError, match=r"`wind_speed` must be > 0"):
+    with pytest.raises(ValueError, match=r"'wind_speed' must be > 0"):
         pg_eddy_diffusivity(stability_class="C", wind_speed=0.0)
 
 
 def test_pg_eddy_diffusivity_rejects_zero_reference_distance():
-    with pytest.raises(ValueError, match=r"`reference_distance` must be > 0"):
+    with pytest.raises(ValueError, match=r"'reference_distance' must be > 0"):
         pg_eddy_diffusivity(stability_class="C", wind_speed=5.0, reference_distance=0.0)
 
 
@@ -424,7 +424,7 @@ def test_smagorinsky_gradient_matches_central_difference():
 
 def test_smagorinsky_rejects_a_non_positive_constant():
     grid = _smag_grid()
-    with pytest.raises(ValueError, match="`c_s` must be > 0"):
+    with pytest.raises(ValueError, match="'c_s' must be > 0"):
         smagorinsky_k_h(uniform_wind_field(grid), grid, c_s=0.0, t=0.0)
 
 

@@ -32,8 +32,9 @@ import equinox as eqx
 import jax
 import jax.numpy as jnp
 from jaxtyping import Array, Float
+from pipekit_array.arrays import check_positive
 
-from plumax._src.tracing import require_positive
+from plumax._src.errors import ParameterError
 
 
 # Below this magnitude a turbulent σ is treated as zero (deterministic limit).
@@ -68,14 +69,11 @@ class HomogeneousTurbulence(eqx.Module):
 
     def __check_init__(self) -> None:
         for name in ("sigma_u", "sigma_v", "sigma_w"):
-            require_positive(
-                name,
-                getattr(self, name),
-                caller="HomogeneousTurbulence",
-                allow_zero=True,
+            check_positive(
+                getattr(self, name), name, allow_zero=True, error=ParameterError
             )
         for name in ("tau_u", "tau_v", "tau_w"):
-            require_positive(name, getattr(self, name), caller="HomogeneousTurbulence")
+            check_positive(getattr(self, name), name, error=ParameterError)
 
     @classmethod
     def isotropic(cls, sigma: float, tau: float) -> HomogeneousTurbulence:
@@ -305,7 +303,7 @@ class HannaTurbulence(eqx.Module):
     coriolis_parameter: Parameter = DEFAULT_CORIOLIS_PARAMETER
 
     def __check_init__(self) -> None:
-        require_positive("z_floor", self.z_floor, caller="HannaTurbulence")
+        check_positive(self.z_floor, "z_floor", error=ParameterError)
 
     def at(self, z: jax.Array) -> tuple[jax.Array, jax.Array]:
         """Return ``(σ, τ_L)`` at height(s) ``z`` from the Hanna (1982) profiles.

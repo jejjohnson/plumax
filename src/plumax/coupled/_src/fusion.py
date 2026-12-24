@@ -39,9 +39,10 @@ import jax
 import jax.numpy as jnp
 import lineax as lx
 import numpy as np
+from pipekit_array.arrays import check_positive
 
+from plumax._src.errors import ParameterError
 from plumax._src.scalar_emission import GaussianEmission, require_prior, require_scalar
-from plumax._src.tracing import require_positive
 from plumax._src.vardax import PSD_TAGS, require_vardax
 from plumax.coupled.forward import CoupledForward
 from plumax.coupled.quality import (
@@ -365,8 +366,8 @@ def default_prior(
     Returns:
         ``(prior_mean, prior_covariance)`` ready for :func:`fuse_observations`.
     """
-    require_positive("emission_prior_std", emission_prior_std, caller="default_prior")
-    require_positive("bias_prior_std", bias_prior_std, caller="default_prior")
+    check_positive(emission_prior_std, "emission_prior_std", error=ParameterError)
+    check_positive(bias_prior_std, "bias_prior_std", error=ParameterError)
     mean = jnp.concatenate([jnp.array([emission_prior_mean]), jnp.zeros(n_instruments)])
     variances = np.concatenate(
         [[emission_prior_std**2], np.full(n_instruments, bias_prior_std**2)]
