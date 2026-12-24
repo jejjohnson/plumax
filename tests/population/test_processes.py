@@ -175,6 +175,15 @@ def test_padded_event_buffer_invariant():
         padded_event_buffer([5.5, 6.0], (5.0, 8.0), max_events=1)
 
 
+def test_padded_event_buffer_keeps_an_event_at_the_end_of_the_window():
+    # 0.2 + (0.9 − 0.2) rounds below 0.9
+    start, stop = 0.2, 0.9
+    assert start + (stop - start) < stop
+    event_times, mask = padded_event_buffer([stop, start], (start, stop))
+    assert event_times.tolist() == [0.0, stop - start]
+    assert mask.all()
+
+
 def test_make_process_rejects_renewal_and_bad_arguments():
     with pytest.raises(ValueError, match="renewal"):
         make_process(WeibullRenewalIntensity(scale=1.0, shape=2.0), (0.0, 1.0))

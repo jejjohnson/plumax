@@ -23,10 +23,11 @@ import einx
 import numpy as np
 from jax.typing import ArrayLike
 from jaxtyping import Float, Int
+from pipekit_array.arrays import check_positive
 from scipy import stats
 
+from plumax._src.errors import ParameterError
 from plumax._src.nuts import run_nuts
-from plumax._src.tracing import require_positive
 from plumax.population._src._pyrox_xtreme import require_pyrox_xtreme
 
 
@@ -150,8 +151,8 @@ def fit_poisson_rate(
         ValueError: If ``area`` or ``duration`` is non-positive (skipped
             for traced values).
     """
-    require_positive("area", area)
-    require_positive("duration", duration)
+    check_positive(area, "area", error=ParameterError)
+    check_positive(duration, "duration", error=ParameterError)
 
     num_events = catalog.n_events
     exposure = float(area) * float(duration)
@@ -272,7 +273,7 @@ def fit_inhomogeneous_intensity(
             f"quadrature_covariates, got {weights.shape} vs ({quad.shape[0]},)"
         )
         raise ValueError(msg)
-    require_positive("quadrature_weights", weights)
+    check_positive(weights, "quadrature_weights", error=ParameterError)
 
     import jax
     import numpyro

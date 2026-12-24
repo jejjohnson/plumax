@@ -24,8 +24,9 @@ import jax
 import jax.numpy as jnp
 from integrix import expect as integrix_expect
 from jaxtyping import Array, Float
+from pipekit_array.arrays import check_positive
 
-from plumax._src.tracing import require_positive
+from plumax._src.errors import ParameterError
 from plumax.population._src.fitting_iw import TMTPPPosterior
 from plumax.population._src.pod_union import (
     TOD_BINS,
@@ -292,7 +293,7 @@ def total_emission(
         raise ValueError(
             f"total_emission: need 0 < q_min < q_max < inf, got ({q_min}, {q_max})."
         )
-    require_positive("event_duration", event_duration, caller="total_emission")
+    check_positive(event_duration, "event_duration", error=ParameterError)
     windows = _merge_windows(horizon)
     parts = [
         _stratum_emission(

@@ -15,10 +15,10 @@ from typing import Any
 import einx
 import numpy as np
 from jaxtyping import Bool, Float
+from pipekit_array.arrays import check_positive
 
 from plumax._src.errors import DomainError, ParameterError
 from plumax._src.geometry import direction_from_centroid
-from plumax._src.tracing import require_positive
 from plumax.geo.plume_array import pixel_area, pixel_centers
 
 
@@ -139,7 +139,7 @@ def source_offset_grid(
         raise ParameterError(f"n must be a positive odd number, got {n}")
     if step < 1:
         raise ParameterError(f"step must be ≥ 1, got {step}")
-    require_positive("pixel_size", pixel_size)
+    check_positive(pixel_size, "pixel_size", error=ParameterError)
     half = (n - 1) // 2
     # step · g · i for i ∈ {−half, …, half}
     offsets = step * pixel_size * np.arange(-half, half + 1, dtype=float)

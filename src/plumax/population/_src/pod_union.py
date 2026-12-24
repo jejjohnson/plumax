@@ -36,8 +36,9 @@ import jax
 import jax.numpy as jnp
 from jax.scipy.special import logsumexp
 from jaxtyping import Array, ArrayLike, Bool, Float, Int
+from pipekit_array.arrays import check_positive
 
-from plumax._src.tracing import require_positive
+from plumax._src.errors import ParameterError
 
 
 #: Below this η, log softplus(η) = η and log(1 − e^{−a}) = log a to double precision.
@@ -88,13 +89,11 @@ class InstrumentPOD:
                 f"InstrumentPOD: model must be one of {_FLUX_ONLY_MODELS}, the "
                 f"registry curves in Q alone, got {self.model!r}."
             )
-        require_positive("q50", self.q50, caller="InstrumentPOD")
-        require_positive("slope", self.slope, caller="InstrumentPOD")
-        require_positive(
-            "q50_std", self.q50_std, caller="InstrumentPOD", allow_zero=True
-        )
-        require_positive(
-            "slope_std", self.slope_std, caller="InstrumentPOD", allow_zero=True
+        check_positive(self.q50, "q50", error=ParameterError)
+        check_positive(self.slope, "slope", error=ParameterError)
+        check_positive(self.q50_std, "q50_std", allow_zero=True, error=ParameterError)
+        check_positive(
+            self.slope_std, "slope_std", allow_zero=True, error=ParameterError
         )
         if self.tod_bins is not None:
             shifts = tuple(float(shift) for shift in self.tod_bins)

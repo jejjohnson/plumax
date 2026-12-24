@@ -23,10 +23,11 @@ import numpy as np
 from geophysix.columns import convert
 from geophysix.constants import CH4, CO2
 from jaxtyping import Bool, Float, Num, Shaped
+from pipekit_array.arrays import check_positive
 from scipy.spatial import ConvexHull, QhullError
 
 from plumax._src.constants import P_STANDARD, T_STANDARD
-from plumax._src.tracing import require_positive
+from plumax._src.errors import ParameterError
 from plumax.errors import MissingExtraError
 
 
@@ -195,7 +196,7 @@ def wind_advection_cone(
         raise ValueError("wind vector must be non-zero")
     if not 0.0 <= half_angle_deg <= 180.0:
         raise ValueError("half_angle_deg must be in [0, 180]")
-    require_positive("max_distance", max_distance)
+    check_positive(max_distance, "max_distance", error=ParameterError)
 
     easting, northing = pixel_centers(shape, transform)
     # Δx = x − x_source

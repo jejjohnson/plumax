@@ -33,10 +33,10 @@ import equinox as eqx
 import jax
 import jax.numpy as jnp
 from jaxtyping import Array, ArrayLike, Float
+from pipekit_array.arrays import check_positive
 
 from plumax._src.controlled import AbstractControlledSource
 from plumax._src.errors import ParameterError
-from plumax._src.tracing import require_positive
 
 
 if TYPE_CHECKING:
@@ -428,14 +428,18 @@ class ColumnPlume(eqx.Module):
     knot_spacing: float | None = None
 
     def __check_init__(self) -> None:
-        require_positive("reference_distance", self.reference_distance)
-        require_positive("initial_width", self.initial_width, allow_zero=True)
+        check_positive(
+            self.reference_distance, "reference_distance", error=ParameterError
+        )
+        check_positive(
+            self.initial_width, "initial_width", allow_zero=True, error=ParameterError
+        )
         if self.upwind_scale is not None:
-            require_positive("upwind_scale", self.upwind_scale)
+            check_positive(self.upwind_scale, "upwind_scale", error=ParameterError)
         if self.pixel_size is not None:
-            require_positive("pixel_size", self.pixel_size)
+            check_positive(self.pixel_size, "pixel_size", error=ParameterError)
         if self.knot_spacing is not None:
-            require_positive("knot_spacing", self.knot_spacing)
+            check_positive(self.knot_spacing, "knot_spacing", error=ParameterError)
 
     def __call__(
         self,

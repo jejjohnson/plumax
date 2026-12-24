@@ -7,8 +7,9 @@ from collections.abc import Sequence
 import einx
 import numpy as np
 from jaxtyping import Bool, Float, Int
+from pipekit_array.arrays import check_positive
 
-from plumax._src.tracing import require_positive
+from plumax._src.errors import ParameterError
 
 
 #: A model domain along one axis: ``(start, stop, n_points)`` [m, m, -].
@@ -66,8 +67,8 @@ def check_source(source_location: Sequence[float], *, caller: str) -> None:
             f"{caller}: `source_location` must be (x, y, z); "
             f"got length {len(source_location)}"
         )
-    require_positive(
-        "source_location[2]", source_location[2], caller=caller, allow_zero=True
+    check_positive(
+        source_location[2], "source_location[2]", allow_zero=True, error=ParameterError
     )
 
 

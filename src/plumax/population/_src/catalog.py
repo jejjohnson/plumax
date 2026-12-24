@@ -37,8 +37,10 @@ from typing import TYPE_CHECKING, Protocol, runtime_checkable
 import einx
 import jax.numpy as jnp
 import numpy as np
+from pipekit_array.arrays import check_positive
 
-from plumax._src.tracing import _is_traced, require_positive
+from plumax._src.errors import ParameterError
+from plumax._src.tracing import _is_traced
 
 
 if TYPE_CHECKING:
@@ -127,7 +129,9 @@ class EmissionEvent:
         """
         if _is_traced(self.emission_std):
             return
-        require_positive("emission_std", self.emission_std, allow_zero=True)
+        check_positive(
+            self.emission_std, "emission_std", allow_zero=True, error=ParameterError
+        )
 
 
 def _scalar_q_summary(posterior: object) -> tuple[jax.Array, jax.Array]:

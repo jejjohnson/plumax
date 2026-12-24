@@ -29,9 +29,10 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 from jaxtyping import Array, Bool, Float
+from pipekit_array.arrays import check_positive
 
+from plumax._src.errors import ParameterError
 from plumax._src.scalar_emission import LognormalEmission
-from plumax._src.tracing import require_positive
 from plumax.coupled._src.inversion import (
     CoupledPrior,
     CoupledProblem,
@@ -75,9 +76,9 @@ class MaskedKPrior:
             raise ValueError(
                 f"MaskedKPrior: prior_active must be in (0, 1], got {self.prior_active}."
             )
-        require_positive("emission_mean", self.emission_mean, caller="MaskedKPrior")
-        require_positive("emission_std", self.emission_std, caller="MaskedKPrior")
-        require_positive("background_std", self.background_std, caller="MaskedKPrior")
+        check_positive(self.emission_mean, "emission_mean", error=ParameterError)
+        check_positive(self.emission_std, "emission_std", error=ParameterError)
+        check_positive(self.background_std, "background_std", error=ParameterError)
 
 
 def slot_responses(

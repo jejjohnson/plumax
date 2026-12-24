@@ -37,11 +37,10 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 from jaxtyping import Array, Float, Int
-from pipekit_array.arrays import check_values
+from pipekit_array.arrays import check_positive, check_values
 from pipekit_ops import is_concrete
 
 from plumax._src.errors import ParameterError
-from plumax._src.tracing import require_positive
 from plumax.gauss_plume._src.dispersion import stacked_params
 from plumax.gauss_plume.dispersion import (
     BRIGGS_DISPERSION_PARAMS,
@@ -286,7 +285,7 @@ class GolderDispersion(eqx.Module):
         self.interpolate = bool(interpolate)
 
     def __check_init__(self) -> None:
-        require_positive("z0", self.z0)
+        check_positive(self.z0, "z0", error=ParameterError)
 
     @classmethod
     def from_surface_layer(

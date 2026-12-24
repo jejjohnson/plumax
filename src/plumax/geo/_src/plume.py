@@ -48,10 +48,11 @@ import jax.numpy as jnp
 import numpy as np
 from integrix import rule as integrix_rule
 from jaxtyping import Array, ArrayLike, Bool, Float
+from pipekit_array.arrays import check_positive
 from pipekit_ops import import_optional
 
 from plumax._src.constants import P_STANDARD, T_STANDARD
-from plumax._src.tracing import require_positive
+from plumax._src.errors import ParameterError
 from plumax.errors import MissingExtraError
 from plumax.geo._src.plume_array import transect_line, wind_frame
 from plumax.geo.plume_array import (
@@ -889,7 +890,12 @@ class IMEEstimate(Operator):
         self.length_method = length_method
         self.pixel_area_m2 = pixel_area_m2
         self.return_uncertainty = return_uncertainty
-        require_positive("uncertainty_fraction", uncertainty_fraction, allow_zero=True)
+        check_positive(
+            uncertainty_fraction,
+            "uncertainty_fraction",
+            allow_zero=True,
+            error=ParameterError,
+        )
         self.uncertainty_fraction = uncertainty_fraction
 
     def _apply(
@@ -1236,7 +1242,9 @@ class PlumeShapeFilter(Operator):
         min_fiber_width: float = 1.0,
         max_fiber_width: float = 100.0,
     ) -> None:
-        require_positive("min_area_px", min_area_px, allow_zero=True)
+        check_positive(
+            min_area_px, "min_area_px", allow_zero=True, error=ParameterError
+        )
         if min_fiber_to_major_ratio < 0 or max_fiber_to_major_ratio <= 0:
             raise ValueError("fiber-to-major ratio bounds must be non-negative")
         if min_fiber_to_major_ratio > max_fiber_to_major_ratio:
@@ -1523,7 +1531,7 @@ class PlumeQNDFeatures(Operator):
     ) -> None:
         if degree < 1:
             raise ValueError("degree must be >= 1")
-        require_positive("eps", eps)
+        check_positive(eps, "eps", error=ParameterError)
         if min_samples < 1:
             raise ValueError("min_samples must be >= 1")
         if not 0.0 < perc_threshold < 100.0:

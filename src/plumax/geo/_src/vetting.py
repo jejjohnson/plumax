@@ -21,10 +21,10 @@ import jax.numpy as jnp
 import numpy as np
 import xarray as xr
 from jaxtyping import Array, ArrayLike, Bool, Float
+from pipekit_array.arrays import check_positive
 from radtrax import DegenerateInputError, ParameterError, ShapeError
 from radtrax.retrieval.absorption import AbsorptionWindow
 
-from plumax._src.tracing import require_positive
 from plumax.errors import MissingExtraError
 from plumax.vetting import VettingResult, null_masks, null_pvalue, vet_candidate
 from plumax.vetting._src.vet import (
@@ -150,13 +150,7 @@ class PlumeVetting(Operator):
         degree: int = DEFAULT_DEGREE,
         box: int = DEFAULT_BOX,
     ) -> None:
-        require_positive(
-            "n_null",
-            n_null,
-            caller="PlumeVetting",
-            allow_zero=True,
-            error=ParameterError,
-        )
+        check_positive(n_null, "n_null", allow_zero=True, error=ParameterError)
         self.window = window
         self.table = table
         self.delta_grid = delta_grid

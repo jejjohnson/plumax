@@ -25,8 +25,9 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 from jaxtyping import Array, Float
+from pipekit_array.arrays import check_positive
 
-from plumax._src.tracing import require_positive
+from plumax._src.errors import ParameterError
 from plumax.lagrangian._src.footprint import _receptor_footprints, require_inside_layer
 from plumax.lagrangian._src.inversion import _blue_update, _check_inversion_shapes
 from plumax.lagrangian.inversion import GaussianPosterior
@@ -109,7 +110,7 @@ def ensemble_footprints(
         ("pbl_fraction", pbl_fraction),
         ("air_density", air_density),
     ):
-        require_positive(name, value, caller=caller)
+        check_positive(value, name, error=ParameterError)
     receptor_points = np.asarray(receptors, dtype=float)
     require_inside_layer(receptor_points[:, 2], pbl_height, caller=caller)
     # receptor i draws its particles from seed + i in every member

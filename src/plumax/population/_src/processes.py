@@ -409,6 +409,7 @@ def padded_event_buffer(
     Raises:
         ValueError: If a time lies outside the window or the buffer is too
             short.
+        ImportError: Without the ``population`` extra.
 
     Examples:
         >>> event_times, mask = padded_event_buffer([3.0, 1.0], (0.0, 5.0), max_events=3)
@@ -422,18 +423,10 @@ def padded_event_buffer(
     else:
         # einx rejects a zero-size axis; no times of any shape is an empty 1-D list
         flat_times = np.zeros((0,), dtype=float)
-    host_times = np.sort(flat_times)
-    if host_times.size and (host_times[0] < start or host_times[-1] > stop):
-        raise ValueError(
-            f"padded_event_buffer: every time must lie in the window {window}."
-        )
-    num_events = host_times.size
-    length = num_events if max_events is None else max_events
-    if length < num_events:
-        raise ValueError(
-            f"padded_event_buffer: max_events={length} < {num_events} events."
-        )
-    window_time = np.full(length, stop - start)
-    window_time[:num_events] = host_times - start
-    mask = np.arange(length) < num_events
-    return jnp.asarray(window_time), jnp.asarray(mask)
+    # s = t − t₀ before the call: an event at t₁ is then exactly T, and is kept
+    window_times = flat_times - start
+    point_processes = require_pyrox_xtreme("padded_event_buffer")
+    events = point_processes.pad_events(
+        window_times, stop - start, max_events=max_events
+    )
+    return events.times, events.mask

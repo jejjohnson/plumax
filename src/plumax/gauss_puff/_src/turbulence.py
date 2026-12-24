@@ -50,8 +50,9 @@ from dataclasses import dataclass
 import einx
 import numpy as np
 from jaxtyping import Float
+from pipekit_array.arrays import check_positive
 
-from plumax._src.tracing import require_positive
+from plumax._src.errors import ParameterError
 
 
 @dataclass(frozen=True)
@@ -80,15 +81,13 @@ class OUTurbulence:
     correlation_time: float = 60.0
 
     def __post_init__(self) -> None:
-        require_positive(
-            "sigma_fluctuations",
+        check_positive(
             self.sigma_fluctuations,
-            caller="OUTurbulence",
+            "sigma_fluctuations",
             allow_zero=True,
+            error=ParameterError,
         )
-        require_positive(
-            "correlation_time", self.correlation_time, caller="OUTurbulence"
-        )
+        check_positive(self.correlation_time, "correlation_time", error=ParameterError)
 
     @property
     def stationary_std(self) -> float:

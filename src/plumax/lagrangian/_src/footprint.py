@@ -36,36 +36,19 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 from jaxtyping import Array, ArrayLike, Bool, Float, PRNGKeyArray, UInt32
+from pipekit_array.arrays import check_positive
 from tracerax.advect import Langevin, Walls, integrate
 from tracerax.bin import Cells, Residence
 from tracerax.particles import ParticleState, at_point, with_turbulent_velocity
+from tracerax.velocity import time_shifted
 
 from plumax._src.domain import cell_centres, edge_axis
-from plumax._src.errors import DomainError
-from plumax._src.tracing import require_positive
+from plumax._src.errors import DomainError, ParameterError
 
 
 if TYPE_CHECKING:
     from tracerax.advect import TurbulenceModel
     from tracerax.velocity import Velocity
-
-
-class _ReceptorClock(eqx.Module):
-    """A wind read ``offset`` seconds later: u(T + t, x).
-
-    The run then starts at t = 0, so that its steps keep their length in single
-    precision however far ``offset`` is from zero.
-    """
-
-    wind: Velocity
-    offset: Float[ArrayLike, ""]
-
-    def __call__(
-        self,
-        t: Float[Array, "#particle"] | Float[ArrayLike, ""],
-        position: Float[Array, "particle 3"],
-    ) -> Float[Array, "particle 3"]:
-        return self.wind(self.offset + t, position)
 
 
 class _BelowHeight(eqx.Module):
@@ -131,10 +114,12 @@ def _surface_sensitivity(
     # h_s = f_pbl h, the depth of the surface layer above the ground at z = 0
     surface_depth = jnp.asarray(pbl_fraction * pbl_height, dtype=dtype)
     walls = Walls(bottom=0.0, top=pbl_height)
+    # the run starts at t = 0, so that its steps keep their length in single
+    # precision however far the receptor time is from zero
     # H(s) = Σ_particles Σ_steps 1[in s, z < h_s] Δt
     result = integrate(
         state,
-        Langevin(_ReceptorClock(wind, receptor_time), turbulence, walls),
+        Langevin(time_shifted(wind, receptor_time), turbulence, walls),
         t0=0.0,
         duration=-float(t_back),
         step_size=float(dt),
@@ -259,7 +244,7 @@ def compute_footprint(
         ("pbl_fraction", pbl_fraction),
         ("air_density", air_density),
     ):
-        require_positive(name, value, caller=caller)
+        check_positive(value, name, error=ParameterError)
     require_inside_layer(receptor_location[2], pbl_height, caller=caller)
     sensitivity = _surface_sensitivity(
         jnp.asarray(receptor_location, dtype=float),

@@ -18,9 +18,10 @@ import sesmax_core as sx
 import xarray as xr
 from integrix.march import stable_step
 from jaxtyping import Array, Float
+from pipekit_array.arrays import check_positive
 
 from plumax._src.dataset import label_concentrations
-from plumax._src.tracing import require_positive
+from plumax._src.errors import ParameterError
 from plumax.gauss_puff.wind import WindSchedule
 from plumax.les_fvm._src.boundary import AxisBCSpec
 from plumax.les_fvm.boundary import build_default_concentration_bc
@@ -357,7 +358,7 @@ def _build_save_times(
     diffrax's ``SaveAt(ts=...)`` rejects save points outside the integration
     interval, so we clip explicitly and dedupe the trailing value.
     """
-    require_positive("save_interval", save_interval)
+    check_positive(save_interval, "save_interval", error=ParameterError)
     if end_time < t_start:
         raise ValueError(
             f"end_time must be >= t_start (got t_start={t_start}, end_time={end_time})"

@@ -51,7 +51,8 @@ dependencies = [
     # gridax holds the Arakawa C-grid, the ghost fills and the finite-volume
     # operators of les_fvm. plumax itself needs only its base install;
     # sesmax-core brings the `jax` extra (its elliptic solvers, spectraldiffx).
-    "gridax>=0.4.4",
+    # 0.4.9 is the first release with smagorinsky_diffusivity.
+    "gridax>=0.4.9",
     # sesmax-core holds the term algebra and the model contract les_fvm's
     # transport is written on (plumax#232): Term, TermModel, IMEX splitting.
     "sesmax-core>=0.4.0",
@@ -72,10 +73,11 @@ dependencies = [
     # pipekit-ops (import pipekit_ops) supplies the carrier-agnostic Operator
     # primitives, and pipekit_cycle the ForwardModel / ObservationOperator
     # protocols that the plumax operator + adapter layer plug into.
-    "pipekit-ops>=0.4.3",
+    "pipekit-ops>=0.4.5",
     # pipekit-array supplies the safe square root, power and angle that keep
-    # calm-wind gradients finite and NaN inputs NaN (gauss_plume, met).
-    "pipekit-array>=0.3.5",
+    # calm-wind gradients finite and NaN inputs NaN (gauss_plume, met), and, from
+    # 0.3.7, the positivity check of the arguments.
+    "pipekit-array>=0.3.7",
     # radtrax owns the radiative transfer (the single-slab forward model, the
     # SRF and the instrument) that the plume-to-radiance coupling in `coupled`
     # and the radiance adapter compose with the plume models (package
@@ -83,9 +85,11 @@ dependencies = [
     # the first release with `radtrax.retrieval.absorption` (plumax.vetting).
     "radtrax>=0.2.4",
     # geophysix owns the physical constants and the closed-form gas maths
-    # (ideal-gas number density, column-unit conversions) plumax used to copy.
-    "geophysix>=0.0.12",
-    # diagnostix finds the boundary-layer height of a column (plumax.met.pbl).
+    # (ideal-gas number density, column-unit conversions) plumax used to copy, and,
+    # from 0.0.15, the surface-layer similarity of plumax.met.surface_layer.
+    "geophysix>=0.0.15",
+    # diagnostix finds the boundary-layer height of a column (plumax.met.pbl) and
+    # the ranks of simulation-based calibration (plumax.population.validation).
     # 0.0.12 is the tag sesmax-experiment sources.
     "diagnostix>=0.0.12",
     # einx writes reductions, gathers and rearranges with named axes (the
@@ -97,16 +101,18 @@ dependencies = [
     # expect.log_gauss_hermite / log_simpson, expect.effective_sample_size and
     # expect.pareto_smoothed_log_weights; 0.0.13 pins functax 0.0.15, the
     # release tracerax 0.2.0 bins with; 0.0.17 is the first release with
-    # integrix.green, which ColumnPlumeKernel is applied through (plumax#475).
-    "integrix>=0.0.17",
+    # integrix.green, which ColumnPlumeKernel is applied through (plumax#475);
+    # 0.0.19 is the first with special.exprel.
+    "integrix>=0.0.19",
     # functax supplies the trapezoid rules that the column, POD and survival
     # integrals sum with on integrix (plumax#247); 0.0.15 is the release
     # integrix 0.0.13 pins.
     "functax>=0.0.15",
     # tracerax owns the particles of Tier II: the state, the loop and its steps,
     # the gridded wind and the deposits (plumax#410); plumax builds the
-    # footprint from them. 0.2.0 takes the staggered positions in cgrid_grids.
-    "tracerax>=0.2.0",
+    # footprint from them. 0.2.0 takes the staggered positions in cgrid_grids;
+    # 0.2.2 is the first with velocity.time_shifted.
+    "tracerax>=0.2.2",
     # kernellib supplies the Matérn-3/2 kernel of the Tier II and Tier III
     # spatial priors and of the centreline prior (plumax#350). 0.0.22 is the
     # release with kernellib.functional.matern_kernel at nu = 1.5.
@@ -137,9 +143,10 @@ assim = ["argminax", "vardax", "sesmax-core[da]"]
 emulate = ["pipekit-train[equinox,cache]"]
 # Tier V point-process layer: plumax.population builds its generative and
 # likelihood machinery on pyrox_xtreme.point_processes (Poisson, marked and
-# thinned processes, and from 0.0.5 the on-off source seen at overpasses),
+# thinned processes, from 0.0.5 the on-off source seen at overpasses, and from
+# 0.0.6 the padded buffer, the mean retention and the mean wait),
 # imported lazily so `import plumax.population` stays light.
-population = ["numpyro>=0.21", "pyyaml>=6", "pyrox-xtreme>=0.0.5"]
+population = ["numpyro>=0.21", "pyyaml>=6", "pyrox-xtreme>=0.0.6"]
 # Plume post-processing on GeoArrays (plumax.geo): the ten plume operators
 # ported from geotoolz's `plume` (#134) and the vetting operator (#157), as
 # pipekit Operators built with geoops's public carrier helpers; geoops's
@@ -178,42 +185,42 @@ override-dependencies = [
     # radtrax sources geonnax v0.0.9 and vardax (the `assim` extra) v0.0.10;
     # hold the graph on v0.0.10, which radtrax's geonnax imports still match.
     "geonnax @ git+https://github.com/jejjohnson/geonnax@v0.0.10",
-    # vardax sources its own integrix; hold the graph on plumax's v0.0.17.
-    "integrix @ git+https://github.com/jejjohnson/integrix@v0.0.17",
-    # radtrax sources functax v0.0.6 and integrix v0.0.17 pins v0.0.15; hold
-    # the graph on v0.0.18, the release with functax.transfer (plumax#474).
-    # 0.0.16 to 0.0.18 only add modules, so integrix v0.0.17 runs on it.
-    "functax @ git+https://github.com/jejjohnson/functax@v0.0.18",
-    # radtrax v0.2.4 (plumax#487) requires argminax v0.1.1, radiomax v0.0.16
-    # and geophysix v0.0.12, where vardax v0.3.10 still sources argminax
+    # vardax sources its own integrix; hold the graph on plumax's v0.0.19.
+    "integrix @ git+https://github.com/jejjohnson/integrix@v0.0.19",
+    # radtrax sources functax v0.0.6 and the siblings pin releases between;
+    # hold the graph on v0.0.21.
+    "functax @ git+https://github.com/jejjohnson/functax@v0.0.21",
+    # radtrax v0.2.4 (plumax#487) requires argminax v0.1.1 and radiomax v0.0.16,
+    # and plumax geophysix v0.0.15, where vardax v0.3.10 still sources argminax
     # v0.0.4, geotoolz geotoolz-ops-v0.20.1 radiomax v0.0.13, and diagnostix and
-    # geotoolz geophysix v0.0.10; hold the graph on radtrax's three.
+    # geotoolz geophysix v0.0.10; hold the graph on these three.
     "argminax @ git+https://github.com/jejjohnson/argminax@v0.1.1",
     "radiomax @ git+https://github.com/jejjohnson/radiomax@v0.0.16",
-    "geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.12",
+    "geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.15",
     # sesmax-experiment v0.1.0 (plumax#448) requires diagnostix v0.0.12, where
     # xrtoolz-ops v0.7.2 still sources v0.0.8.
     "diagnostix @ git+https://github.com/jejjohnson/diagnostix@v0.0.12",
     # sesmax-core v0.4.0 (plumax#232) pins gridax v0.4.4 with two extras, and
-    # diagnostix v0.0.12 still sources v0.4.3.
-    "gridax[jax,pipekit] @ git+https://github.com/jejjohnson/gridax@gridax-v0.4.4#subdirectory=packages/gridax",
+    # diagnostix v0.0.12 still sources v0.4.3; hold plumax's v0.4.9.
+    "gridax[jax,pipekit] @ git+https://github.com/jejjohnson/gridax@gridax-v0.4.9#subdirectory=packages/gridax",
     # sesmax-core and gridax name spectraldiffx 0.1.2 by two URL forms; hold one.
     "spectraldiffx @ git+https://github.com/jejjohnson/spectraldiffx.git@0.1.2",
     # sesmax-core's `da` extra pins vardax v0.5.0, which needs geonnax v0.1.0,
     # past the v0.0.10 held above; hold plumax's v0.3.10. sesmax_core.da takes
     # only CallableObs from vardax, the same in both.
     "vardax @ git+https://github.com/jejjohnson/vardax@v0.3.10",
-    # Every pipekit package at the one tag pipekit-ops-v0.4.3 (a19f7ff), the
-    # release with Operator.fingerprint (pipekit#433). radtrax v0.2.4 pins it
-    # too; geophysix, geotoolz, diagnostix, vardax and tracerax still source
-    # older pipekit tags. The extras are those the siblings ask for,
+    # Every pipekit package at the one tag pipekit-ops-v0.4.5 (acd9080), the
+    # release after check_positive (pipekit#296) whose operators refuse unknown
+    # arguments again (pipekit#487). radtrax, geophysix, geotoolz, diagnostix,
+    # vardax and tracerax still source older pipekit tags. The extras are those
+    # the siblings ask for,
     # which an override would otherwise drop.
-    "pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.3#subdirectory=packages/pipekit-ops",
-    "pipekit-array[compat,numpy,xarray] @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.3#subdirectory=packages/pipekit-array",
-    "pipekit-cycle @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.3#subdirectory=packages/pipekit-cycle",
-    "pipekit-experiment @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.3#subdirectory=packages/pipekit-experiment",
-    "pipekit-jax @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.3#subdirectory=packages/pipekit-jax",
-    "pipekit-train[equinox,cache] @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.3#subdirectory=packages/pipekit-train",
+    "pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.5#subdirectory=packages/pipekit-ops",
+    "pipekit-array[compat,numpy,xarray] @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.5#subdirectory=packages/pipekit-array",
+    "pipekit-cycle @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.5#subdirectory=packages/pipekit-cycle",
+    "pipekit-experiment @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.5#subdirectory=packages/pipekit-experiment",
+    "pipekit-jax @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.5#subdirectory=packages/pipekit-jax",
+    "pipekit-train[equinox,cache] @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.5#subdirectory=packages/pipekit-train",
 ]
 
 # Unpublished sibling packages resolve from git; everything else from PyPI.
@@ -226,28 +233,27 @@ override-dependencies = [
 # geonnax is radtrax's own git dependency, which uv does not read from
 # radtrax's sources.
 # pyrox-xtreme (the `population` extra) is not on PyPI; it is pinned to its
-# tag pyrox-xtreme-v0.0.5 in the pyrox workspace (1a0fe2c), the first release
-# with OnOffRateSource and panel_forward_filter, which plumax.population's
-# overpass observation model and selection-corrected likelihoods build on.
+# tag pyrox-xtreme-v0.0.6 in the pyrox workspace (29ac916), the first release
+# with pad_events, log_mean_retention and ipp_mean_residual_life, which
+# plumax.population lays out its events and averages its waits with.
 [tool.uv.sources]
-# Every pipekit package is pinned to the one tag pipekit-ops-v0.4.3 (a19f7ff),
-# which carries each package's current release (pipekit-ops 0.4.3 has
-# Operator.fingerprint); per-package tags make uv report conflicting URLs for
-# pipekit-ops, which they all reference. The siblings still source older
+# Every pipekit package is pinned to the one tag pipekit-ops-v0.4.5 (acd9080),
+# which carries each package's current release; per-package tags make uv report
+# conflicting URLs for pipekit-ops, which they all reference. The siblings still source older
 # pipekit tags, so [tool.uv] override-dependencies holds the graph on this one.
-pipekit-ops = { git = "https://github.com/jejjohnson/pipekit", subdirectory = "packages/pipekit-ops", tag = "pipekit-ops-v0.4.3" }
-pipekit-array = { git = "https://github.com/jejjohnson/pipekit", subdirectory = "packages/pipekit-array", tag = "pipekit-ops-v0.4.3" }
-pipekit-jax = { git = "https://github.com/jejjohnson/pipekit", subdirectory = "packages/pipekit-jax", tag = "pipekit-ops-v0.4.3" }
-pipekit-experiment = { git = "https://github.com/jejjohnson/pipekit", subdirectory = "packages/pipekit-experiment", tag = "pipekit-ops-v0.4.3" }
-gridax = { git = "https://github.com/jejjohnson/gridax", subdirectory = "packages/gridax", tag = "gridax-v0.4.4" }
+pipekit-ops = { git = "https://github.com/jejjohnson/pipekit", subdirectory = "packages/pipekit-ops", tag = "pipekit-ops-v0.4.5" }
+pipekit-array = { git = "https://github.com/jejjohnson/pipekit", subdirectory = "packages/pipekit-array", tag = "pipekit-ops-v0.4.5" }
+pipekit-jax = { git = "https://github.com/jejjohnson/pipekit", subdirectory = "packages/pipekit-jax", tag = "pipekit-ops-v0.4.5" }
+pipekit-experiment = { git = "https://github.com/jejjohnson/pipekit", subdirectory = "packages/pipekit-experiment", tag = "pipekit-ops-v0.4.5" }
+gridax = { git = "https://github.com/jejjohnson/gridax", subdirectory = "packages/gridax", tag = "gridax-v0.4.9" }
 sesmax-core = { git = "https://github.com/jejjohnson/sesmax", subdirectory = "packages/sesmax-core", tag = "sesmax-core-v0.4.0" }
 # The sesmax packages share one tag, as the pipekit ones do: sesmax-param finds
 # sesmax-core in its own workspace, and two tags would be two URLs for it.
 sesmax-param = { git = "https://github.com/jejjohnson/sesmax", subdirectory = "packages/sesmax-param", tag = "sesmax-core-v0.4.0" }
 sesmax-experiment = { git = "https://github.com/jejjohnson/sesmax", subdirectory = "packages/sesmax-experiment", tag = "sesmax-core-v0.4.0" }
-pipekit-cycle = { git = "https://github.com/jejjohnson/pipekit", subdirectory = "packages/pipekit-cycle", tag = "pipekit-ops-v0.4.3" }
+pipekit-cycle = { git = "https://github.com/jejjohnson/pipekit", subdirectory = "packages/pipekit-cycle", tag = "pipekit-ops-v0.4.5" }
 # pipekit-train (the `emulate` extra) is not on PyPI.
-pipekit-train = { git = "https://github.com/jejjohnson/pipekit", subdirectory = "packages/pipekit-train", tag = "pipekit-ops-v0.4.3" }
+pipekit-train = { git = "https://github.com/jejjohnson/pipekit", subdirectory = "packages/pipekit-train", tag = "pipekit-ops-v0.4.5" }
 # Every gaussx package names the one tag gaussx-v0.10.0 (by `rev =`, as the
 # direct URLs of the dependencies below name it).
 gaussx-sketch = { git = "https://github.com/jejjohnson/gaussx", rev = "gaussx-v0.10.0", subdirectory = "packages/gaussx-sketch" }
@@ -255,11 +261,11 @@ gaussx-linalg = { git = "https://github.com/jejjohnson/gaussx", rev = "gaussx-v0
 gaussx-infer = { git = "https://github.com/jejjohnson/gaussx", rev = "gaussx-v0.10.0", subdirectory = "packages/gaussx-infer" }
 radtrax = { git = "https://github.com/jejjohnson/radtrax", tag = "v0.2.4" }
 diagnostix = { git = "https://github.com/jejjohnson/diagnostix", tag = "v0.0.12" }
-geophysix = { git = "https://github.com/jejjohnson/geophysix", tag = "v0.0.12" }
-integrix = { git = "https://github.com/jejjohnson/integrix", tag = "v0.0.17" }
-tracerax = { git = "https://github.com/jejjohnson/tracerax", tag = "v0.2.0" }
+geophysix = { git = "https://github.com/jejjohnson/geophysix", tag = "v0.0.15" }
+integrix = { git = "https://github.com/jejjohnson/integrix", tag = "v0.0.19" }
+tracerax = { git = "https://github.com/jejjohnson/tracerax", tag = "v0.2.2" }
 kernellib = { git = "https://github.com/jejjohnson/kernellib", tag = "v0.0.22" }
-pyrox-xtreme = { git = "https://github.com/jejjohnson/pyrox", subdirectory = "packages/pyrox-xtreme", tag = "pyrox-xtreme-v0.0.5" }
+pyrox-xtreme = { git = "https://github.com/jejjohnson/pyrox", subdirectory = "packages/pyrox-xtreme", tag = "pyrox-xtreme-v0.0.6" }
 geonnax = { git = "https://github.com/jejjohnson/geonnax", tag = "v0.0.10" }
 # vardax v0.3.10 pins an older pipekit tag, overridden above. It keeps
 # MinimiseResult.converged (FourDVarResult.converged reports it) and the
@@ -282,7 +288,7 @@ geotoolz-ops = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = 
 geotoolz-array = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = "packages/geotoolz-array", tag = "geotoolz-ops-v0.20.1" }
 xrtoolz-ops = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = "packages/xrtoolz-ops", tag = "geotoolz-ops-v0.20.1" }
 xrtoolz-products = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = "packages/xrtoolz-products", tag = "geotoolz-ops-v0.20.1" }
-functax = { git = "https://github.com/jejjohnson/functax", tag = "v0.0.18" }
+functax = { git = "https://github.com/jejjohnson/functax", tag = "v0.0.21" }
 
 [dependency-groups]
 dev = [

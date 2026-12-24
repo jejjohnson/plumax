@@ -105,7 +105,7 @@ def test_infer_emission_rate_rejects_bad_inputs():
         np.array([1.0, 1.0, 1.0]),
     )
 
-    with pytest.raises(ValueError, match=r"`wind_speed` must be > 0"):
+    with pytest.raises(ValueError, match=r"'wind_speed' must be > 0"):
         infer_emission_rate(
             obs,
             coords,
@@ -150,7 +150,7 @@ def test_infer_emission_rate_rejects_bad_inputs():
             num_warmup=1,
             num_samples=1,
         )
-    with pytest.raises(ValueError, match=r"`prior_mean` must be > 0"):
+    with pytest.raises(ValueError, match=r"'prior_mean' must be > 0"):
         infer_emission_rate(
             obs,
             coords,
@@ -210,7 +210,7 @@ def test_obs_noise_std_passthrough():
 def test_infer_emission_rate_rejects_nonpositive_noise_scales():
     obs = np.array([1e-6, 2e-6])
     coords = (np.array([500.0, 600.0]), np.zeros(2), np.ones(2))
-    with pytest.raises(ValueError, match=r"`obs_noise_std` must be > 0"):
+    with pytest.raises(ValueError, match=r"'obs_noise_std' must be > 0"):
         infer_emission_rate(
             obs,
             coords,
@@ -221,7 +221,7 @@ def test_infer_emission_rate_rejects_nonpositive_noise_scales():
             num_warmup=1,
             num_samples=1,
         )
-    with pytest.raises(ValueError, match=r"`background_prior_std` must be > 0"):
+    with pytest.raises(ValueError, match=r"'background_prior_std' must be > 0"):
         infer_emission_rate(
             obs,
             coords,

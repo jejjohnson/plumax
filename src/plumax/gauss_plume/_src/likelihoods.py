@@ -25,9 +25,9 @@ import equinox as eqx
 import jax.numpy as jnp
 import jax.scipy.stats as jstats
 from jaxtyping import Array, Float
+from pipekit_array.arrays import check_positive
 
 from plumax._src.errors import ParameterError
-from plumax._src.tracing import require_positive
 
 
 if TYPE_CHECKING:
@@ -109,7 +109,7 @@ class GaussianNoise(Noise):
     std: float | Float[Array, "*#obs"]
 
     def __check_init__(self) -> None:
-        require_positive("std", self.std)
+        check_positive(self.std, "std", error=ParameterError)
 
     def distribution(self, mean: Float[Array, "*obs"]) -> dist.Distribution:
         import numpyro.distributions as dist
@@ -162,8 +162,8 @@ class StudentTNoise(Noise):
     df: float = 5.0
 
     def __check_init__(self) -> None:
-        require_positive("scale", self.scale)
-        require_positive("df", self.df)
+        check_positive(self.scale, "scale", error=ParameterError)
+        check_positive(self.df, "df", error=ParameterError)
 
     def distribution(self, mean: Float[Array, "*obs"]) -> dist.Distribution:
         import numpyro.distributions as dist
@@ -210,7 +210,7 @@ class HeteroscedasticNoise(Noise):
     std: Float[Array, " obs"]
 
     def __check_init__(self) -> None:
-        require_positive("std", self.std)
+        check_positive(self.std, "std", error=ParameterError)
 
     @classmethod
     def from_variance(cls, variance: Float[Array, " obs"]) -> HeteroscedasticNoise:

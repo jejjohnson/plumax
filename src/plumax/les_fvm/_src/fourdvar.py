@@ -63,6 +63,7 @@ import optimistix as optx
 import sesmax_core as sx
 from functax.interp import Linear, Plan
 from gridax.schemes import Centred, Upwind
+from pipekit_array.arrays import check_positive
 from sesmax_core.forcing import ConstantForcing, InterpolatedForcing
 from sesmax_experiment.problem import (
     Minimise,
@@ -72,9 +73,9 @@ from sesmax_experiment.problem import (
     estimate,
 )
 
-from plumax._src.errors import PayloadError
+from plumax._src.errors import ParameterError, PayloadError
 from plumax._src.scalar_emission import GaussianEmission, gaussian_total, require_prior
-from plumax._src.tracing import _is_traced, require_positive
+from plumax._src.tracing import _is_traced
 from plumax._src.vardax import PSD_TAGS, require_window_operator
 from plumax.gauss_plume.observation import ColumnObservation
 from plumax.lagrangian.inversion import matern32_covariance
@@ -194,12 +195,12 @@ class SpatialControl:
         active = np.asarray(self.mask, dtype=bool)
         if not active.any():
             raise ValueError("SpatialControl: `mask` has no active cell.")
-        require_positive("length_scale_m", self.length_scale_m, caller="SpatialControl")
+        check_positive(self.length_scale_m, "length_scale_m", error=ParameterError)
         mean = np.asarray(self.prior_mean, dtype=float)[active]
         std = np.asarray(self.prior_std, dtype=float)[active]
         if not (np.all(np.isfinite(mean)) and np.all(np.isfinite(std))):
             raise ValueError("SpatialControl: priors must be finite on active cells.")
-        require_positive("prior_std", std, caller="SpatialControl")
+        check_positive(std, "prior_std", error=ParameterError)
         if self.time_basis is not None:
             self._mean_coefficients()
 

@@ -40,6 +40,7 @@ import einx
 import equinox as eqx
 import jax
 import jax.numpy as jnp
+from integrix.special import exprel
 from jax.scipy.special import ndtri
 from jax.scipy.stats import norm
 from jaxtyping import Array, ArrayLike, Float
@@ -154,18 +155,6 @@ def _lognormal_partial_mean(
     return jnp.exp(_log_lognormal_partial_mean(lower, upper, log_mean, log_std))
 
 
-#: |y| below which expm1(y)/y is evaluated by its Taylor series.
-_SERIES_THRESHOLD = 1e-4
-
-
-def _expm1_over_x(exponent: Float[Array, "*exponent"]) -> Float[Array, "*exponent"]:
-    # E(y) = (eʸ − 1)/y, smooth through y = 0 (E = 1 + y/2 + y²/6 + y³/24 + …)
-    small = jnp.abs(exponent) < _SERIES_THRESHOLD
-    safe = jnp.where(small, 1.0, exponent)
-    series = 1.0 + exponent / 2.0 + exponent**2 / 6.0 + exponent**3 / 24.0
-    return jnp.where(small, series, jnp.expm1(safe) / safe)
-
-
 def _pareto_partial_mean(
     lower: Float[Array, "*lower"],
     upper: Float[Array, "*upper"],
@@ -186,7 +175,7 @@ def _pareto_partial_mean(
     log_coefficient = (
         jnp.log(tail_index) + tail_index * jnp.log(scale) - excess * log_lower
     )
-    finite = log_ratio * _expm1_over_x(-excess * log_ratio)
+    finite = log_ratio * exprel(-excess * log_ratio)
     # b = ∞: 1/ε for ε > 0, ∞ otherwise
     safe_excess = jnp.where(excess > 0.0, excess, 1.0)
     open_value = jnp.where(excess > 0.0, 1.0 / safe_excess, jnp.inf)

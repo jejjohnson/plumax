@@ -53,6 +53,7 @@ from geophysix.columns import convert
 from geophysix.constants import CH4
 from jax.typing import ArrayLike
 from jaxtyping import Float
+from pipekit_array.arrays import check_positive
 from radtrax.retrieval.var3d import RadianceObservationModel
 from radtrax.slab import (
     ATM_TO_PA,
@@ -60,8 +61,7 @@ from radtrax.slab import (
 )
 
 from plumax._src.constants import M_CH4
-from plumax._src.errors import DomainError
-from plumax._src.tracing import require_positive
+from plumax._src.errors import DomainError, ParameterError
 from plumax.coupled.forward import PlumeSource, column_response
 
 
@@ -125,11 +125,9 @@ def column_mass_to_delta_vmr(
     """
     # Eager geometry validation, skipped under jit/grad/vmap (the scalars could
     # be tracers in a differentiable pipeline) — mirrors the inversion modules.
-    require_positive("p_atm", p_atm, caller="column_mass_to_delta_vmr")
-    require_positive("T_K", T_K, caller="column_mass_to_delta_vmr")
-    require_positive(
-        "path_length_cm", path_length_cm, caller="column_mass_to_delta_vmr"
-    )
+    check_positive(p_atm, "p_atm", error=ParameterError)
+    check_positive(T_K, "T_K", error=ParameterError)
+    check_positive(path_length_cm, "path_length_cm", error=ParameterError)
     column_mass = jnp.asarray(column_mass_kg_m2, dtype=float)
     pressure = jnp.asarray(p_atm, dtype=float) * ATM_TO_PA
     # X = 10⁶ (m / M) R T / p  [ppm·m]
