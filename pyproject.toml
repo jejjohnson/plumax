@@ -105,9 +105,9 @@ dependencies = [
     # 0.0.19 is the first with special.exprel.
     "integrix>=0.0.19",
     # functax supplies the trapezoid rules that the column, POD and survival
-    # integrals sum with on integrix (plumax#247); 0.0.15 is the release
-    # integrix 0.0.13 pins.
-    "functax>=0.0.15",
+    # integrals sum with on integrix (plumax#247), and the area-weighted remap of an
+    # inventory (plumax#434); 0.0.22 is the first release that takes 10 m cells there.
+    "functax>=0.0.22",
     # tracerax owns the particles of Tier II: the state, the loop and its steps,
     # the gridded wind and the deposits (plumax#410); plumax builds the
     # footprint from them. 0.2.0 takes the staggered positions in cgrid_grids;
@@ -188,8 +188,8 @@ override-dependencies = [
     # vardax sources its own integrix; hold the graph on plumax's v0.0.19.
     "integrix @ git+https://github.com/jejjohnson/integrix@v0.0.19",
     # radtrax sources functax v0.0.6 and the siblings pin releases between;
-    # hold the graph on v0.0.21.
-    "functax @ git+https://github.com/jejjohnson/functax@v0.0.21",
+    # hold the graph on v0.0.22.
+    "functax @ git+https://github.com/jejjohnson/functax@v0.0.22",
     # radtrax v0.2.4 (plumax#487) requires argminax v0.1.1 and radiomax v0.0.16,
     # and plumax geophysix v0.0.15, where vardax v0.3.10 still sources argminax
     # v0.0.4, geotoolz geotoolz-ops-v0.20.1 radiomax v0.0.13, and diagnostix and
@@ -280,15 +280,14 @@ vardax = { git = "https://github.com/jejjohnson/vardax", tag = "v0.3.10" }
 argminax = { git = "https://github.com/jejjohnson/argminax", rev = "v0.1.1" }
 # The geotoolz packages (the `geo` and `io` extras) are pinned to one geotoolz
 # tag, geotoolz-ops-v0.20.1 (543ad57 on main), the releases geotoolz-ops 0.20.1,
-# geotoolz-array 0.6.1, xrtoolz-ops 0.7.2 and xrtoolz-products 0.5.1; their pipekit, radiomax
-# and geophysix pins are overridden above. functax is geoarray's own git dependency; plumax holds it on
-# v0.0.18, the release with functax.transfer (plumax#474), over the v0.0.15
-# that integrix v0.0.17 pins.
+# geotoolz-array 0.6.1, xrtoolz-ops 0.7.2 and xrtoolz-products 0.5.1; their
+# pipekit, radiomax and geophysix pins are overridden above. functax is
+# geoarray's own git dependency; plumax holds it on v0.0.22.
 geotoolz-ops = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = "packages/geotoolz-ops", tag = "geotoolz-ops-v0.20.1" }
 geotoolz-array = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = "packages/geotoolz-array", tag = "geotoolz-ops-v0.20.1" }
 xrtoolz-ops = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = "packages/xrtoolz-ops", tag = "geotoolz-ops-v0.20.1" }
 xrtoolz-products = { git = "https://github.com/jejjohnson/geotoolz", subdirectory = "packages/xrtoolz-products", tag = "geotoolz-ops-v0.20.1" }
-functax = { git = "https://github.com/jejjohnson/functax", tag = "v0.0.21" }
+functax = { git = "https://github.com/jejjohnson/functax", tag = "v0.0.22" }
 
 [dependency-groups]
 dev = [

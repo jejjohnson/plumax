@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-import dataclasses
 from pathlib import Path
 
+import jax
 import jax.numpy as jnp
 import jaxtyping
 import numpy as np
 import pytest
 import xarray as xr
+from functax.geometry import lonlat_to_unit, spherical_polygon_area
 from hypothesis import given, strategies as st
 from hypothesis.extra import numpy as hnp
 
@@ -82,7 +83,7 @@ def test_basin_total_matches_geodesic_area(tmp_path, frame, grid):
     lats = [LAT_BOX[0], LAT_BOX[0], LAT_BOX[1], LAT_BOX[1]]
     area, _ = Geod(ellps="WGS84").polygon_area_perimeter(lons, lats)
     expected = F_BASIN * abs(area)
-    # 0.1 % here: the UTM scale factor plus the sub-sampling of the basin edge
+    # 0.1 % here: the UTM scale factor
     assert total == pytest.approx(expected, rel=3e-3)
     # Cells well inside the basin carry the full flux, cells far outside none.
     assert float(prior[30, 30]) == pytest.approx(F_BASIN, rel=1e-12)
@@ -117,41 +118,58 @@ def test_grid_beyond_the_raster_raises(tmp_path, frame):
         load_inventory(write_inventory(tmp_path / "e.nc"), frame=frame, grid=huge)
 
 
-@dataclasses.dataclass(frozen=True)
-class _PinnedFrame(LocalFrame):
-    """A frame that maps every analysis point to one lat/lon."""
-
-    pinned_lat: float = 0.0
-    pinned_lon: float = 0.0
-
-    def to_latlon(self, x, y):
-        return np.full(np.shape(x), self.pinned_lat), np.full(
-            np.shape(x), self.pinned_lon
-        )
-
-
-def test_a_point_on_an_inventory_edge_takes_the_cell_above(tmp_path):
-    # a global 1° raster: edges on whole degrees of latitude and on half degrees
-    # of longitude, all exact in binary
-    lat = np.arange(-89.5, 90.0, 1.0)
-    lon = np.arange(-180.0, 180.0, 1.0)
-    flux = np.arange(lat.size * lon.size, dtype=float).reshape(lat.size, lon.size)
-    path = tmp_path / "global.nc"
+def test_a_raster_linear_in_latitude_gives_the_latitude_of_each_cell(tmp_path, frame):
+    # the area mean of a + b φ is a + b φ at the middle of a cell, up to 2e-7 from the
+    # cells' curvature and 5e-7 from the steps of the 0.01° raster
+    lat = np.arange(31.605, 32.3, 0.01)
+    lon = np.arange(-102.595, -101.7, 0.01)
+    flux = np.broadcast_to((1.0 + 0.01 * lat)[:, None], (lat.size, lon.size))
+    path = tmp_path / "linear.nc"
     xr.Dataset(
-        {"fluxes": (("lat", "lon"), flux * 1e-12, {"units": "kg m-2 s-1"})},
+        {"fluxes": (("lat", "lon"), flux * F_BASIN, {"units": "kg m-2 s-1"})},
         coords={"lat": lat, "lon": lon},
     ).to_netcdf(path)
-    small = make_grid((0.0, 4.0, 4), (0.0, 4.0, 4), (0.0, 1.0, 4), dtype=jnp.float64)
-    # (0°, 10.5°) is a corner of four cells; it belongs to the one centred
-    # at (0.5°, 11°)
-    corner = _PinnedFrame(*SITE, 32613, pinned_lat=0.0, pinned_lon=10.5)
-    prior = load_inventory(path, frame=corner, grid=small, supersample=1)
-    expected = flux[np.searchsorted(lat, 0.5), np.searchsorted(lon, 11.0)] * 1e-12
-    np.testing.assert_allclose(prior, expected, rtol=1e-12)
-    # the raster's last latitude edge, 90°, is outside
-    pole = _PinnedFrame(*SITE, 32613, pinned_lat=90.0, pinned_lon=10.5)
-    with pytest.raises(ValueError, match="beyond the inventory raster"):
-        load_inventory(path, frame=pole, grid=small, supersample=1)
+    coarse = make_grid(
+        (-30_000.0, 30_000.0, 4),
+        (-30_000.0, 30_000.0, 4),
+        (0.0, 100.0, 4),
+        dtype=jnp.float64,
+    )
+    prior = load_inventory(path, frame=frame, grid=coarse)
+    cell_lat, _ = frame.to_latlon(
+        *np.meshgrid(np.asarray(coarse.x), np.asarray(coarse.y))
+    )
+    np.testing.assert_allclose(prior, (1.0 + 0.01 * cell_lat) * F_BASIN, rtol=1e-6)
+
+
+def test_the_total_is_the_total_of_the_raster(tmp_path, frame, grid):
+    prior = load_inventory(
+        write_inventory(tmp_path / "edgar.nc"), frame=frame, grid=grid
+    )
+    # --- |Cᵢ| on the unit sphere, from the corners of the frame's squares ---
+    edges = np.linspace(-30_000.0, 30_000.0, 61)
+    lat, lon = frame.to_latlon(*np.meshgrid(edges, edges))
+    nodes = np.asarray(
+        lonlat_to_unit(jnp.stack([lon.ravel(), lat.ravel()], -1), unit="degrees")
+    ).reshape(61, 61, 3)
+    corners = nodes[:-1, :-1], nodes[:-1, 1:], nodes[1:, 1:], nodes[1:, :-1]
+    areas = spherical_polygon_area(jnp.stack([jnp.asarray(c) for c in corners], 2))
+    # the basin lies inside the grid: |basin| = Δλ (sin φ₁ − sin φ₀)
+    sines = np.sin(np.deg2rad(LAT_BOX))
+    basin = np.deg2rad(LON_BOX[1] - LON_BOX[0]) * (sines[1] - sines[0])
+    np.testing.assert_allclose(jnp.sum(prior * areas), F_BASIN * basin, rtol=1e-6)
+
+
+def test_single_precision_gives_the_same_means(tmp_path, frame, grid):
+    path = write_inventory(tmp_path / "edgar.nc")
+    double = np.asarray(load_inventory(path, frame=frame, grid=grid))
+    with jax.enable_x64(False):
+        coarse = make_grid(
+            (-30_000.0, 30_000.0, 60), (-30_000.0, 30_000.0, 60), (0.0, 100.0, 4)
+        )
+        single = np.asarray(load_inventory(path, frame=frame, grid=coarse))
+    assert single.dtype == np.float32
+    np.testing.assert_allclose(single, double, rtol=1e-6, atol=1e-6 * F_BASIN)
 
 
 @pytest.mark.parametrize(

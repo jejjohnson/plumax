@@ -10,12 +10,16 @@ from __future__ import annotations
 from pathlib import Path
 
 import einx
+import jax
 import jax.numpy as jnp
 import numpy as np
+from functax.exceptions import OutsideDomainError
+from functax.geometry import Axis, CurvilinearGrid, RectilinearGrid
+from functax.interp import Conservative, Policies
 from jaxtyping import Array, Float
 from pipekit_ops import import_optional
 
-from plumax._src.domain import containing_cell, unwrap_longitudes
+from plumax._src.domain import unwrap_longitudes
 from plumax._src.errors import DomainError, MissingExtraError
 from plumax.les_fvm.grid import PlumeGrid3D
 from plumax.met._src.frames import LocalFrame
@@ -34,26 +38,24 @@ def load_inventory(
     variable: str | None = None,
     units: str | None = None,
     time_index: int = 0,
-    supersample: int = 8,
 ) -> Float[Array, "y x"]:
     """Area-mean inventory flux over each analysis T-cell, as a prior mean.
 
-    F̄_c = (1/|c|) ∫_c F dA  ≈  (1/s²) Σ_{k=1}^{s²} F(𝐱_k),
+    F̄_c = Σⱼ wⱼ Fⱼ,  wⱼ = |cⱼ ∩ c| / |c|,
 
-    with ``𝐱_k`` an ``s × s`` lattice of points evenly spaced in frame metres
-    over cell ``c``. The sampling error falls as 1/s at inventory-cell edges;
-    the frame is conformal and locally near-equidistant, so equal frame areas
-    are equal ground areas.
+    with ``cⱼ`` the inventory cells that overlap the analysis cell ``c`` and ``|·|`` the
+    area on the sphere. The weights keep the area integral, so the total emission of
+    the analysis domain is the raster's. The sides of the analysis cells are taken as
+    great circles between corners averaged from the neighbouring centres, which is
+    second order in the cell size over the Earth's radius.
 
     Algorithm:
         1. Read the inventory with :func:`xrproducts.open_ch4_inventory`, which
            converts to kg m⁻² s⁻¹ with ascending lat and lon in [-180, 180).
-        2. Lay an ``s × s`` lattice over every analysis cell and map it to
-           lat/lon.
-        3. Unwrap the raster's longitudes to start after their widest gap,
-           look up the inventory cell holding each point (longitudes modulo
-           360° from the first edge) and average over each analysis cell's
-           lattice.
+        2. Unwrap the raster's longitudes to start after their widest gap, and map
+           the analysis cell centres to lat/lon.
+        3. Clip the cells of the two grids against each other and average, with
+           functax's :class:`~functax.interp.Conservative` on the sphere.
 
     Args:
         path: Inventory NetCDF (one sector or a total).
@@ -62,14 +64,13 @@ def load_inventory(
         variable: Flux variable name; inferred by the reader when ``None``.
         units: Override of the file's units attribute.
         time_index: Time step to use when the file has a ``time`` axis.
-        supersample: Sub-points per cell edge, s.
 
     Returns:
         F̄ [kg m⁻² s⁻¹] on the horizontal T-cells, in the grid's dtype.
 
     Raises:
         MissingExtraError: If the ``io`` extra (xrproducts) is not installed.
-        DomainError: If a lattice point falls outside the inventory raster,
+        DomainError: If an analysis cell reaches outside the inventory raster,
             or the raster's latitudes or longitudes are unevenly spaced (a
             missing row or column among them).
     """
@@ -92,34 +93,33 @@ def load_inventory(
     lon_centres, flux_values = _unwrap_longitudes(flux["lon"].values, flux.values)
     lon_edges = _edges(lon_centres)
 
-    # --- sub-cell lattice ---
-    easting = np.asarray(grid.x, dtype=float)
-    northing = np.asarray(grid.y, dtype=float)
-    # u_k = (k + 1/2) / s − 1/2, the sub-cell centres in cell units
-    unit_offsets = (np.arange(supersample) + 0.5) / supersample - 0.5
-    # x_{i,k} = x_i + u_k Δx
-    sub_x = einx.add("x, k -> (x k)", easting, unit_offsets * grid.dx)
-    # y_{j,k} = y_j + u_k Δy
-    sub_y = einx.add("y, k -> (y k)", northing, unit_offsets * grid.dy)
-    lattice_x, lattice_y = np.meshgrid(sub_x, sub_y)
-    lat, lon = frame.to_latlon(lattice_x, lattice_y)
-
-    # --- look up and average ---
-    # λ ← λ₀ + ((λ − λ₀) mod 360°): sample longitudes on the raster's
-    # unwrapped axis; a global raster then covers every point
-    lon = lon_edges[0] + np.mod(lon - lon_edges[0], 360.0)
-    row, inside_rows = containing_cell(lat, lat_edges)
-    col, inside_cols = containing_cell(lon, lon_edges)
-    if not np.all(inside_rows & inside_cols):
-        raise DomainError(
-            "load_inventory: the analysis grid extends beyond the inventory raster"
-        )
-    # F(𝐱_k)
-    samples = einx.get_at("[lat lon], ys xs, ys xs -> ys xs", flux_values, row, col)
-    # F̄_c = mean over the s × s lattice of cell c
-    cell_mean = einx.mean(
-        "(y [sy]) (x [sx]) -> y x", samples, sy=supersample, sx=supersample
+    # --- cells of both grids, in degrees ---
+    easting, northing = np.meshgrid(
+        np.asarray(grid.x, dtype=float), np.asarray(grid.y, dtype=float)
     )
+    cell_lat, cell_lon = frame.to_latlon(easting, northing)
+    source_values = einx.id("lat lon -> (lon lat)", flux_values)
+
+    # --- average ---
+    # in float64 whatever the run's precision: a float32 longitude is off by up to
+    # 1 m on the ground, much of a small cell
+    with jax.enable_x64(True):
+        source = RectilinearGrid(
+            (Axis(lon_centres, edges=lon_edges), Axis(lat_centres, edges=lat_edges))
+        )
+        target = CurvilinearGrid(x=cell_lon, y=cell_lat)
+        # wᵢⱼ = |cⱼ ∩ Cᵢ| / |Cᵢ|
+        try:
+            plan = Conservative(sphere=True, unit="degrees").plan(
+                source, target, policies=Policies(outside="raise")
+            )
+        except OutsideDomainError as error:
+            raise DomainError(
+                "load_inventory: the analysis grid extends beyond the inventory raster"
+            ) from error
+        # F̄ᵢ = Σⱼ wᵢⱼ Fⱼ
+        flat_mean = np.asarray(plan(jnp.asarray(source_values)))
+    cell_mean = einx.id("(y x) -> y x", flat_mean, x=easting.shape[1])
     return jnp.asarray(cell_mean, dtype=grid.x.dtype)
 
 
