@@ -20,7 +20,7 @@ resolution-markers = [
 overrides = [
     { name = "argminax", git = "https://github.com/jejjohnson/argminax?rev=v0.1.1" },
     { name = "diagnostix", git = "https://github.com/jejjohnson/diagnostix?tag=v0.0.12" },
-    { name = "functax", git = "https://github.com/jejjohnson/functax?tag=v0.0.21" },
+    { name = "functax", git = "https://github.com/jejjohnson/functax?tag=v0.0.22" },
     { name = "gaussx", git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx&rev=gaussx-v0.10.0" },
     { name = "gaussx-infer", git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx-infer&rev=gaussx-v0.10.0" },
     { name = "gaussx-linalg", git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx-linalg&rev=gaussx-v0.10.0" },
@@ -1179,8 +1179,8 @@ wheels = [
 
 [[package]]
 name = "functax"
-version = "0.0.21"
-source = { git = "https://github.com/jejjohnson/functax?tag=v0.0.21#475ae4ca282b73ee3e70ab6a0a6ef7590a2e97fe" }
+version = "0.0.22"
+source = { git = "https://github.com/jejjohnson/functax?tag=v0.0.22#71fc2d2ff7ebb245a5d04245a067a8a8e6a7bbfd" }
 dependencies = [
     { name = "numpy" },
 ]
@@ -3567,8 +3567,8 @@ requires-dist = [
     { name = "diffrax", specifier = ">=0.6" },
     { name = "einx", specifier = ">=0.4" },
     { name = "equinox", specifier = ">=0.11" },
-    { name = "functax", git = "https://github.com/jejjohnson/functax?tag=v0.0.21" },
-    { name = "functax", marker = "extra == 'geo'", git = "https://github.com/jejjohnson/functax?tag=v0.0.21" },
+    { name = "functax", git = "https://github.com/jejjohnson/functax?tag=v0.0.22" },
+    { name = "functax", marker = "extra == 'geo'", git = "https://github.com/jejjohnson/functax?tag=v0.0.22" },
     { name = "gaussx-infer", git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx-infer&rev=gaussx-v0.10.0" },
     { name = "gaussx-linalg", git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx-linalg&rev=gaussx-v0.10.0" },
     { name = "geophysix", git = "https://github.com/jejjohnson/geophysix?tag=v0.0.15" },
