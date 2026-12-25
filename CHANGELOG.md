@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.8.0](https://github.com/jejjohnson/plumax/compare/v0.7.2...v0.8.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* **priors:** load_inventory no longer takes supersample.
+* **les_fvm:** FourDVarProblem is no longer built by hand. Its observations are a sesmax Observations (the array is observations.values), prior_sqrt_op is prior_sqrt, and analysis, incremental_analysis, dual_analysis, source_receptor_operator, whitened_prediction and whitened_observations are gone. sesmax-experiment is a new base dependency.
+* **les_fvm:** GaussianSource and SurfaceFluxSource are gone; use make_gaussian_source and make_surface_flux_source. A source is called as source(t, state).
+* **les_fvm:** EulerianForward4DVar.predict needs the `assim` extra, and its rhs_factory field is now build_model, which returns a sesmax_core.TermModel.
+
+### Features
+
+* **les_fvm:** build the transport model from sesmax-core terms ([#518](https://github.com/jejjohnson/plumax/issues/518)) ([0603e66](https://github.com/jejjohnson/plumax/commit/0603e66fae4929b186d20e5cab445b830d0f5bec)), refs [#232](https://github.com/jejjohnson/plumax/issues/232)
+* **priors:** average an inventory by the exact overlap of its cells ([#525](https://github.com/jejjohnson/plumax/issues/525)) ([bea446c](https://github.com/jejjohnson/plumax/commit/bea446c930f617938584afef06e3147eb5bdcbf2)), refs [#434](https://github.com/jejjohnson/plumax/issues/434)
+
+
+### Code Refactoring
+
+* **les_fvm:** make the 4D-Var a sesmax problem ([#521](https://github.com/jejjohnson/plumax/issues/521)) ([54580ce](https://github.com/jejjohnson/plumax/commit/54580ce64b10fca9f786ac6cdcd6da14596c2df9)), refs [#448](https://github.com/jejjohnson/plumax/issues/448)
+* **les_fvm:** make the sources sesmax forcing terms ([#520](https://github.com/jejjohnson/plumax/issues/520)) ([e500e32](https://github.com/jejjohnson/plumax/commit/e500e32f391b659237d4fc211f39a1a2e4c33022)), refs [#446](https://github.com/jejjohnson/plumax/issues/446)
+
 ## [0.7.2](https://github.com/jejjohnson/plumax/compare/v0.7.1...v0.7.2) (2026-12-13)
 
 
