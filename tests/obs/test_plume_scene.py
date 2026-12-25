@@ -35,9 +35,10 @@ from plumax.obs import (
     matched_filter_scene,
     ppm_m_to_column_mass,
 )
+from plumax.obs._src.plume_scene import _quality_flags
 
 
-pytest.importorskip("xrproducts")
+pytest.importorskip("geoproducts.local")
 pytest.importorskip("pyproj")
 
 PIXEL = 60.0
@@ -291,6 +292,34 @@ def test_quality_raster_masks_cloud_water_and_saturation(paths, frame):
     np.testing.assert_array_equal(
         lost, (cloud | saturated) & (np.asarray(plain.instrument.mask) > 0)
     )
+
+
+def test_quality_raster_follows_the_lookup_table(tmp_path):
+    # a 2 × 3 swath: cloud at (0, 0), water at (1, 2)
+    flags = np.zeros((2, 3, 8), dtype=np.float32)
+    flags[0, 0, 0] = 1.0
+    flags[1, 2, 2] = 1.0
+    xr.Dataset({"mask": (("downtrack", "crosstrack", "bands"), flags)}).to_netcdf(
+        tmp_path / "mask.nc"
+    )
+    # 1-based swath column and row of each map cell; 0 marks no pixel
+    xr.Dataset(
+        {
+            "glt_x": (("ortho_y", "ortho_x"), np.array([[3, 1, 0], [2, 0, 1]])),
+            "glt_y": (("ortho_y", "ortho_x"), np.array([[2, 1, 0], [1, 0, 2]])),
+        },
+        attrs={"geotransform": [0.0, 1.0, 0.0, 0.0, 0.0, -1.0]},
+    ).to_netcdf(tmp_path / "glt.nc")
+    bits = _quality_flags(tmp_path / "mask.nc", tmp_path / "glt.nc", (2, 3))
+    cloud = int(QualityFlag.CLOUD)
+    np.testing.assert_array_equal(bits, [[cloud, cloud, 0], [0, 0, 0]])
+    assert bits.dtype == np.int32
+
+
+def test_quality_raster_without_a_mask(tmp_path):
+    xr.Dataset({"other": (("y", "x"), np.zeros((2, 2)))}).to_netcdf(tmp_path / "q.nc")
+    with pytest.raises(MissingVariableError, match="no `mask` variable"):
+        _quality_flags(tmp_path / "q.nc", None, (2, 2))
 
 
 # ── properties ──────────────────────────────────────────────────────────────

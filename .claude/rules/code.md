@@ -36,7 +36,7 @@ The `@jit` and `eqx.filter_jit` decorators in `gauss_plume`, `gauss_puff` and `l
   when they run, so `import plumax` never needs it.
 - Radiative transfer, the matched filter and the 3D-Var retrieval are in `radtrax` (a base dependency); `plumax.radtran`, `plumax.hapi_lut`, `plumax.matched_filter` and `plumax.assimilation` raise `ImportError` naming their new home.
 - Readers (`met.load_wrf`, and the Tier 0 loaders as they land) go through
-  `xrops` / `xrproducts` behind the `io` extra (`pip install 'plumax[io]'`)
+  `xrops` / `geoproducts` behind the `io` extra (`pip install 'plumax[io]'`)
   and import it lazily, so `import plumax` never needs it.
 - `gaussx-linalg`, `gaussx-infer` and `pipekit` resolve from git (`[tool.uv.sources]`); they are
   not yet on PyPI.

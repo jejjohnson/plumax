@@ -80,7 +80,6 @@ KEPT: dict[tuple[str, str, str], tuple[int, str]] = {
     ("met/_src/regrid.py", "interpolate_vertical", "axis="): (5, _PLAN_245),
     ("obs/_src/ingest.py", "load_tropomi_l2", "transpose"): (1, _XARRAY),
     ("obs/_src/ingest.py", "pixels_of", "transpose"): (1, _XARRAY),
-    ("obs/_src/plume_scene.py", "_band_first", "transpose"): (1, _XARRAY),
     ("obs/_src/plume_scene.py", "_raster", "transpose"): (1, _XARRAY),
     ("population/_src/pod_union.py", "_log_union", "axis="): (
         1,

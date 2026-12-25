@@ -63,8 +63,6 @@ from plumax.obs._src.ingest import (
 #         V outline vertices (dim "vertex");
 #         N_row × N_col image pixels (dims "row", "col")
 
-#: EMIT's raw-swath dims, renamed to the raster's.
-_SWATH_DIMS = {"downtrack": "y", "crosstrack": "x"}
 #: The L2A mask flags SPIIRE masks out: clouds and surface water.
 _L2A_TARGETS = ("cloud", "cirrus", "water")
 #: Dilation of the saturation mask [pixels], SPIIRE's.
@@ -165,7 +163,7 @@ def load_emit_plume_complex(
 
     Args:
         enhancement_path: Enhancement raster E [ppm m] (NetCDF, see
-            ``xrproducts.open_emit_ch4_l2b``).
+            ``geoproducts.local.open_emit_ch4_l2b``).
         outlines_path: Plume-complex GeoJSON.
         plume_id: Identifier of the plume to load.
         frame: Local metre frame of the analysis.
@@ -220,16 +218,16 @@ def load_emit_plume_complex(
         raise ParameterError(
             f"uncertainty_of must be 'truth' or 'score', got {uncertainty_of!r}"
         )
-    xrproducts, _ = _readers()
+    openers, _ = _readers()
 
     # --- read ---
-    dataset = xrproducts.open_emit_ch4_l2b(
+    dataset = openers.open_emit_ch4_l2b(
         enhancement_path,
         sensitivity_path=sensitivity_path,
         uncertainty_path=uncertainty_path,
         glt_path=glt_path,
     )
-    plumes = xrproducts.open_ch4_plume_complexes(outlines_path)
+    plumes = openers.open_ch4_plume_complexes(outlines_path)
     ids = [str(value) for value in plumes["plume"].values]
     if plume_id not in ids:
         raise MissingVariableError(
@@ -258,7 +256,7 @@ def load_emit_plume_complex(
 
     # --- window ---
     # the outline as (lon, lat) rows
-    ring = xrproducts.plume_outline(plumes, plume_id)
+    ring = openers.plume_outline(plumes, plume_id)
     rows, cols = _window(ring, lat, lon, margin_px)
     window = (slice(*rows), slice(*cols))
     fields = {
@@ -467,6 +465,7 @@ def _quality_flags(
     where ``EMITBandMask`` flags saturation; both decoded in swath geometry
     and then sent through the GLT when there is one.
     """
+    openers, _ = _readers()
     geoops_qa = import_optional(
         "geoops.qa",
         install="plumax[geo]",
@@ -474,53 +473,31 @@ def _quality_flags(
         error=MissingExtraError,
     )
     EMITBandMask, EMITL2AMask = geoops_qa.EMITBandMask, geoops_qa.EMITL2AMask
-    quality = xr.open_dataset(quality_path)
-    quality = quality.rename(
-        {
-            swath: raster
-            for swath, raster in _SWATH_DIMS.items()
-            if swath in quality.dims
-        }
-    )
-    if "mask" not in quality:
-        raise MissingVariableError(f"{quality_path!s} has no `mask` variable")
-    # (band, y, x), the band dim first as geoops reads it
-    flag_bands = _band_first(quality["mask"])
-    obscured = np.asarray(EMITL2AMask(targets=_L2A_TARGETS)(flag_bands))
+    # mask: (band, y, x), band_mask: (packed, y, x), on the swath
+    try:
+        quality = openers.open_emit_l2a_mask(quality_path)
+    except KeyError as error:
+        raise MissingVariableError(
+            f"{quality_path!s} has no `mask` variable"
+        ) from error
+    obscured = np.asarray(EMITL2AMask(targets=_L2A_TARGETS)(quality["mask"].values))
     saturated = np.zeros_like(obscured)
     if "band_mask" in quality:
-        packed = _band_first(quality["band_mask"]).astype(np.uint8)
-        saturated = np.asarray(EMITBandMask(dilation=_SATURATION_DILATION)(packed))
+        saturated = np.asarray(
+            EMITBandMask(dilation=_SATURATION_DILATION)(quality["band_mask"].values)
+        )
     bits = np.where(obscured, int(QualityFlag.CLOUD), 0) | np.where(
         saturated, int(QualityFlag.SATURATED), 0
     )
     if glt_path is not None:
-        glt = xr.open_dataset(glt_path)
-        glt = glt.rename(
-            {
-                swath: raster
-                for swath, raster in _SWATH_DIMS.items()
-                if swath in glt.dims
-            }
-        )
-        glt_x = np.asarray(glt["glt_x"].values, dtype=np.int64)
-        glt_y = np.asarray(glt["glt_y"].values, dtype=np.int64)
-        filled = (glt_x > 0) & (glt_y > 0)
-        # the swath pixel (1-based) that fills each map cell
-        bits = np.where(
-            filled, bits[np.maximum(glt_y - 1, 0), np.maximum(glt_x - 1, 0)], 0
-        )
+        swath = xr.Dataset({"bits": (("y", "x"), bits)})
+        # NaN where the table has no pixel: nothing is flagged there
+        bits = np.nan_to_num(openers.orthorectify(swath, glt_path)["bits"].values)
     if bits.shape != tuple(shape):
         raise GridMismatchError(
             f"the quality raster has shape {bits.shape}, the scene {tuple(shape)}"
         )
     return bits.astype(np.int32)
-
-
-def _band_first(field: xr.DataArray) -> np.ndarray:
-    """``(band, y, x)`` values of a mask variable stored as ``(y, x, band)``."""
-    others = [dim for dim in field.dims if dim not in ("y", "x")]
-    return np.asarray(field.transpose(*others, "y", "x").values)
 
 
 def _window(
