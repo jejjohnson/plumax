@@ -19,7 +19,7 @@ resolution-markers = [
 [manifest]
 overrides = [
     { name = "argminax", git = "https://github.com/jejjohnson/argminax?rev=v0.1.1" },
-    { name = "diagnostix", git = "https://github.com/jejjohnson/diagnostix?tag=v0.0.12" },
+    { name = "diagnostix", git = "https://github.com/jejjohnson/diagnostix?tag=v0.0.14" },
     { name = "functax", git = "https://github.com/jejjohnson/functax?tag=v0.0.22" },
     { name = "gaussx", git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx&rev=gaussx-v0.10.0" },
     { name = "gaussx-infer", git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx-infer&rev=gaussx-v0.10.0" },
@@ -35,7 +35,7 @@ overrides = [
     { name = "pipekit-jax", git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-jax&tag=pipekit-ops-v0.4.5" },
     { name = "pipekit-ops", git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-ops&tag=pipekit-ops-v0.4.5" },
     { name = "pipekit-train", extras = ["equinox", "cache"], git = "https://github.com/jejjohnson/pipekit?subdirectory=packages%2Fpipekit-train&tag=pipekit-ops-v0.4.5" },
-    { name = "radiomax", git = "https://github.com/jejjohnson/radiomax?rev=v0.0.16" },
+    { name = "radiomax", git = "https://github.com/jejjohnson/radiomax?rev=v0.0.18" },
     { name = "spectraldiffx", git = "https://github.com/jejjohnson/spectraldiffx.git?rev=0.1.2" },
     { name = "vardax", git = "https://github.com/jejjohnson/vardax?tag=v0.3.10" },
 ]
@@ -836,8 +836,8 @@ wheels = [
 
 [[package]]
 name = "diagnostix"
-version = "0.0.12"
-source = { git = "https://github.com/jejjohnson/diagnostix?tag=v0.0.12#6bf3c5259bd4af37388d5ced537961134aee670f" }
+version = "0.0.14"
+source = { git = "https://github.com/jejjohnson/diagnostix?tag=v0.0.14#fbdbb5041288aade79f320d0315f59647fcf0023" }
 dependencies = [
     { name = "functax" },
     { name = "geophysix" },
@@ -1335,8 +1335,8 @@ wheels = [
 
 [[package]]
 name = "geotoolz-array"
-version = "0.6.1"
-source = { git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fgeotoolz-array&tag=geotoolz-ops-v0.20.1#543ad577824dc28e2997c450e413cc7018c7f7cc" }
+version = "0.6.2"
+source = { git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fgeotoolz-array&tag=geotoolz-ops-v0.21.0#e010e37a8c7c2dbf7a38be7db2578ed84e486467" }
 dependencies = [
     { name = "affine" },
     { name = "functax" },
@@ -1346,15 +1346,37 @@ dependencies = [
     { name = "pyproj" },
 ]
 
+[package.optional-dependencies]
+georeader = [
+    { name = "georeader-spaceml" },
+    { name = "typing-extensions" },
+]
+
+[[package]]
+name = "geotoolz-contracts"
+version = "0.1.0"
+source = { git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fgeotoolz-contracts&tag=geotoolz-ops-v0.21.0#e010e37a8c7c2dbf7a38be7db2578ed84e486467" }
+dependencies = [
+    { name = "numpy" },
+    { name = "pandas" },
+]
+
+[package.optional-dependencies]
+xarray = [
+    { name = "xarray" },
+]
+
 [[package]]
 name = "geotoolz-ops"
-version = "0.20.1"
-source = { git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fgeotoolz-ops&tag=geotoolz-ops-v0.20.1#543ad577824dc28e2997c450e413cc7018c7f7cc" }
+version = "0.21.0"
+source = { git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fgeotoolz-ops&tag=geotoolz-ops-v0.21.0#e010e37a8c7c2dbf7a38be7db2578ed84e486467" }
 dependencies = [
     { name = "affine" },
     { name = "einx" },
+    { name = "functax" },
     { name = "geophysix" },
     { name = "geotoolz-array" },
+    { name = "gridax", extra = ["jax", "pipekit"] },
     { name = "jaxtyping" },
     { name = "numpy" },
     { name = "pandas" },
@@ -1368,6 +1390,30 @@ dependencies = [
 [package.optional-dependencies]
 morph = [
     { name = "scikit-image" },
+]
+
+[[package]]
+name = "geotoolz-products"
+version = "0.8.0"
+source = { git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fgeotoolz-products&tag=geotoolz-ops-v0.21.0#e010e37a8c7c2dbf7a38be7db2578ed84e486467" }
+dependencies = [
+    { name = "affine" },
+    { name = "geophysix" },
+    { name = "georeader-spaceml" },
+    { name = "geotoolz-array", extra = ["georeader"] },
+    { name = "geotoolz-contracts" },
+    { name = "numpy" },
+    { name = "pandas" },
+    { name = "radiomax" },
+    { name = "rasterio" },
+    { name = "typing-extensions" },
+]
+
+[package.optional-dependencies]
+local = [
+    { name = "geotoolz-contracts", extra = ["xarray"] },
+    { name = "netcdf4" },
+    { name = "pyproj" },
 ]
 
 [[package]]
@@ -3504,9 +3550,9 @@ inference = [
     { name = "numpyro" },
 ]
 io = [
+    { name = "geotoolz-products", extra = ["local"] },
     { name = "pyproj" },
     { name = "xrtoolz-ops" },
-    { name = "xrtoolz-products" },
 ]
 notebooks = [
     { name = "ipython" },
@@ -3525,6 +3571,7 @@ dev = [
     { name = "cyclopts" },
     { name = "georeader-spaceml" },
     { name = "geotoolz-ops", extra = ["morph"] },
+    { name = "geotoolz-products", extra = ["local"] },
     { name = "hypothesis" },
     { name = "loguru" },
     { name = "numpyro" },
@@ -3541,7 +3588,6 @@ dev = [
     { name = "tqdm" },
     { name = "vardax" },
     { name = "xrtoolz-ops" },
-    { name = "xrtoolz-products" },
 ]
 docs = [
     { name = "ipykernel" },
@@ -3563,7 +3609,7 @@ typecheck = [
 [package.metadata]
 requires-dist = [
     { name = "argminax", marker = "extra == 'assim'", git = "https://github.com/jejjohnson/argminax?rev=v0.1.1" },
-    { name = "diagnostix", git = "https://github.com/jejjohnson/diagnostix?tag=v0.0.12" },
+    { name = "diagnostix", git = "https://github.com/jejjohnson/diagnostix?tag=v0.0.14" },
     { name = "diffrax", specifier = ">=0.6" },
     { name = "einx", specifier = ">=0.4" },
     { name = "equinox", specifier = ">=0.11" },
@@ -3573,7 +3619,8 @@ requires-dist = [
     { name = "gaussx-linalg", git = "https://github.com/jejjohnson/gaussx?subdirectory=packages%2Fgaussx-linalg&rev=gaussx-v0.10.0" },
     { name = "geophysix", git = "https://github.com/jejjohnson/geophysix?tag=v0.0.15" },
     { name = "georeader-spaceml", marker = "extra == 'geo'", specifier = ">=2.4.1" },
-    { name = "geotoolz-ops", extras = ["morph"], marker = "extra == 'geo'", git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fgeotoolz-ops&tag=geotoolz-ops-v0.20.1" },
+    { name = "geotoolz-ops", extras = ["morph"], marker = "extra == 'geo'", git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fgeotoolz-ops&tag=geotoolz-ops-v0.21.0" },
+    { name = "geotoolz-products", extras = ["local"], marker = "extra == 'io'", git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fgeotoolz-products&tag=geotoolz-ops-v0.21.0" },
     { name = "gridax", git = "https://github.com/jejjohnson/gridax?subdirectory=packages%2Fgridax&tag=gridax-v0.4.9" },
     { name = "integrix", git = "https://github.com/jejjohnson/integrix?tag=v0.0.19" },
     { name = "ipython", marker = "extra == 'notebooks'" },
@@ -3604,8 +3651,7 @@ requires-dist = [
     { name = "typing-extensions", marker = "extra == 'geo'", specifier = ">=4" },
     { name = "vardax", marker = "extra == 'assim'", git = "https://github.com/jejjohnson/vardax?tag=v0.3.10" },
     { name = "xarray" },
-    { name = "xrtoolz-ops", marker = "extra == 'io'", git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fxrtoolz-ops&tag=geotoolz-ops-v0.20.1" },
-    { name = "xrtoolz-products", marker = "extra == 'io'", git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fxrtoolz-products&tag=geotoolz-ops-v0.20.1" },
+    { name = "xrtoolz-ops", marker = "extra == 'io'", git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fxrtoolz-ops&tag=geotoolz-ops-v0.21.0" },
 ]
 provides-extras = ["inference", "io", "notebooks", "assim", "emulate", "population", "geo"]
 
@@ -3615,7 +3661,8 @@ dev = [
     { name = "beartype", specifier = ">=0.22" },
     { name = "cyclopts", specifier = ">=5.3.3" },
     { name = "georeader-spaceml", specifier = ">=2.4.1" },
-    { name = "geotoolz-ops", extras = ["morph"], git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fgeotoolz-ops&tag=geotoolz-ops-v0.20.1" },
+    { name = "geotoolz-ops", extras = ["morph"], git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fgeotoolz-ops&tag=geotoolz-ops-v0.21.0" },
+    { name = "geotoolz-products", extras = ["local"], git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fgeotoolz-products&tag=geotoolz-ops-v0.21.0" },
     { name = "hypothesis", specifier = ">=6.100" },
     { name = "loguru", specifier = ">=0.7.3" },
     { name = "numpyro", specifier = ">=0.21" },
@@ -3631,8 +3678,7 @@ dev = [
     { name = "sesmax-core", extras = ["da"], git = "https://github.com/jejjohnson/sesmax?subdirectory=packages%2Fsesmax-core&tag=sesmax-core-v0.4.0" },
     { name = "tqdm", specifier = ">=4" },
     { name = "vardax", git = "https://github.com/jejjohnson/vardax?tag=v0.3.10" },
-    { name = "xrtoolz-ops", git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fxrtoolz-ops&tag=geotoolz-ops-v0.20.1" },
-    { name = "xrtoolz-products", git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fxrtoolz-products&tag=geotoolz-ops-v0.20.1" },
+    { name = "xrtoolz-ops", git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fxrtoolz-ops&tag=geotoolz-ops-v0.21.0" },
 ]
 docs = [
     { name = "ipykernel", specifier = ">=7.2.0" },
@@ -4234,8 +4280,8 @@ wheels = [
 
 [[package]]
 name = "radiomax"
-version = "0.0.16"
-source = { git = "https://github.com/jejjohnson/radiomax?rev=v0.0.16#355224f2650b5c824a2d03899eb3c4e58561afe6" }
+version = "0.0.18"
+source = { git = "https://github.com/jejjohnson/radiomax?rev=v0.0.18#aed318f3d625bdb03238d8febf839eade217d6ec" }
 dependencies = [
     { name = "geophysix" },
     { name = "numpy" },
@@ -5443,13 +5489,15 @@ wheels = [
 
 [[package]]
 name = "xrtoolz-ops"
-version = "0.7.2"
-source = { git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fxrtoolz-ops&tag=geotoolz-ops-v0.20.1#543ad577824dc28e2997c450e413cc7018c7f7cc" }
+version = "0.10.0"
+source = { git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fxrtoolz-ops&tag=geotoolz-ops-v0.21.0#e010e37a8c7c2dbf7a38be7db2578ed84e486467" }
 dependencies = [
     { name = "dask", extra = ["array"] },
     { name = "diagnostix" },
+    { name = "functax" },
     { name = "geophysix" },
     { name = "geotoolz-array" },
+    { name = "geotoolz-contracts", extra = ["xarray"] },
     { name = "geotoolz-ops" },
     { name = "gridax", extra = ["jax", "pipekit"] },
     { name = "jaxtyping" },
@@ -5464,18 +5512,6 @@ dependencies = [
     { name = "regionmask" },
     { name = "rioxarray" },
     { name = "scipy" },
-    { name = "xarray" },
-    { name = "xrtoolz-products" },
-]
-
-[[package]]
-name = "xrtoolz-products"
-version = "0.5.1"
-source = { git = "https://github.com/jejjohnson/geotoolz?subdirectory=packages%2Fxrtoolz-products&tag=geotoolz-ops-v0.20.1#543ad577824dc28e2997c450e413cc7018c7f7cc" }
-dependencies = [
-    { name = "geophysix" },
-    { name = "numpy" },
-    { name = "pandas" },
     { name = "xarray" },
 ]
 

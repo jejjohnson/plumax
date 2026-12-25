@@ -50,7 +50,7 @@ def load_inventory(
     second order in the cell size over the Earth's radius.
 
     Algorithm:
-        1. Read the inventory with :func:`xrproducts.open_ch4_inventory`, which
+        1. Read the inventory with :func:`geoproducts.local.open_ch4_inventory`, which
            converts to kg m⁻² s⁻¹ with ascending lat and lon in [-180, 180).
         2. Unwrap the raster's longitudes to start after their widest gap, and map
            the analysis cell centres to lat/lon.
@@ -69,20 +69,20 @@ def load_inventory(
         F̄ [kg m⁻² s⁻¹] on the horizontal T-cells, in the grid's dtype.
 
     Raises:
-        MissingExtraError: If the ``io`` extra (xrproducts) is not installed.
+        MissingExtraError: If the ``io`` extra (geoproducts) is not installed.
         DomainError: If an analysis cell reaches outside the inventory raster,
             or the raster's latitudes or longitudes are unevenly spaced (a
             missing row or column among them).
     """
-    xrproducts = import_optional(
-        "xrproducts",
+    openers = import_optional(
+        "geoproducts.local",
         install="plumax[io]",
         needed_by="load_inventory",
         error=MissingExtraError,
     )
 
     # --- read ---
-    dataset = xrproducts.open_ch4_inventory(path, variable=variable, units=units)
+    dataset = openers.open_ch4_inventory(path, variable=variable, units=units)
     flux = dataset["ch4_emission_flux"]
     if "time" in flux.dims:
         flux = flux.isel(time=time_index)

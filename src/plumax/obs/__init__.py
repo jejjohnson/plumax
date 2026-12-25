@@ -20,7 +20,7 @@ For the image fit, one plume rather than a whole scene:
 - :func:`matched_filter_scene` — the same observation from radtrax's score,
   noise and sensitivity maps.
 
-The files are read with xrproducts's openers; needs the ``io`` extra.
+The files are read with geoproducts's openers; needs the ``io`` extra.
 """
 
 from __future__ import annotations

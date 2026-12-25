@@ -8,7 +8,7 @@ source.
 Inputs
 ------
 Two NetCDF files as the Climate Data Store returns them (download them with
-xrproducts's ``reanalysis-era5-pressure-levels`` and
+geoproducts's ``reanalysis-era5-pressure-levels`` and
 ``reanalysis-era5-single-levels`` presets):
 
 - pressure levels: ``u``, ``v`` [m s⁻¹], ``w`` (ω) [Pa s⁻¹], ``t`` [K] and,

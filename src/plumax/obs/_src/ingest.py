@@ -6,7 +6,7 @@ takes those instruments with an observed column-mass enhancement each
 [kg m⁻²], the unit ``coupled.column_response`` integrates the plume to.
 These loaders build both from a product file:
 
-1. read the file with xrproducts's opener (QA screening included),
+1. read the file with geoproducts's opener (QA screening included),
 2. place pixel centres in the analysis frame with ``LocalFrame.to_xy``,
 3. convert the product's quantity to a column-mass enhancement ``ΔΩ``,
 4. reduce the averaging kernel to the scalar the plume sees.
@@ -90,13 +90,13 @@ def _readers():
         needed_by="the L2 reader",
         error=MissingExtraError,
     )
-    xrproducts = import_optional(
-        "xrproducts",
+    openers = import_optional(
+        "geoproducts.local",
         install="plumax[io]",
         needed_by="the L2 reader",
         error=MissingExtraError,
     )
-    return xrproducts, xrops_ch4.dry_air_column
+    return openers, xrops_ch4.dry_air_column
 
 
 def ppb_to_column_mass(
@@ -154,7 +154,7 @@ def load_tropomi_l2(
     A = A_{surface layer}.
 
     Algorithm:
-        1. Open the granule with xrproducts (QA screening at ``qa_min``) and add
+        1. Open the granule with geoproducts (QA screening at ``qa_min``) and add
            the dry-air column from the surface pressure.
         2. Flatten the swath to pixels; drop NaNs and pixels outside ``bbox``.
         3. Take the background (default: median of the kept XCH₄), convert
@@ -182,10 +182,10 @@ def load_tropomi_l2(
         MissingExtraError: If the ``io`` extra is not installed.
         ScreeningError: If no pixel survives the screening.
     """
-    xrproducts, dry_air_column = _readers()
+    openers, dry_air_column = _readers()
 
     # --- read ---
-    dataset = xrproducts.open_tropomi_ch4_l2(path, qa_min=qa_min)
+    dataset = openers.open_tropomi_ch4_l2(path, qa_min=qa_min)
     dataset = dry_air_column(dataset, surface_pressure="sp")
     xch4 = dataset["xch4_bias_corrected"]
     pixel_dims = list(xch4.dims)
@@ -241,7 +241,7 @@ def load_emit_l2b(
     ``retrieval_sigma_ppm_m``.
 
     Args:
-        path: NetCDF raster (see :func:`xrproducts.open_emit_ch4_l2b`).
+        path: NetCDF raster (see :func:`geoproducts.local.open_emit_ch4_l2b`).
         frame: Analysis frame.
         bbox: Optional ``(lon_min, lat_min, lon_max, lat_max)`` crop.
         glt_path: Optional geometric lookup table for orthorectification.
@@ -261,8 +261,8 @@ def load_emit_l2b(
             ``retrieval_sigma_ppm_m`` is available.
         ScreeningError: If no pixel survives the screening.
     """
-    xrproducts, _ = _readers()
-    dataset = xrproducts.open_emit_ch4_l2b(path, glt_path=glt_path)
+    openers, _ = _readers()
+    dataset = openers.open_emit_ch4_l2b(path, glt_path=glt_path)
     if "ch4_uncertainty" in dataset:
         noise_field = dataset["ch4_uncertainty"]
     elif retrieval_sigma_ppm_m is not None:
@@ -310,7 +310,7 @@ def load_ghgsat_l2(
     precision, so the precision is an argument.
 
     Args:
-        path: Per-plume NetCDF (see :func:`xrproducts.open_ghgsat_ch4_l2`).
+        path: Per-plume NetCDF (see :func:`geoproducts.local.open_ghgsat_ch4_l2`).
         frame: Analysis frame.
         retrieval_sigma_ppb: Per-pixel 1-σ [ppb].
         bbox: Optional ``(lon_min, lat_min, lon_max, lat_max)`` crop.
@@ -328,8 +328,8 @@ def load_ghgsat_l2(
         MissingVariableError: If the file has no ``xch4``.
         ScreeningError: If no pixel survives the screening.
     """
-    xrproducts, dry_air_column = _readers()
-    dataset = xrproducts.open_ghgsat_ch4_l2(path)
+    openers, dry_air_column = _readers()
+    dataset = openers.open_ghgsat_ch4_l2(path)
     if "xch4" not in dataset:
         raise MissingVariableError(f"load_ghgsat_l2: {path!s} has no `xch4`")
     surface = xr.Dataset({"sp": surface_pressure_pa})

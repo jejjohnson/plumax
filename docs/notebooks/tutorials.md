@@ -1981,7 +1981,7 @@ Together they are better than any of them alone, and they still have a blind spo
 - The share of the giants: $\frac{\int_{Q_c}^{Q_\text{max}} Q f(Q) \mathrm{d}Q}{\int_{Q_\text{min}}^{Q_\text{max}} Q f(Q) \mathrm{d}Q}$
 - Where to look next: the place where a look is expected to change the total most
 
-**Under the hood.** `load_tropomi_l2` in plumax and the TROPOMI opener in xrtoolz-products read the data, geonnax and pipekit-train do the two models, and the statistics are those of chapters 28 and 30.
+**Under the hood.** `load_tropomi_l2` in plumax and the TROPOMI opener in geotoolz-products read the data, geonnax and pipekit-train do the two models, and the statistics are those of chapters 28 and 30.
 
 **Derivations.** [A recent study](https://amt.copernicus.org/articles/19/5659/2026/) does the first notebook for a whole year, with a network trained on simulated plumes.
 

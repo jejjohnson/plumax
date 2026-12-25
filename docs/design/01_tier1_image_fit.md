@@ -351,7 +351,7 @@ rate = result.with_wind(speed=3.5, speed_std=1.0)
 1. **plumax** owns the column plume, its control blocks, the centreline prior, the transect diagnostics and the ingest of a plume scene. It never computes a sensitivity from radiance.
 2. **radtrax** owns the matched-filter sensitivity and noise maps that become $A_n$ and $\sigma_n$. It never imports plumax.
 3. **vardax and argminax** own the minimiser and the Laplace covariance. They never import plumax or radtrax.
-4. **geotoolz** (`xrproducts`, `geoops.qa`) owns reading the product files and decoding the quality masks ([geotoolz#742](https://github.com/jejjohnson/geotoolz/issues/742), [geotoolz#743](https://github.com/jejjohnson/geotoolz/issues/743)). It never imports plumax or radtrax.
+4. **geotoolz** (`geoproducts`, `geoops.qa`) owns reading the product files and decoding the quality masks ([geotoolz#742](https://github.com/jejjohnson/geotoolz/issues/742), [geotoolz#743](https://github.com/jejjohnson/geotoolz/issues/743)). It never imports plumax or radtrax.
 
 ---
 
