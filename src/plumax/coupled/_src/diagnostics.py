@@ -29,14 +29,6 @@ from plumax._src.vardax import PSD_TAGS
 from plumax.coupled._src.inversion import CoupledProblem, CoupledResult
 
 
-#: An eigenvalue of F scaled to unit diagonal below this fraction of the largest
-#: carries no information.
-_NULL_EIGENVALUE = 1e-10
-#: A parameter with more than this weight on the null space of the scaled F has
-#: no bound.
-_NULL_WEIGHT = 1e-8
-
-
 @dataclasses.dataclass(frozen=True)
 class FitDiagnostics:
     """Information content and residual statistics of a coupled fit.
@@ -71,8 +63,9 @@ def fit_diagnostics(problem: CoupledProblem, result: CoupledResult) -> FitDiagno
 
     Algorithm:
         1. Evaluate the Jacobian J_h of the stacked prediction at θ*.
-        2. Form F = J_hᵀ Σ_ε⁻¹ J_h with the masked, inflated variances.
-        3. Eigendecompose F; bound each parameter, or report inf.
+        2. Whiten it with the masked, inflated variances: Σ_ε^{-1/2} J_h.
+        3. Form F and bound each parameter, or report inf, with
+           ``gaussx_infer.cramer_rao_bound``.
         4. Compute the posterior and d_s with ``gaussx_infer.information_diagnostics``
            and compare the posterior with the prior, block by block.
         5. Compute the residual statistics of each instrument.
@@ -135,60 +128,27 @@ def fit_diagnostics(problem: CoupledProblem, result: CoupledResult) -> FitDiagno
     # J_h = ∂h / ∂θ at θ*
     obs_jacobian = _stacked_jacobian(problem, unflatten)(params)
 
-    # --- Fisher information ---
     stacked = problem.stacked_observations()
     # Σ_ε⁻¹ with masked pixels at zero weight: ωₙ / σₙ²
     obs_precision = stacked.mask / stacked.variance
-    # Σ_ε⁻¹ J_h
-    weighted_jacobian = einx.multiply(
-        "obs param, obs -> obs param", obs_jacobian, obs_precision
-    )
-    # F = J_hᵀ Σ_ε⁻¹ J_h
-    fisher = einx.dot("obs row, obs col -> row col", obs_jacobian, weighted_jacobian)
-    transposed = einx.id("row col -> col row", fisher)
-    fisher = 0.5 * (fisher + transposed)
-
-    # --- prior-free bound ---
-    # The blocks carry their own units, so F is scaled to unit diagonal before
-    # its null space is found: C = D F D, with D = diag(F_aa^(-1/2)). A
-    # parameter the data do not touch (F_aa = 0) keeps a zero row in C, and so
-    # falls in the null space.
-    diagonal = jnp.diagonal(fisher)
-    touched = diagonal > 0.0
-    scale = jnp.where(touched, 1.0 / jnp.sqrt(jnp.where(touched, diagonal, 1.0)), 1.0)
-    # C = D F D
-    scaled = einx.multiply("row col, row, col -> row col", fisher, scale, scale)
-    # C = W M Wᵀ
-    eigenvalues, eigenvectors = jnp.linalg.eigh(scaled)
-    largest = jnp.maximum(jnp.max(eigenvalues), 0.0)
-    informative = eigenvalues > _NULL_EIGENVALUE * largest
-    safe_eigenvalues = jnp.where(informative, eigenvalues, 1.0)
-    # 1 / μ_k on the informative eigenvalues, 0 elsewhere
-    inverse_eigenvalues = jnp.where(informative, 1.0 / safe_eigenvalues, 0.0)
-    # [F⁻¹]_aa = D_aa² Σ_k W_ak² / μ_k
-    squared_loadings = jnp.square(eigenvectors)
-    scaled_variance = einx.dot(
-        "param k, k -> param", squared_loadings, inverse_eigenvalues
-    )
-    bound_variance = jnp.square(scale) * scaled_variance
-    # Σ_k W_ak² over μ_k ≈ 0: the share of parameter a the data cannot see
-    null_weight = einx.dot(
-        "param k, k -> param", squared_loadings, (~informative).astype(fisher.dtype)
-    )
-    bound_std = jnp.where(null_weight > _NULL_WEIGHT, jnp.inf, jnp.sqrt(bound_variance))
-
-    # --- posterior against prior ---
     # Σ_ε^{-1/2} J_h, so the noise is white; a masked pixel is a zero row
     whitened_jacobian = einx.multiply(
         "obs param, obs -> obs param", obs_jacobian, jnp.sqrt(obs_precision)
     )
+    white_noise = lx.DiagonalLinearOperator(jnp.ones(whitened_jacobian.shape[0]))
+
+    # --- Fisher information and prior-free bound ---
+    # F = J_hᵀ Σ_ε⁻¹ J_h, √[F⁻¹]_aa
+    bound = gaussx_infer.cramer_rao_bound(whitened_jacobian, white_noise)
+
+    # --- posterior against prior ---
     # Σ_θ = L Lᵀ
     cholesky = prior.cholesky()
     prior_covariance = einx.dot("row a, col a -> row col", cholesky, cholesky)
     # Σ_θ|y, d_s = tr A, by a QR of [Σ_ε^{-1/2} J_h; L⁻¹] (Rodgers 2000)
     information = gaussx_infer.information_diagnostics(
         whitened_jacobian,
-        lx.DiagonalLinearOperator(jnp.ones(whitened_jacobian.shape[0])),
+        white_noise,
         lx.MatrixLinearOperator(prior_covariance, PSD_TAGS),
     )
     dofs = information.dofs
@@ -224,8 +184,8 @@ def fit_diagnostics(problem: CoupledProblem, result: CoupledResult) -> FitDiagno
         rms_residual[instrument.name] = float(np.sqrt(_ratio(squared, num_kept)))
 
     return FitDiagnostics(
-        fisher_information=np.asarray(fisher),
-        cramer_rao_std=_blocks(unflatten, bound_std),
+        fisher_information=np.asarray(bound.fisher_information),
+        cramer_rao_std=_blocks(unflatten, bound.std),
         data_fraction=_blocks(unflatten, data_fraction),
         dofs=float(dofs),
         prior_pull=_blocks(unflatten, prior_pull),
