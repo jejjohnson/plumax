@@ -64,9 +64,10 @@ dependencies = [
     "sesmax-experiment>=0.1.0",
     # gaussx-linalg supplies the structured linear-algebra primitives
     # (BlockDiag, Kronecker, `safe_cholesky`, `symmetrize`) and gaussx-infer the
-    # ensemble covariance, Gauss-Hermite points and information diagnostics.
+    # ensemble covariance, Gauss-Hermite points, information diagnostics and, from
+    # 0.11.2, the prior-free Cramér-Rao bound.
     "gaussx-linalg>=0.10.0",
-    "gaussx-infer>=0.10.0",
+    "gaussx-infer>=0.11.2",
     # optimistix powers the variational retrieval module (assimilation):
     # LBFGS / GaussNewton / LevenbergMarquardt + implicit-adjoint gradients.
     "optimistix>=0.0.10",
@@ -174,14 +175,14 @@ Documentation = "https://jejjohnson.github.io/plumax"
 # as a conflicting direct URL even where it names the same version. Force the
 # whole graph onto plumax's gaussx (the pattern somax uses).
 override-dependencies = [
-    # Every gaussx package names the one tag gaussx-v0.10.0. radtrax, vardax,
+    # Every gaussx package names the one tag gaussx-infer-v0.11.2. radtrax, vardax,
     # argminax, kernellib, gridax and integrix still declare the one-package
     # `gaussx` at older tags, which uv reads as conflicting URLs; the thin
     # re-exporter at this tag satisfies them.
-    "gaussx @ git+https://github.com/jejjohnson/gaussx@gaussx-v0.10.0#subdirectory=packages/gaussx",
-    "gaussx-sketch @ git+https://github.com/jejjohnson/gaussx@gaussx-v0.10.0#subdirectory=packages/gaussx-sketch",
-    "gaussx-linalg @ git+https://github.com/jejjohnson/gaussx@gaussx-v0.10.0#subdirectory=packages/gaussx-linalg",
-    "gaussx-infer @ git+https://github.com/jejjohnson/gaussx@gaussx-v0.10.0#subdirectory=packages/gaussx-infer",
+    "gaussx @ git+https://github.com/jejjohnson/gaussx@gaussx-infer-v0.11.2#subdirectory=packages/gaussx",
+    "gaussx-sketch @ git+https://github.com/jejjohnson/gaussx@gaussx-infer-v0.11.2#subdirectory=packages/gaussx-sketch",
+    "gaussx-linalg @ git+https://github.com/jejjohnson/gaussx@gaussx-infer-v0.11.2#subdirectory=packages/gaussx-linalg",
+    "gaussx-infer @ git+https://github.com/jejjohnson/gaussx@gaussx-infer-v0.11.2#subdirectory=packages/gaussx-infer",
     # radtrax sources geonnax v0.0.9 and vardax (the `assim` extra) v0.0.10;
     # hold the graph on v0.0.10, which radtrax's geonnax imports still match.
     "geonnax @ git+https://github.com/jejjohnson/geonnax@v0.0.10",
@@ -205,6 +206,11 @@ override-dependencies = [
     "gridax[jax,pipekit] @ git+https://github.com/jejjohnson/gridax@gridax-v0.4.9#subdirectory=packages/gridax",
     # sesmax-core and gridax name spectraldiffx 0.1.2 by two URL forms; hold one.
     "spectraldiffx @ git+https://github.com/jejjohnson/spectraldiffx.git@0.1.2",
+    # sesmax-core v0.4.0's `da` extra pins filterax v0.0.6, which imports the
+    # tapers and distances that gaussx-infer 0.11.0 removed. filterax v0.0.10
+    # takes them from kernellib and geophysix, and pins kernellib v0.0.24.
+    "filterax @ git+https://github.com/jejjohnson/filterax@v0.0.10",
+    "kernellib @ git+https://github.com/jejjohnson/kernellib@v0.0.24",
     # sesmax-core's `da` extra pins vardax v0.5.0, which needs geonnax v0.1.0,
     # past the v0.0.10 held above; hold plumax's v0.3.10. sesmax_core.da takes
     # only CallableObs from vardax, the same in both.
@@ -226,7 +232,8 @@ override-dependencies = [
 # Unpublished sibling packages resolve from git; everything else from PyPI.
 # Every source is pinned to a tag or rev so `uv lock --upgrade` cannot pull
 # unreviewed upstream changes: pipekit has no tags yet (rev = its 0.0.2
-# release commit); the gaussx packages are pinned to the gaussx-v0.10.0 tag;
+# release commit); the gaussx packages are pinned to the gaussx-infer-v0.11.2
+# tag (gaussx-linalg 0.11.1, gaussx-sketch 0.10.0);
 # radtrax to its v0.2.4 tag (the release with the matched-filter fingerprints,
 # radtrax#350, on the pipekit tag below; `radtrax.retrieval.absorption`,
 # which `plumax.vetting` needs, came in v0.1.0; radtrax is not on PyPI).
@@ -254,17 +261,17 @@ sesmax-experiment = { git = "https://github.com/jejjohnson/sesmax", subdirectory
 pipekit-cycle = { git = "https://github.com/jejjohnson/pipekit", subdirectory = "packages/pipekit-cycle", tag = "pipekit-ops-v0.4.5" }
 # pipekit-train (the `emulate` extra) is not on PyPI.
 pipekit-train = { git = "https://github.com/jejjohnson/pipekit", subdirectory = "packages/pipekit-train", tag = "pipekit-ops-v0.4.5" }
-# Every gaussx package names the one tag gaussx-v0.10.0 (by `rev =`, as the
+# Every gaussx package names the one tag gaussx-infer-v0.11.2 (by `rev =`, as the
 # direct URLs of the dependencies below name it).
-gaussx-sketch = { git = "https://github.com/jejjohnson/gaussx", rev = "gaussx-v0.10.0", subdirectory = "packages/gaussx-sketch" }
-gaussx-linalg = { git = "https://github.com/jejjohnson/gaussx", rev = "gaussx-v0.10.0", subdirectory = "packages/gaussx-linalg" }
-gaussx-infer = { git = "https://github.com/jejjohnson/gaussx", rev = "gaussx-v0.10.0", subdirectory = "packages/gaussx-infer" }
+gaussx-sketch = { git = "https://github.com/jejjohnson/gaussx", rev = "gaussx-infer-v0.11.2", subdirectory = "packages/gaussx-sketch" }
+gaussx-linalg = { git = "https://github.com/jejjohnson/gaussx", rev = "gaussx-infer-v0.11.2", subdirectory = "packages/gaussx-linalg" }
+gaussx-infer = { git = "https://github.com/jejjohnson/gaussx", rev = "gaussx-infer-v0.11.2", subdirectory = "packages/gaussx-infer" }
 radtrax = { git = "https://github.com/jejjohnson/radtrax", tag = "v0.2.4" }
 diagnostix = { git = "https://github.com/jejjohnson/diagnostix", tag = "v0.0.14" }
 geophysix = { git = "https://github.com/jejjohnson/geophysix", tag = "v0.0.15" }
 integrix = { git = "https://github.com/jejjohnson/integrix", tag = "v0.0.19" }
 tracerax = { git = "https://github.com/jejjohnson/tracerax", tag = "v0.2.2" }
-kernellib = { git = "https://github.com/jejjohnson/kernellib", tag = "v0.0.22" }
+kernellib = { git = "https://github.com/jejjohnson/kernellib", tag = "v0.0.24" }
 pyrox-xtreme = { git = "https://github.com/jejjohnson/pyrox", subdirectory = "packages/pyrox-xtreme", tag = "pyrox-xtreme-v0.0.6" }
 geonnax = { git = "https://github.com/jejjohnson/geonnax", tag = "v0.0.10" }
 # vardax v0.3.10 pins an older pipekit tag, overridden above. It keeps
