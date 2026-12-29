@@ -69,6 +69,14 @@ def test_column_operator_receptor_subset():
     np.testing.assert_allclose(np.asarray(obs), [col[0, 0], col[2, 4]])
 
 
+def test_column_operator_with_receptors_is_hashable():
+    """``solve_4dvar`` passes it to ``eqx.filter_jit``, which hashes what is static."""
+    receptors = jnp.array([[0, 0], [2, 4]])
+    op = ColumnObservationOperator(dz=1.0, receptor_index=receptors)
+    assert hash(op) == hash(op)
+    assert op != ColumnObservationOperator(dz=1.0, receptor_index=receptors)
+
+
 # ── forward ──────────────────────────────────────────────────────────────────
 
 
