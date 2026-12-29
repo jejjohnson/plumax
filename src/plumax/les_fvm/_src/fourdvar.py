@@ -503,7 +503,7 @@ _N_FACES = len(LATERAL_FACES)
 # ── differentiable forward: emission signal → column-observation time series ──
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class ColumnObservationOperator:
     """Sample the column-integrated field at fixed receptor cells.
 
