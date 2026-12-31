@@ -90,6 +90,16 @@ project:
                   title: "6.1 The plume on a grid"
                 - file: notebooks/les_fvm/03_puff_vs_eulerian.ipynb
                   title: "6.1 Puffs against the grid"
+        - title: III · The light through the gas
+          children:
+            - title: "10 · The instrument"
+              children:
+                - file: methane/ftm_spectral_response.md
+                  title: "10.1 Spectral response"
+                - file: methane/ftm_blur_pixels_noise.md
+                  title: "10.2 Blur, pixels and noise"
+                - file: methane/ftm_who_sees_what.md
+                  title: "10.3 Who sees what"
         - title: V · Draw the plume, then doubt it
           children:
             - title: "18 · Plume vetting"
