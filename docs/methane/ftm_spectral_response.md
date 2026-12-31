@@ -168,7 +168,7 @@ $$ (ftm-spectral-response-eq-wrong)
 Slide along the size of the plume, then try another satellite.
 ::::
 
-For our plume the shortcut makes the signal 1.31 times too strong in Sentinel-2's band 12, 1.30 times in EMIT's channel and 1.49 times in Tanager-1's. If you turn a measured signal into methane with it, you report a quarter less gas than there is, and with Tanager-1 a third less, for every plume. And nothing in the picture would tell you.
+For our plume the shortcut makes the signal 1.31 times too strong in Sentinel-2's band 12, 1.30 times in EMIT's channel and 1.49 times in Tanager-1's. If you turn a measured signal into methane with it, you report a quarter less gas than there is, and with Tanager-1 a third less. For thick plumes it's more. And nothing in the picture would tell you.
 
 Where does it come from? I'd have said: from the curve of the exponential, so it should go away for a small plume. It doesn't. At 6 ppb it's still 1.30 times. The reason is the methane that's always in the air. **Where a line is strong, the air has already taken most of the light, so there's little left for the plume to take.** The average of the absorption doesn't know that. It counts the strongest lines the most, exactly those that are already dark.
 
@@ -247,18 +247,18 @@ Let's keep the light fixed. We take one window, and cut it into channels of the 
 
 {
   "figure": "widths",
-  "alt": "Signal over noise of a whole window against the width of its channels, from 0.2 to 90 nanometres, relative to the finest channels with a known ground. Near 2.3 micrometres it falls from 100 to 71 percent if the ground's brightness is known, and from 74 to 23 percent if it has to come from the same channels. Near 1.6 micrometres it falls to 41 percent, and to zero"
+  "alt": "Signal over noise of a whole window against the width of its channels, from 0.2 to 180 nanometres, relative to the finest channels with a known ground. Near 2.3 micrometres it falls from 100 to 67 percent if the ground's brightness is known, and from 74 percent to zero if it has to come from the same channels. Near 1.6 micrometres it falls to 41 percent, and to zero"
 }
 :::
 
 Two questions in one picture: you know how bright the ground is, or you don't.
 ::::
 
-**If you know how bright the ground is, width hardly matters** near 2.3 µm. One huge band of 180 nm would know 71 % of what 0.2 nm knows. But you never know the ground that well. If you've to find it from the same channels, you need some that see methane beside some that don't. Then channels of 10 nm, about as wide as EMIT's, keep a third, and those of 5 nm four tenths. A window in one piece knows nothing at all, since a dark ground and a plume look the same to it.
+**If you know how bright the ground is, width hardly matters** near 2.3 µm. One huge band of 180 nm would know 67 % of what 0.2 nm knows. But you never know the ground that well. If you've to find it from the same channels, you need some that see methane beside some that don't. Then you pay for width: channels of 9 nm, like EMIT's, know 44 % of what those of 0.2 nm know, and those of 4 nm 52 %. A window in one piece knows nothing at all, since a dark ground and a plume look the same to it.
 
-Near 1.6 µm the methane is weaker and its lines stand apart from each other, so width costs more. That's why MethaneSAT and GHGSat, which look there, have channels of 0.2 to 0.3 nm.
+Near 1.6 µm the methane is weaker and its lines stand apart from each other, so width costs more. That fits with MethaneSAT and GHGSat, which look there and have channels of 0.2 to 0.3 nm.
 
-We've left one thing out: each channel also brings the noise of its electronics. With 0.2 nm you've 900 channels to read in the long window, and with 10 nm only 18. This pushes back towards wide.
+We've left one thing out: each channel also brings the noise of its electronics. With 0.2 nm you've 900 channels to read in the long window, and with 9 nm only 20. This pushes back towards wide.
 
 (ftm-spectral-response-check)=
 ## Does it hold?
@@ -286,7 +286,7 @@ Can't you be clever, and get the band from a few well chosen colours? We've trie
 | 1 % | 13 | 23 | 9 | 17 |
 | 10 % | 130 | 230 | 92 | 170 |
 
-(In ppb. Typical values over 21 channels around the best one.) A tenth of a channel is enough to make a false plume as strong as our real one. It has a shape that gives it away, since a shift moves a whole column of the picture and not a streak behind a leak. So people fit the shift along with the methane, for each column of the sensor by itself.
+(In ppb. Typical values over 21 channels around the best one.) A tenth of a channel is enough to make a false plume between half as strong as our real one and a bit stronger. It has a shape that gives it away, since a shift moves a whole column of the picture and not a streak behind a leak. So people fit the shift along with the methane, for each column of the sensor by itself.
 
 What isn't tested here: we've used the same line database for the truth and for the bands. If HITRAN has a line wrong, both have it wrong. And we've got no real spectrum on this page.
 
@@ -295,7 +295,7 @@ What isn't tested here: we've used the same line database for the truth and for 
 
 **Wavelength or wavenumber.** Lines come on an even grid in wavenumbers, $\nu = 10^7 / \lambda$ with $\lambda$ in nm. Responses come in wavelengths. If you turn the grid over with `1e7 / nu[::-1]`, the steps are no longer even, and the colours have to be weighed with their step. `SpectralResponseFunction` does that by itself, as long as the wavelengths *grow*. Don't forget to turn the spectrum over, too. Otherwise you get a perfectly fine number, from the wrong end of the window.
 
-**A band is not its middle.** Sentinel-2's band 12 is often called "the 2,190 nm band", and its width "180 nm". Make a box of these two numbers, and the signal of our plume comes out 19 % too weak. The box stops at 2,280 nm, but the real band goes on for another 30 nm, and that's where methane's lines are strong. Use the measured table, `sentinel2_srf` or `landsat_srf`. It costs one line.
+**A band is not its middle.** Sentinel-2's band 12 is often called "the 2,190 nm band", and its width "180 nm". Make a box of these two numbers, and the signal of our plume comes out 19 % too weak. The quoted middle is 12 nm too far from methane's strong lines. Put the same box at 2,202 nm, where the measured band has its middle, and the error is gone. But to know that you need the measured table anyway. So use the measured table, `sentinel2_srf` or `landsat_srf`. It costs one line.
 
 (ftm-spectral-response-breaks)=
 ## When the assumptions break

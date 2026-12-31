@@ -64,7 +64,7 @@ Pick a satellite. On each scale, up is better. Watch how the line falls somewher
 "Noise" is the error of one pixel, in percent of the methane that's above every place anyway. Most numbers are from the review of Jacob and others [@jacob2022], and the newer ones from the papers on MethaneSAT [@guanter2025; @chanmiller2026], GHGSat [@ramier2026] and Tanager-1 [@duren2025]. "Back after" is for a target that somebody asked for, where the satellite has to be pointed.
 
 [^gone]: MethaneSAT flew from March 2024 to June 2025. Then contact was lost.
-[^iss]: EMIT rides on the Space Station, so it never sees anything north of about 52° N. What it sees, it sees without being asked.
+[^iss]: EMIT rides on the Space Station, so it never sees anything north of about 52° N. It has a list of regions to look at, mostly dry land, and nobody has to order a picture.
 [^soon]: CO2M hasn't been launched yet, as of December 2026. Its numbers are what was planned.
 
 (ftm-who-sees-what-idea)=
@@ -131,7 +131,7 @@ The same leak, seen by six satellites. Switch to TROPOMI, then make the leak lar
 | MethaneSAT | 80 ppb | 25 ppb |
 | TROPOMI | 2.7 ppb | 15 ppb |
 
-Look at Sentinel-2. It gets the largest signal of all, and still loses. Its pixels are the sharpest, but its band is 200 nm wide, and the narrow dark lines of methane drown in it. That's the subject of [10.1](#ftm-spectral-response).
+Look at Sentinel-2. It gets the largest signal of all, and still loses. Its pixels are the sharpest, but its band is almost 200 nm wide, and the narrow dark lines of methane drown in it. That's the subject of [10.1](#ftm-spectral-response).
 
 (ftm-who-sees-what-step-2)=
 ### Step 2: The smallest leak
@@ -151,7 +151,7 @@ $$
 q_{50} = z\, \sigma\, u\, W
 $$ (ftm-who-sees-what-eq-limit)
 
-You find this argument in a paper of ten years ago [@jacob2016]. What's $z$? For that somebody has to open a valve, let out a known rate, and see what the satellite reports. GHGSat's team did [@ramier2026]: half of the releases were seen at 94.6 kg/h, and nine in ten at 153 kg/h, for a wind of 3 m/s. That gives $z = 2.89$. And the chance for any other leak follows from a normal curve on the logarithm of the rate:
+You find this argument in a paper of ten years ago [@jacob2016]. What's $z$? For that somebody has to open a valve, let out a known rate, and see what the satellite reports. GHGSat's team did [@ramier2026]: half of the releases were seen at 94.6 kg/h, and nine in ten at 153 kg/h, for a wind of 3 m/s, a noise of 7 mmol/m² (1.1 %) and a width of 27 m. That gives $z = 2.89$. And the chance for any other leak follows from a normal curve on the logarithm of the rate:
 
 $$
 p(q) = \Phi\!\left( \frac{\log q - \log q_{50}}{s} \right),
@@ -265,7 +265,7 @@ We've set $z$ on GHGSat alone. The other satellites weren't asked. So compare th
 
 {
   "figure": "rule",
-  "alt": "The smallest leak by the rule against the published one, for nine satellites on logarithmic scales from 50 to 40,000 kilograms an hour. All points lie near the diagonal, over more than two orders of magnitude. MethaneSAT and Tanager-1 lie above it, PRISMA, EnMAP and EMIT below"
+  "alt": "The smallest leak by the rule against the published one, for nine satellites on logarithmic scales from 50 to 40,000 kilograms an hour. All points lie near the diagonal, over more than two orders of magnitude. Tanager-1 lies above it, PRISMA, EnMAP, EMIT, Sentinel-2 and GHGSat's survey below"
 }
 :::
 
@@ -278,7 +278,7 @@ Point at a satellite. The bars are the ranges, from the best case to the worst.
 | PRISMA | 293 to 879 | 414 to 2,000 | 0.6 |
 | EnMAP | 293 to 879 | 1,000 to 1,100 | 0.5 |
 | EMIT | 390 to 1,170 | 700 to 2,220 | 0.5 |
-| MethaneSAT | 717 to 1,090 | 500, in weak wind | 1.8 |
+| MethaneSAT, at 1.6 m/s | 382 to 582 | 500 | 0.9 |
 | Sentinel-2 | 1,950 to 5,860 | 1,050 to 25,000 | 0.7 |
 | Landsat 8/9 | 2,930 to 8,790 | 1,390 to 25,000 | 0.9 |
 | TROPOMI | 16,200 | 8,000 to 25,000 | 1.1 |
@@ -288,10 +288,10 @@ Point at a satellite. The bars are the ranges, from the best case to the worst.
 **One number from one satellite predicts the other eight within a typical factor of 1.6, while the limits themselves span a factor of more than 100.** For a formula with four letters that's a lot. But look at where it's wrong, too:
 
 - For PRISMA, EnMAP and EMIT the rule is too kind, by a factor of about two. My guess is the ground. With colours 10 nm wide, a white roof or a patch of limestone looks a bit like methane, and that isn't in $\sigma$.
-- For MethaneSAT it's too strict. Its plumes cover many pixels, and the rule uses only one.
+- For MethaneSAT the wind decides. The 500 kg/h were published for a wind below 1.6 m/s [@guanter2025], so we've put that wind into the rule. At 3 m/s it says 720 to 1,090.
 - The published numbers don't all mean the same thing. "The smallest that was found" isn't "half are found".
 
-And GHGSat itself? In a survey, where nobody knows where to look, half are seen at 460 kg/h [@ramier2026]. Over sites all over the world, with more wind and worse ground than at the test, the same rule gives 160 kg/h. The rest isn't in the optics. **Most likely, knowing where to look is worth a factor of about three.** That's more than the rule gets wrong anywhere in the table.
+And GHGSat itself? In a survey, where nobody knows where to look, half are seen at 460 kg/h [@ramier2026]. Over sites all over the world, with noisier pixels and a bit more wind than at the test, their model says 160 kg/h. The rest isn't in the optics. **They put it down to knowing where to look, which is worth a factor of about three.** That's more than the rule gets wrong anywhere in the table.
 
 (ftm-who-sees-what-basin)=
 ### One basin, seen by ten satellites

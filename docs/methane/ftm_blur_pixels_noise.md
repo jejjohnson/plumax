@@ -13,7 +13,7 @@ abbreviations:
 
 +++ {"part": "abstract"}
 
-A camera does three things to a plume, always in the same order. The lens blurs it, the sensor cuts it into squares, and the light brings noise. We do them one after the other to a leak of 1,000 kg/h over a real piece of the Algerian desert. The best pixel drops from 1,690 to 316 ppb, but the picture holds the same 93 kg all the way. So if you want to know *how much*, blur and pixels hardly hurt you. If you want to know *whether*, they do. Then we vary the pixel, and find something odd: with the same telescope, the best pixel stands 21 times above the noise whether it's 10 or 200 m wide. In the end we hide leaks in noise and count how many we find again. Half are seen at 164 kg/h if you search for one bright pixel, and at 28 kg/h if you know the place and the wind.
+A camera does three things to a plume, always in the same order. The lens blurs it, the sensor cuts it into squares, and the light brings noise. We do them one after the other to a leak of 1,000 kg/h over a real piece of the Algerian desert. The best pixel drops from 1,690 to 316 ppb, but the picture holds the same 93 kg all the way. So if you want to know *how much*, blur and pixels hardly hurt you. If you want to know *whether*, they do. Then we keep the telescope and vary the pixel, and find something odd: smaller pixels don't help. With 10 m the best one stands 10 times above the noise, with 60 m 31 times, and the plume as a whole hardly cares. In the end we hide leaks in noise and count how many we find again. Half are seen at 164 kg/h if you search for one bright pixel, and at 28 kg/h if you know the place and the wind.
 
 +++
 
@@ -135,7 +135,7 @@ In the neighbours. The blur has pushed some of it into the rows above and below.
 Move the leak inside its pixel.
 ::::
 
-So the same leak gives 330 to 438 ppb in the best pixel, and only luck decides. (The running example gets a bit less than that, since its leak sits exactly on the line.) **The formula $q / (u W)$ is the most that a pixel can get, not what it gets.**
+So the same leak gives 330 to 438 ppb in the best pixel, and only luck decides. (The running example gets a bit less than that, since its leak sits exactly on the line.) **If the wind blows along the rows, the formula $q / (u W)$ is the most that a pixel can get, not what it gets.**
 
 (ftm-blur-pixels-noise-step-3)=
 ### Step 3: Noise
@@ -153,7 +153,7 @@ $$
 \quad \varepsilon_{mn} \sim \mathcal{N}(0, \sigma^2)
 $$
 
-$\sigma$ is 7 mmol/m² for a pixel of 25 m, which is 21 ppb. That's GHGSat's at its test releases [@ramier2026].
+$\sigma$ is 7 mmol/m² for a pixel of 25 m, which is 20.5 ppb. That's GHGSat's at its test releases [@ramier2026].
 :::
 
 Now look at the sum in the picture with noise. It's still about 93 kg, but only because we've left the noise out when we counted. With 1,536 pixels of noise it would be off by about 3 kg, for a leak that you can hardly miss. For a leak of 50 kg/h it would be off by more than half. That's why you draw a line around a plume before you add it up. And that line has its own problems ([Chapter 17](#ftm-ch17)).
@@ -197,7 +197,7 @@ It prints 1,692 ppb for the truth, 497 after the blur, 316 in pixels, and 92.6 k
 (ftm-blur-pixels-noise-sizes)=
 ## Which pixel size is best?
 
-Smaller, says [Eq. %s](#ftm-blur-pixels-noise-eq-pixel): the signal goes with $1 / W$. But a pixel that's half as wide collects a quarter of the light. So its noise goes with $1 / W$, too. Divide the two, and $W$ is gone.
+Smaller, says [Eq. %s](#ftm-blur-pixels-noise-eq-pixel): the signal goes with $1 / W$. But a pixel that's half as wide collects a quarter of the light. So its noise goes with $1 / W$, too. Divide the two, and $W$ is gone. So the size shouldn't matter at all. But there's still the lens, and its spot stays 30 m wide, whatever you put behind it.
 
 ::::{figure}
 :label: fig-ftm-blur-pixels-noise-sizes
@@ -207,16 +207,18 @@ Smaller, says [Eq. %s](#ftm-blur-pixels-noise-eq-pixel): the signal goes with $1
 
 {
   "figure": "sizes",
-  "alt": "Signal over noise against the side of a pixel from 10 to 200 metres. The curve of the best pixel is flat at 21. The curve of the whole plume falls slowly from 137 at 10 metres to 83 at 200 metres. With noise from the electronics the whole plume has its best value, 144, near 60 metres, and the best pixel rises from 11 to 30"
+  "alt": "Signal over noise against the side of a pixel from 10 to 200 metres, with the same blur of 30 metres. The curve of the best pixel rises from 10 at 10 metres to 21 at 25 metres and 31 at 60 metres, and then stays near 33. The curve of the whole plume falls slowly from 127 to 102. With noise from the electronics the whole plume rises from 66 to its best value, 160, near 80 metres, and the best pixel rises from 5 to 46"
 }
 :::
 
 Same telescope, same time to look. Then switch on the noise of the electronics.
 ::::
 
-This surprised me at first. **With the same telescope, no pixel size makes the best pixel stand out more.** From 10 to 200 m it stays at 21 times the noise. If you use all pixels of the plume, small ones win, 137 against 83, since they know better where the plume is. But that's a factor of 1.6 for 400 times as many pixels.
+This surprised me at first. **With the same telescope, smaller pixels make the best pixel worse, not better.** Pixels much smaller than the spot only cut it into pieces. Each piece has about the same methane in it, but less light. So the best pixel climbs from 10 times the noise at 10 m to 31 times at 60 m, about two spots wide. From there on the two $1 / W$ cancel, and it stays near 33.
 
-And each time you read a pixel, the electronics add their own noise, whether there's much light in it or not. A small pixel has little light, so it suffers most. We've set that noise equal to the noise of the light at 25 m, which is made up. Then there's a best size, near 60 m.
+If you use all pixels of the plume, the pieces are put together again. Then small pixels even win a bit, 127 against 102, since they know better where the plume is. But that's a factor of 1.2 for 400 times as many pixels.
+
+And each time you read a pixel, the electronics add their own noise, whether there's much light in it or not. A small pixel has little light, so it suffers most. We've set that noise equal to the noise of the light at 25 m, which is made up. Then the whole plume has a best size, near 80 m, and at 10 m more than half of what it knew is lost.
 
 So why does GHGSat have pixels of 25 m, and see so much more than EMIT with 60? In [10.3](#ftm-who-sees-what-step-2) I said that small pixels help, and they do, if the noise of a pixel is *given*. GHGSat's is low because the satellite turns to keep looking at the same 12 km while it flies by, and collects light for much longer [@jacob2022]. It pays with the area that it covers. Nobody gets a small pixel for free.
 
@@ -249,7 +251,7 @@ The dashed curve is what GHGSat's team found with real gas.
 | GHGSat's releases [@ramier2026] | 95 kg/h |
 | one bright pixel, nothing known | 164 kg/h |
 
-**The real satellite lies between the two**, and that makes sense. Its analysts knew where the valve was, but no real plume has the shape of our smooth one. It's torn into puffs, and a filter that waits for a smooth cone misses a part. So 28 kg/h isn't a promise, it's what noise alone would allow.
+**The real satellite lies between the two.** We can't say from this why, but here's my guess. Its analysts knew where the valve was, so they do better than one bright pixel. But they look for a plume by eye and by its outline, not with a filter that knows its exact shape. And real plumes are torn into puffs, over ground that isn't even. So 28 kg/h isn't a promise, it's what noise alone would allow.
 
 Not everything here is a test, though. We took the noise from GHGSat, but the blur is a guess, and the plume's width is a textbook value for open country.
 
@@ -278,7 +280,7 @@ Not everything here is a test, though. We took the noise from GHGSat, but the bl
 | compare a model with a picture | blur, pixels, noise, in this order, on the light |
 | know the rate | use the sum, not the peak |
 | know if there's a leak at all | weigh the whole plume, if you know the wind |
-| choose a satellite | don't look at the pixel alone. Ask for the noise of a pixel, and multiply the two |
+| choose a satellite | don't look at the pixel alone. Ask for the noise of a pixel, and multiply the two. A pixel much smaller than the spot buys nothing |
 
 If you remember one thing: **blur and pixels move the gas, and noise hides it.**
 
