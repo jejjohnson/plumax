@@ -100,6 +100,18 @@ project:
                   title: "8.2 Where the line bends"
                 - file: methane/ftm_light_path.md
                   title: "8.3 The light path"
+            - title: "9 · The full radiative-transfer model"
+              children:
+                - file: methane/ftm_layers.md
+                  title: "9.1 An atmosphere in layers"
+                - file: methane/ftm_sun_to_sensor.md
+                  title: "9.2 Sun to sensor"
+                - file: methane/ftm_slab_or_layers.md
+                  title: "9.3 Layers against the slab"
+                - file: methane/ftm_haze.md
+                  title: "9.4 Scattering and haze"
+                - file: methane/ftm_slopes.md
+                  title: "9.5 Slopes and an emulator"
             - title: "10 · The instrument"
               children:
                 - file: methane/ftm_spectral_response.md

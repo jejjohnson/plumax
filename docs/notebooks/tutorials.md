@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 8 and 10 are written, and their numbers come from the lines of methane in HITRAN.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 8, 9 and 10 are written, and their numbers come from the lines of methane in HITRAN.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -109,11 +109,11 @@ L3  ✓ noun         primitive  │   ├── ★ 8.1 One slab of gas: transmi
 L3  ✓ adverb       setup      │   ├── ★ 8.2 Linear, Taylor or exact: where the line bends  [compressor station]
 L3  ✓ noun         structure  │   └── ★ 8.3 The light path: Sun, ground, sensor, air mass  [desert scene]
 L2    noun                    ├── 9 The full radiative-transfer model
-L3  ◐ noun         setup      │   ├── ★ 9.1 An atmosphere in layers: pressure, heat, opacity  [column of air]
-L3  ○ noun         model      │   ├── ★ 9.2 Sun, surface, layers, sensor: radiance end to end  [desert scene]
-L3  ◐ adjective    model      │   ├──   9.3 Layers against the slab: the error you accept  [desert scene]
-L3  ○ noun                    │   ├──   9.4 Scattering: Rayleigh, aerosol, two-stream  ⚒  [city scene]
-L3  ○ verb                    │   └──   9.5 Jacobians, and an emulator of the whole model  ⚒  [desert scene]
+L3  ✓ noun         setup      │   ├── ★ 9.1 An atmosphere in layers: pressure, heat, opacity  [column of air]
+L3  ✓ noun         model      │   ├── ★ 9.2 Sun, surface, layers, sensor: radiance end to end  [desert scene]
+L3  ✓ adjective    model      │   ├──   9.3 Layers against the slab: the error you accept  [desert scene]
+L3  ✓ noun                    │   ├──   9.4 Scattering: Rayleigh, aerosol, two-stream  ⚒  [city scene]
+L3  ✓ verb                    │   └──   9.5 Jacobians, and an emulator of the whole model  ⚒  [desert scene]
 L2    noun                    └── 10 The instrument
 L3  ✓ noun         structure      ├── ★ 10.1 Spectral response: from a spectrum to bands  [desert scene]
 L3  ✓ noun         structure      ├──   10.2 Blur, pixels and noise  [desert scene]
@@ -772,15 +772,15 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Derivations.** plumax: [the radiative-transfer stack](../design/04_rtm_stack.md). radtrax: [layers against one slab](https://jejjohnson.github.io/radtrax/v0-layers-vs-slab/).
 
-**Where it breaks.** Squeeze all the methane of the atmosphere into one slab at the pressure of the ground. In a band near 2.3 µm it takes 4.5% of the light, and the same gas in its layers takes 3.9%. That is 14% too much shadow, before any plume has been added.
+**Where it breaks.** Squeeze all the methane of the atmosphere into one slab at the pressure of the ground. In a band near 2.3 µm it takes 12.5% of the light, and the same gas in its layers takes 12.0%. In band 12 of Sentinel-2 the slab throws 13% too much shadow, before any plume has been added.
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 9.1 ★ | An atmosphere in layers: pressure, heat, opacity | noun | `radtrax.atmosphere.afgl_us_standard` (setup) | column of air | standard atmosphere, layers, optical depth level by level | rework, [radtrax, layers against slab](https://jejjohnson.github.io/radtrax/v0-layers-vs-slab/) |
-| 9.2 ★ | Sun, surface, layers, sensor: radiance end to end | noun | `radtrax.ForwardModel` (model) | desert scene | solar spectrum, reflectance, solver, instrument | new |
-| 9.3 | Layers against the slab: the error you accept | adjective | `radtrax.ForwardModel` (model) | desert scene | surface-only pressure, error by band | rework, [radtrax, layers against slab](https://jejjohnson.github.io/radtrax/v0-layers-vs-slab/) |
-| 9.4 | Scattering: Rayleigh, aerosol, two-stream | noun | — | city scene | light that takes another path, haze that hides or fakes gas | new ⚒ |
-| 9.5 | Jacobians, and an emulator of the whole model | verb | — | desert scene | sensitivities by layer, a fast copy, checks on its slopes | new ⚒ |
+| 9.1 ★ | An atmosphere in layers: pressure, heat, opacity | noun | `radtrax.atmosphere.afgl_us_standard` (setup) | column of air | standard atmosphere, layers, optical depth level by level | [written](#ftm-layers) |
+| 9.2 ★ | Sun, surface, layers, sensor: radiance end to end | noun | `radtrax.ForwardModel` (model) | desert scene | solar spectrum, reflectance, solver, instrument | [written](#ftm-sun-to-sensor) |
+| 9.3 | Layers against the slab: the error you accept | adjective | `radtrax.ForwardModel` (model) | desert scene | surface-only pressure, error by band | [written](#ftm-slab-or-layers) |
+| 9.4 | Scattering: Rayleigh, aerosol, two-stream | noun | — | city scene | light that takes another path, haze that hides or fakes gas | [written](#ftm-haze) ⚒ |
+| 9.5 | Jacobians, and an emulator of the whole model | verb | — | desert scene | sensitivities by layer, a fast copy, checks on its slopes | [written](#ftm-slopes) ⚒ |
 
 (ftm-ch10)=
 ### 10 · The instrument
@@ -2072,8 +2072,8 @@ These subjects touch methane and are taught elsewhere, on purpose.
 | 6.3, 6.4 | a small model that resolves the large eddies | none yet |
 | 6.5 | an emulator of the grid model, with a check on its slopes | [plumax#95](https://github.com/jejjohnson/plumax/issues/95) |
 | 7.3 | lines in JAX, and the absorption between them | [radtrax#169](https://github.com/jejjohnson/radtrax/issues/169), [radtrax#182](https://github.com/jejjohnson/radtrax/issues/182) |
-| 9.4 | scattering by air and by dust | [radtrax#187](https://github.com/jejjohnson/radtrax/issues/187), [radtrax#197](https://github.com/jejjohnson/radtrax/issues/197) |
-| 9.5 | an emulator of the light model | [radtrax#259](https://github.com/jejjohnson/radtrax/issues/259) |
+| 9.4 | scattering by air and by dust in `radtrax`; the notebook brings its own | [radtrax#187](https://github.com/jejjohnson/radtrax/issues/187), [radtrax#197](https://github.com/jejjohnson/radtrax/issues/197) |
+| 9.5 | an emulator of the light model in `radtrax`; the notebook brings its own | [radtrax#259](https://github.com/jejjohnson/radtrax/issues/259) |
 | 13.3, 13.4, 13.5 | grouped, two-pass and sparse filters | [radtrax#351](https://github.com/jejjohnson/radtrax/issues/351), [radtrax#352](https://github.com/jejjohnson/radtrax/issues/352), [radtrax#354](https://github.com/jejjohnson/radtrax/issues/354) |
 | 13.6, 13.7 | filters for long tails and for several gases | none yet |
 | 14.2 | a background predicted from the other bands | [plumax#162](https://github.com/jejjohnson/plumax/issues/162) |
