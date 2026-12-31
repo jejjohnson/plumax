@@ -32,7 +32,7 @@ If you come from oceanography, you know this problem already. The light at depth
 We take the simplest scene there is, one column of air with one square metre of ground below it.
 
 - **The gas.** 1.9 ppm of methane, all the way up. The whole column of air weighs 10,332 kg, and the methane in it weighs only **11 g**. We press it into one slab at 288 K and the pressure of the ground.
-- **The colours.** The lines of methane come from HITRAN [@hitran2020], and we compute how strongly each colour is absorbed with `radtrax`.
+- **The colours.** The lines of methane come from HITRAN [@hitran2024], and we compute how strongly each colour is absorbed with `radtrax`.
 - **The band.** One band at 2317 nm that is 8.5 nm wide, about as wide as a band of EMIT [@emit]. Methane is strong there.
 
 ::::{figure}

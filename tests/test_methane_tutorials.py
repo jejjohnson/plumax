@@ -19,6 +19,9 @@ METHANE = Path(__file__).resolve().parents[1] / "docs/methane"
 # the pages `ftm_<name>.md`, each with its module `figures/<name>.mjs`, made in geobench
 TUTORIALS = (
     "blur_pixels_noise",
+    "lines",
+    "voigt_tables",
+    "line_by_line",
     "light_path",
     "one_slab",
     "spectral_response",
