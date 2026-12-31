@@ -90,7 +90,7 @@ Point at an altitude.
 
 *The numbers are relative: 1 is a kilogram that's spread over the whole column. S2 B12 is Sentinel-2's band 12, and the last column a colour between the lines.*
 
-It's 9.1 in one picture. High up the lines are needles, and their colours are black already. More gas there finds nothing to take. Near the ground collisions spread the same gas over fresh colours.
+It's 9.1 in one picture. High up the lines are needles, and their colours are black already. More gas there finds nothing to take. Near the ground collisions spread the same gas over fresh colours. Between the lines nothing is black, and the curve falls for the other half of the reason: in thin air the feet of a line are narrow, and don't reach that far.
 
 That's good news for us. **Leaks are at the ground, where satellites hear best.** It also explains the reader of [9.4](#ftm-haze-step-4), who found 125 ppb for a plume of 113. It thought that the new gas was spread over the whole column, and this gas counted more than that.
 
@@ -110,7 +110,7 @@ $$ (ftm-slopes-eq-hand)
 It's the mean absorption of layer $l$, weighed with **the light that's left**. A colour that's black has no vote.
 :::
 
-Two checks, over all layers and all bands:
+Two checks, in all bands. The formula covers all layers, and the steps four of them:
 
 | JAX against … | Largest difference |
 |:--|--:|
@@ -143,13 +143,13 @@ At each point we also keep the six slopes, from JAX's **forward mode**. They are
 (ftm-slopes-step-4)=
 ### Step 4: Fit the values and the slopes
 
-The network is tiny. Six numbers go in, two layers of 48 `tanh` follow, and eleven bands come out. That's 3,227 weights. The usual way is to fit the values. We add the slopes to the loss, each over its usual size $s$:
+The network is tiny. Six numbers go in, two layers of 48 `tanh` follow, and eleven bands come out. That's 3,227 weights. The usual way is to fit the values. We add the slopes to the loss. Each value counts over its spread $\sigma$, and each slope over its usual size $s$:
 
 :::{important} Teach it both
 
 $$
 \begin{aligned}
-\mathcal{L}(\boldsymbol\theta) &= \underbrace{\overline{\left( f_{\boldsymbol\theta}(\mathbf{x}) - \mathbf{F}(\mathbf{x}) \right)^2}}_{\text{values}} \\
+\mathcal{L}(\boldsymbol\theta) &= \underbrace{\overline{\left( \frac{f_{\boldsymbol\theta}(\mathbf{x}) - \mathbf{F}(\mathbf{x})}{\sigma} \right)^2}}_{\text{values}} \\
 &+ \underbrace{\overline{\left( \frac{\nabla f_{\boldsymbol\theta}(\mathbf{x}) - \nabla \mathbf{F}(\mathbf{x})}{s} \right)^2}}_{\text{slopes}}
 \end{aligned}
 $$ (ftm-slopes-eq-loss)
@@ -268,7 +268,8 @@ print("a kilogram at 0, 10 and 20 km, against the ground:", (per_kg[1] / per_kg[
 
 # 2. a small network that copies the model for two numbers: methane, and heat
 def slow(x):                                                    # x in -1 ... 1
-    state = eqx.tree_at(lambda s: s.t_k, air, air.t_k + 10 * x[1])
+    hot = air.t_k + 10 * x[1]                                   # the same gas takes more room
+    state = eqx.tree_at(lambda s: (s.t_k, s.dz_m), air, (hot, air.dz_m * hot / air.t_k))
     return jnp.log(model(state.with_vmr("CH4", 1.9e-6 * (1.5 + x[0])), ground, angles))
 
 
@@ -314,7 +315,7 @@ print(f"on 10 runs it hasn't seen, the light is off by {100 * jnp.abs(error).max
 
 If you remember one thing: **a model in JAX gives you its slopes for the price of a few runs. Use them to go backwards, and use them to teach.**
 
-That's the end of chapter 9. You have the truth now, 49 layers with haze if you want it, and a copy that's quick enough for images. [Chapter 12](#ftm-ch12) uses both to turn light back into gas.
+That's the end of chapter 9. You have a reference now, 49 layers with haze and the water between the lines if you want them, and a copy that's quick enough for images. [Chapter 12](#ftm-ch12) uses both to turn light back into gas.
 
 (ftm-slopes-words)=
 ## Words and symbols
@@ -331,6 +332,7 @@ That's the end of chapter 9. You have the truth now, 49 layers with haze if you 
 | $\mathbf{F}(\mathbf{x})$ | the full model, $-\ln$ of the light that the air leaves | $\mathbb{R}^{11}$ | — |
 | $f_{\boldsymbol\theta}$ | the network that copies it, with weights $\boldsymbol\theta$ | $\mathbb{R}^{6} \to \mathbb{R}^{11}$ | — |
 | $s$ | the usual size of a slope over the runs | $\mathbb{R}_{>0}^{11 \times 6}$ | |
+| $\sigma$ | the spread of a band over the runs | $\mathbb{R}_{>0}^{11}$ | |
 
 :::
 

@@ -2,7 +2,7 @@
 title: "9.4 · Scattering: Rayleigh, aerosol, two streams"
 subtitle: "Follow the methane · the light through the gas"
 short_title: "9.4 Scattering and haze"
-description: "Haze sends light into the satellite that never touched the ground, and it makes other light bounce twice. Over dark ground that hides methane, over bright ground it fakes it. Over Madrid on a day with desert dust the map of the city shows up as methane. We work it out with photons, one by one, and with layers of haze."
+description: "Haze sends light into the satellite that never touched the ground, and it makes other light take longer ways. Over dark ground that hides methane, over bright ground it fakes it. We put made-up desert dust over a real image of Madrid, and the map of the city shows up as methane. We work it out with photons, one by one, and with layers of haze."
 label: "ftm-haze"
 date: "2026-12-31"
 keywords: ["methane", "scattering", "aerosol", "Rayleigh", "two-stream", "adding-doubling", "Monte Carlo", "albedo bias", "desert dust", "haze"]
@@ -13,7 +13,7 @@ abbreviations:
 
 +++ {"part": "abstract"}
 
-Until now each photon had one way to go: down, off the ground, up. Real air holds dust and droplets, and they push photons off that way. Two things happen. Some photons turn round in the haze and never see the methane below, and others go down and up more than once and see it twice. Which one wins depends on how bright the ground is. So a haze that's the same everywhere paints the *ground* into the methane map. With desert dust over Madrid, somebody who forgot the haze finds 21 ppb too much methane over asphalt, 98 too much over a bright roof, and 105 too little over water. A plume of 1,000 ppm·m is 113 ppb. We follow single photons first, then build a fast solver for layers of haze, and check one against the other.
+Until now each photon had one way to go: down, off the ground, up. Real air holds dust and droplets, and they push photons off that way. Two things happen. Some photons turn round in the haze and miss part of the methane, and others zigzag or bounce twice and see more of it. Which one wins depends on how bright the ground is. So a haze that's the same everywhere paints the *ground* into the methane map. With made-up desert dust over Madrid, somebody who forgot the haze finds 21 ppb too much methane over asphalt, 98 too much over a bright roof, and 105 too little over water. A plume of 1,000 ppm·m is 113 ppb. We follow single photons first, then build a fast solver for layers of haze, and check one against the other.
 
 +++
 
@@ -28,7 +28,7 @@ You know this veil from ocean colour. Over open water up to nine tenths of the b
 
 ### Running example: a city scene
 
-A piece of the south-east of Madrid, 3.2 by 2.4 km, seen by Sentinel-2 in July 2024. It has water, asphalt, dry grass, bare soil and bright roofs. Between them the ground reflects from 4 % to more than half of the light.
+A piece of the south-east of Madrid, 3.2 by 2.4 km, seen by Sentinel-2 in July 2024. It has a pond, asphalt, dry grass, bare soil and bright roofs, and the ground reflects from 4 % to more than half of the light. Deep, clear water is darker than that pond, so the tables take 1 % for water.
 
 Over it we put two skies. Both are made up, with sizes like the ones that AERONET measures [@dubovik2002]:
 
@@ -83,7 +83,7 @@ The honest way is to roll dice. A photon flies a random distance and hits a grai
 Look at the photons that touched the ground, and at the ones that never did.
 ::::
 
-Over bright ground ($\rho = 0.45$) and in desert dust, 4.3 % of the light that goes up to the satellite never touched the ground. Its way through the dust layer is 0.88 times the straight one. The rest went to the ground at least once, and its way is 1.17 times the straight one. **Short ways hide gas, and long ways fake it.**
+Over bright ground ($\rho = 0.45$) and in desert dust, 4.3 % of the light that goes up to the satellite never touched the ground. Its way through the dust layer is 0.87 times the straight one. The rest went to the ground at least once, and its way is 1.17 times the straight one. **Short ways hide gas, and long ways fake it.**
 
 (ftm-haze-step-2)=
 ### Step 2: Three numbers for each colour
@@ -131,7 +131,7 @@ $$
 \end{aligned}
 $$ (ftm-haze-eq-rayleigh)
 
-At 400 nm that's 0.36, and at 2,320 nm it's 0.0003, a thousand times less. For methane you can forget it.
+With two small extra terms, that's 0.36 at 400 nm and 0.0003 at 2,320 nm, a thousand times less. For methane you can forget it.
 
 ::::{figure}
 :label: fig-ftm-haze-colours
@@ -205,7 +205,7 @@ Change the haze, and point at a ground.
 | bare soil | 25 % | +9 ppb | +70 ppb |
 | a bright roof | 45 % | +13 ppb | +98 ppb |
 
-It's the two kinds of photons again. Over dark ground the path light wins. It has seen little methane, so it fills up the lines, and the gas seems to be missing. Over bright ground the bounces win. They saw the methane more than once, so there seems to be more. In between, near 5 % for the dust, the two cancel. It isn't that the haze does nothing there. Two mistakes happen to agree.
+It's the two kinds of photons again. Over dark ground the path light wins. It turned round in the dust, so it has seen a tenth less methane than it should, and some gas seems to be missing. Over bright ground the longer ways win. The dust makes light zigzag down to the ground and up again, and some of it bounces twice, so there seems to be more. If we forbid the second bounce, the roof still fakes 56 ppb of its 98. In between, near 5 % for the dust, the two cancel. It isn't that the haze does nothing there. Two mistakes happen to agree.
 
 **The plume suffers too.** A plume of 1,000 ppm·m is 113 ppb of the column. Our reader finds 125 without any haze: it scales the methane of the *whole* column, and a plume sits near the ground, where a kilogram counts more ([9.5](#ftm-slopes) shows why). In desert dust it finds 143 over a bright roof and only 64 over water.
 
@@ -223,7 +223,7 @@ Now a whole city:
 }
 :::
 
-Choose a sky, and open the leak.
+The methane that somebody reads who forgot the dust. Choose another sky, and open the leak.
 ::::
 
 There's no methane source on that map until you press the button. With dust, the pond, the roads and the bare soil all show up in it. The haze is the same everywhere. What differs is the ground.
@@ -292,9 +292,10 @@ Asphalt that reflects 0.08 looks like 0.091, as in the check of Step 2. The solv
 | We assumed | Fails when | What you see | Then |
 |---|---|---|---|
 | the haze is even over the scene | near a chimney, a fire, a dust front | the haze has the shape of a plume | a haze map from the visible bands |
-| flat layers, no sideways light | a dark pixel beside a bright one | the bright one shines into the dark one, up to a few hundred metres | photons in three dimensions |
+| flat layers, no sideways light | a dark pixel beside a bright one | the bright one shines into the dark one, up to a few kilometres in dust | photons in three dimensions |
 | round grains, one mean angle $g$ | real dust is ragged | another path light, by tens of percent | measured phase functions |
-| no clouds | a thin cirrus at 10 km | light that has seen almost no methane | a band at 1.38 µm, where only cirrus is bright |
+| only lines absorb | near 2.2 µm and beyond | 3.5 % too much light in a band of EMIT | the water between the lines, from [9.2](#ftm-sun-to-sensor) |
+| no clouds | a thin cirrus at 10 km | light that has seen only a quarter of the methane | a band at 1.38 µm, where only cirrus is bright |
 | the haze sits at the bottom, evenly | dust from far away comes in at 3 km | more methane is hidden | the height from a lidar |
 
 If you remember one thing: **haze doesn't add a constant. It prints the ground into the gas.**

@@ -97,7 +97,7 @@ function pillar(box, alt) {
   const tools = make("div", box, "tools"), n = slider(tools, "Cut the air into", 1, 10, 1, 5, (v) => `${v} layer${v > 1 ? "s" : ""} of equal weight`); let at = 0, f, H = 340;
   const edge = (k) => between(gasBelow, heights, (k / n.value) * ALL);
   const p = plot(box, alt, (W) => {
-    f = frame(W, H, [180, 300], [0, 50], { yticks: [0, 10, 20, 30, 40, 50], left: 30, xticks: [200, 220, 240, 260, 280].map((v) => [v, num(v - 273.15, 0) + " °C"]), x: "temperature of the air", y: "altitude, km" });
+    f = frame(W, H, [180, 300], [0, 50], { yticks: [0, 10, 20, 30, 40, 50], left: 30, xticks: [-80, -60, -40, -20, 0, 20].map((v) => [v + 273.15, num(v, 0) + "°"]), x: "temperature of the air, °C", y: "altitude, km" });
     let s = f.s; for (let k = 0; k < n.value; k++) { const a = Math.min(edge(k), 50), b = Math.min(k === n.value - 1 ? 50 : edge(k + 1), 50); s += `<rect x="${f.L}" width="${W - f.L - f.R}" y="${f.Y(b).toFixed(1)}" height="${(f.Y(a) - f.Y(b)).toFixed(1)}" fill="var(--f4)" opacity="${k === at ? 0.35 : k % 2 ? 0.14 : 0.07}"/>`; }
     const inside = Z.map((z, i) => [z, DATA.t[i]]).filter(([z]) => z < 50); return [H, s + line(path(inside.map(([, t]) => f.X(t)), inside.map(([z]) => f.Y(z))), "f1", 2.4)];
   });

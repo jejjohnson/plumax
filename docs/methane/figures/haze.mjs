@@ -140,7 +140,7 @@ function misread(box, alt) {
 
 // ---- Madrid
 function city(box, alt) {
-  const tools = make("div", box, "tools"), B = unpack(D.city, Uint16Array), [nx, ny] = D.size, [row, col] = D.leak.source, sr = ny - 1 - row; let show = 1, leak = false, at = -1; const ground = (i) => clamp(B[i] / 65535, D.grounds[0], D.grounds.at(-1));
+  const tools = make("div", box, "tools"), B = unpack(D.city, Uint16Array), [nx, ny] = D.size, [row, col] = D.leak.source, sr = ny - 1 - row; let show = 3, leak = false, at = -1; const ground = (i) => clamp(B[i] / 65535, D.grounds[0], D.grounds.at(-1));
   // a steady plume that drifts to the right: rate / (wind × width) times a bell curve
   const gas = (i) => { const x = ((i % nx) - col + 0.5) * D.pixel, y = (Math.floor(i / nx) - sr) * D.pixel; if (!leak || x <= 0) return 0; const w = Math.hypot((D.grow[0] * x) / Math.sqrt(1 + D.grow[1] * x), D.pixel / 2); return (D.leak.rate / 3600 / D.leak.wind / Math.sqrt(2 * Math.PI) / w) * Math.exp(-(y * y) / (2 * w * w)) / D.per_ppb; };
   const states = [null, ["city haze", 0], ["city haze", 1], ["desert dust", 1]].map((s) => s && skyOf(...s)); let read = [], mid = 0;
@@ -149,7 +149,7 @@ function city(box, alt) {
   const paint = pixelMap(box, alt, nx, ny, shade, (i) => { at = i; tell(); }), hint = quiet(box), out = quiet(box);
   const tell = () => { if (at < 0) { const far = read.filter((v) => Math.abs(v - mid) > 25).length / read.length; show ? say(out, [pc(far, 0)], " of the pixels are more than 25 ppb away from the typical one.") : say(out, "Point at a pixel."); return; } const g = pc(B[at] / 65535, 0); show ? say(out, `This ground reflects ${g}. The reader finds `, [signedPpb(read[at])], ` too much or too little, `, [signedPpb(read[at] - mid)], " against the typical pixel.") : say(out, "This ground reflects ", [g], "."); };
   const go = () => { work(); paint(); show ? say(hint, "Orange: more methane than in the typical pixel, up to 80 ppb. Blue: less.") : say(hint, "How bright the ground is near 2.2 µm, black for none, white for more than half."); tell(); };
-  pick(tools, ["the ground", "clean air", "city haze", "desert dust"], 1, (n) => { show = n; at = -1; go(); });
+  pick(tools, ["the ground", "clean air", "city haze", "desert dust"], 3, (n) => { show = n; at = -1; go(); });
   const b = button(make("div", box, "tools"), `Open a leak of ${count(D.leak.rate)} kg an hour`, () => { leak = !leak; b.setAttribute("aria-pressed", leak); go(); }); go();
 }
 

@@ -201,7 +201,7 @@ Look at the first row. One layer at the *mean* pressure, 0.50 atm and 250 K, is 
 
 And five layers are right to 0.3 % everywhere. In oceanography you'd say that five standard depths resolve the profile.
 
-**What about the weather?** The standard atmosphere is a mean, and a real day is warmer or colder. With every layer 10 K warmer, the band loses 3.7 % *less* light. If you think the air is standard and it's 10 K warmer, you'll miss about 5 % of the methane. So a real retrieval takes its layers from a weather model.
+**What about the weather?** The standard atmosphere is a mean, and a real day is warmer or colder. With every layer 10 K warmer and the same gas in it, the band loses only 0.6 % *less* light, because our band adds up many lines and heat takes from some what it gives to others. The narrow channel on a strong line loses 2.3 % less. So the narrower the channel, the more you need the weather, and a real retrieval takes its layers from a weather model.
 
 (ftm-layers-code)=
 ## The code
@@ -247,7 +247,7 @@ for i in (0, 10, 20):
 
 | We assumed | Fails when | What you see | Then |
 |---|---|---|---|
-| a standard day | in the tropics, in winter, in a heat wave | 3.7 % of the darkness for each 10 K | layers from a weather model |
+| a standard day | in the tropics, in winter, in a heat wave | for each 10 K, 0.6 % of the darkness in a band and 2.3 % on a strong line | layers from a weather model |
 | 1.9 ppm everywhere | above 12 km, where methane is broken up. The AFGL's own profile holds 13 % less gas than ours | too much gas where the lines are narrow | a profile with a shape, as the retrievals of [chapter 12](#ftm-ch12) use |
 | 0.01 cm⁻¹ is fine enough | above 16 km | the tops of the needles are cut | a finer grid, if you want the light of one colour |
 | the light goes straight down | always: it comes at an angle and goes up again | half of the path is missing | the whole trip, in [9.2](#ftm-sun-to-sensor) |

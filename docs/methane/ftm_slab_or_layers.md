@@ -2,7 +2,7 @@
 title: "9.3 · Layers against the slab: the error you accept"
 subtitle: "Follow the methane · the light through the gas"
 short_title: "9.3 Layers against the slab"
-description: "One slab is fast, and wrong in a way you can predict. For six bands of five satellites we measure what it does to clean air and to a plume. A slab at the ground gets the plume right to 9 % and the air wrong by up to 14 %. With two well-chosen numbers for the air and two for the plume, everything is right to 3 %."
+description: "One slab is fast, and wrong in a way you can predict. For six bands of five satellites we measure what it does to clean air and to a plume. A slab at the ground gets the plume right to 9 % and the air wrong by up to 14 %. With two well-chosen numbers for the air and two for the plume, the air is right to about 4 % and the plume to 2 %."
 label: "ftm-slab-or-layers"
 date: "2026-12-31"
 keywords: ["methane", "single layer", "slab model", "forward model error", "matched filter", "Sentinel-2", "EMIT", "TROPOMI", "GHGSat", "radtrax"]
@@ -103,9 +103,9 @@ Choose where the slab is.
 | Tanager-1, 2,317 nm | 27 % | +8 % | +3.2 % |
 | TROPOMI, 2,317 nm | 70 % | +6 % | +4.1 % |
 
-Every slab takes *too much*, whatever its pressure. It's the needles again: the layers waste part of their strength on colours that are black already.
+Both slabs take *too much*. It's the needles again: the layers waste part of their strength on colours that are black already. Press the gas less and the slab gets needles too. At 0.2 atm it takes 10 to 16 % too little. Near 0.4 atm the two mistakes cancel, to about 1 % in all six bands.
 
-For a global map of methane this is a disaster. People argue about a trend of 0.5 % a year, and the slab is off by 6 % before we start. That's why TROPOMI's retrieval works in layers.
+For a global map of methane this is a disaster. Turn the darkness back into gas, and the slab at the ground reads the column 10 to 15 % too low. People argue about a trend of 0.5 % a year. That's why TROPOMI's retrieval works in layers.
 
 (ftm-slab-or-layers-step-2)=
 ### Step 2: A plume
@@ -127,7 +127,7 @@ $$ (ftm-slab-or-layers-eq-plume)
 
 {
   "figure": "plume",
-  "alt": "The error of a plume that is read with a slab, against the size of the plume from 100 to 100000 parts per million metre. For small plumes a slab at the ground reads a little too little, a slab at the mean pressure 11 to 17 percent too much, and two slabs are right to about 1.5 percent"
+  "alt": "The error of a plume that is read with a slab, against the size of the plume from 100 to 100000 parts per million metre. For small plumes a slab at the ground reads a little too little, a slab at the mean pressure 10 to 17 percent too much, and more for large ones, and two slabs are right to about 1.5 percent"
 }
 :::
 
@@ -190,7 +190,7 @@ Three layers of equal weight bring all six bands to 0.6 %, and six layers to 0.1
 | to see if there's a plume at all | one slab at the ground | under 9 % |
 | the mass of a plume, from Sentinel-2, EMIT or Tanager-1 | one slab at the ground | 1 to 4 % |
 | the mass of a plume, from GHGSat or TROPOMI | two slabs | about 1 % |
-| the methane of the whole column | six layers or more | about 0.1 % |
+| the methane of the whole column | six layers or more | under 0.4 % |
 | a truth to test the others against | all 49 | the lines themselves, a few percent |
 
 Compare that with the rest of the budget. The wind alone often gives a leak rate an error of tens of percent. If you're after leaks, the slab is the least of your problems. If you're after the global mean, it's the first.

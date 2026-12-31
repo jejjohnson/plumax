@@ -235,7 +235,7 @@ In the 1900s, long before satellites, people measured the Sun through the air ag
 
 1. Divide the two bands. Whatever dims both in the same way drops out.
 2. Compute the same ratio with our air, for the water and the angles of that day.
-3. Allow the ground a ratio of its own, one number for each of the two satellites.
+3. Allow the ground a ratio of its own, one number for each of the two satellites. They have slightly different bands, too.
 4. Compare the ups and downs.
 :::
 
@@ -249,7 +249,7 @@ The water comes with ESA's product. It's read from another band, at 945 nm, so o
 
 {
   "figure": "lamp",
-  "alt": "The measured ratio of the two bands against the computed one, a dot for each clear pass. With the whole model the dots follow the dashed line of a perfect model, and rise a little faster than it does. Without the water between the lines they rise more than twice as fast. The days with much water are at the lower left"
+  "alt": "The measured ratio of the two bands against the computed one, a dot for each clear pass. With the whole model the dots follow the dashed line of a perfect model, and rise a little faster than it does. Without the water between the lines they rise twice as fast. The days with much water are at the lower left"
 }
 :::
 
@@ -258,15 +258,17 @@ Each dot is a clear pass. Point at one, and switch the water between the lines o
 
 | | The satellite sees, for each 1 % that the model expects | 90 % range | What's left over |
 |:--|--:|:-:|--:|
-| the lines of all gases only | 2.21 % | 2.07 to 2.35 | 1.3 % |
-| … and the water between the lines | **1.19 %** | 1.13 to 1.26 | **0.7 %** |
+| the lines of all gases only | 2.09 % | 1.96 to 2.21 | 1.2 % |
+| … and the water between the lines | **1.18 %** | 1.12 to 1.24 | **0.6 %** |
 
-A perfect model would say 1. With the lines only, the real air does *more than twice* what we expect. Now add the faint absorption between the lines, the one that sounded like a detail. Most of the gap closes.
+A perfect model would say 1. With the lines only, the real air does *twice* what we expect. Now add the faint absorption between the lines, the one that sounded like a detail. Most of the gap closes.
 
-It doesn't close completely. The real air still does a fifth more than our model, and the range doesn't include 1. We can think of three reasons, and this test can't tell them apart: haze, which is thicker on wet summer days, a small bias in ESA's water, or a ground that changes a little with the Sun's height.
+It doesn't close completely. The real air still does a fifth more than our model, and the range doesn't include 1. We can think of four reasons, and this test can't tell them apart: haze, which is thicker on wet summer days, a small bias in ESA's water, a ground that changes a little with the Sun's height, or a continuum that is stronger than MT_CKD's. If it were stronger by half, the 1.18 would be 0.97, with 1 inside the range.
+
+One suspect looks innocent. We use the same standard air every day, and Algeria is hotter. But with 20 K more in every layer, all year, the 1.18 becomes 1.31, and that's farther from 1.
 
 :::{note} The other thing we don't match
-This test looks at *changes*. How much the air takes in total is a harder question. ESA's own correction says that 82 % of B12's light gets through on average, and 89 % of B11's. Ours says 89 % and 95 %. Theirs has haze in it and ours doesn't, but we haven't checked if that's all.
+This test looks at *changes*. How much the air takes in total is a harder question. ESA's own correction says that 82 % of B12's light gets through on average, and 89 % of B11's. Ours says 90 % and 95 %. Theirs has haze in it and ours doesn't, but we haven't checked if that's all.
 :::
 
 (ftm-sun-to-sensor-code)=
@@ -330,7 +332,7 @@ print("by hand:  ", (1000 * hand).round(3))
 | the ground is matt | water, wet sand, fresh snow | a mirror that is dark or blinding | `RossLi` in `radtrax`, or a model of the waves |
 | the ground has one brightness | vegetation, minerals, roofs | a colour of the ground that looks like a gas | many bands, in [chapter 12](#ftm-ch12) |
 | the air sends no light itself | beyond 3 µm, and at night | a glow | thermal emission |
-| no water between the lines | always, near 2.2 µm and beyond | a quarter to two fifths of the water's effect is missing | the continuum |
+| no water between the lines | always, near 2.2 µm and beyond | a quarter to a half of the water's effect is missing | the continuum |
 
 If you remember one thing: **what changes all colours alike is harmless. What changes the pattern looks like gas.**
 
