@@ -274,7 +274,7 @@ It depends on the ground. If the fit only knows one brightness for the whole win
 It's not harmless for the ground. If you want the *brightness* itself, or if you compare two bands with a single number for each, you need the continuum.
 
 :::{tip} One rule for both
-The continuum is what was measured minus water's lines, and those were cut at 25 cm⁻¹. So a line list and a continuum are a pair: if you use MT_CKD, cut the lines at the same place, or you count the same light twice. (MT_CKD also counts the low plinth that each line stands on at its cut. Here that's an optical depth of 0.0001, so we leave it.)
+The continuum is what was measured minus water's lines, and those were cut at 25 cm⁻¹. So a line list and a continuum are a pair: if you use MT_CKD, cut the lines at the same place, or you count the same light twice. MT_CKD also counts the low plinth that each line stands on at its cut, so we take that away from the lines before we add the continuum. Here it's an optical depth of only 0.0001.
 :::
 
 (ftm-line-by-line-code)=
