@@ -326,4 +326,4 @@ Next, [8.3](#ftm-light-path) looks at the two numbers that we took for granted h
 - **Matched filter**: a fast way to find a known shape in a noisy picture. It comes in [chapter 13](#ftm-ch13).
 :::
 
-The plume is plumax's Gaussian plume for a slightly unstable day, as wide at the source as if it had travelled 100 m already. The lines are from HITRAN [@hitran2020]. The fits and the drawing code are in GeoBench, in [`reports/ftm-beer-lambert/`](https://github.com/jejjohnson/geobench/tree/main/reports/ftm-beer-lambert).
+The plume is plumax's Gaussian plume for a slightly unstable day, as wide at the source as if it had travelled 100 m already. The lines are from HITRAN [@hitran2024]. The fits and the drawing code are in GeoBench, in [`reports/ftm-beer-lambert/`](https://github.com/jejjohnson/geobench/tree/main/reports/ftm-beer-lambert).

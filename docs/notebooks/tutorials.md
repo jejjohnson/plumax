@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 8, 9 and 10 are written, and their numbers come from the lines of methane in HITRAN.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 10 are written, and their numbers come from the lines of methane in HITRAN.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -66,7 +66,7 @@ The name in brackets is the [system](#ftm-systems) the notebook runs on.
 The columns on the left are the level, the status, the role and the rung of what you call: ✓ a notebook covers it today, ◐ part of it exists, ○ it is still to be written.
 
 ```text
-L1    sentence                Follow the methane (176)   ★ core path (91)   ⚒ needs new code (33)
+L1    sentence                Follow the methane (176)   ★ core path (91)   ⚒ needs new code (32)
 
                               I · The whole chain (2)
 L1    sentence                └── 1 One leak, once through
@@ -101,9 +101,9 @@ L3  ○ adverb                      └──   6.5 Learn the transport: an emul
 
                               III · The light through the gas (14)
 L2    noun                    ├── 7 Spectroscopy
-L3  ◐ noun                    │   ├── ★ 7.1 Lines from HITRAN: strength, width, pressure  [column of air]
-L3  ◐ noun         structure  │   ├── ★ 7.2 Voigt profiles and cross-section tables  [column of air]
-L3  ○ adverb                  │   └──   7.3 Line by line and the continuum, differentiable  ⚒  [column of air]
+L3  ✓ noun                    │   ├── ★ 7.1 Lines from HITRAN: strength, width, pressure  [column of air]
+L3  ✓ noun         structure  │   ├── ★ 7.2 Voigt profiles and cross-section tables  [column of air]
+L3  ✓ adverb                  │   └──   7.3 Line by line and the continuum, differentiable  [column of air]
 L2    noun                    ├── 8 Beer–Lambert
 L3  ✓ noun         primitive  │   ├── ★ 8.1 One slab of gas: transmittance and optical depth  [column of air]
 L3  ✓ adverb       setup      │   ├── ★ 8.2 Linear, Taylor or exact: where the line bends  [compressor station]
@@ -671,7 +671,7 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Level 2 · noun.** The gas, as lines in a spectrum.
 
-**ELI5.** A wine glass rings at one note, and if you sing that note it shakes. A methane molecule is a tiny glass with thousands of notes, and light at one of them disappears into it. High up, where the air is thin, each note is very sharp. Near the ground the molecules keep bumping into each other and the notes are smeared, but the same amount of light is lost.
+**ELI5.** A wine glass rings at one note, and if you sing that note it shakes. A methane molecule is a tiny glass with thousands of notes, and light at one of them disappears into it. High up, where the air is thin, each note is very sharp. Near the ground the molecules keep bumping into each other and the notes are smeared: each one is weaker in its middle and reaches further to the sides.
 
 **What it is.** The first notebook reads the list of methane's notes, which people have measured for decades, and shows what heat and pressure do to them. The second gives every note its shape, adds thousands of them up, and stores the sum in a table, because nobody wants to do that twice. The third writes the same sum in JAX, so that a gradient can go all the way back to the list, and adds the weak absorption of water vapour between the lines.
 
@@ -696,13 +696,13 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Derivations.** radtrax: [the cross-section tables](https://jejjohnson.github.io/radtrax/hitran-tables/).
 
-**Where it breaks.** In our synthetic spectrum the tallest line is 8.9 times taller at 0.03 atm than at 1 atm, and its area is the same. Such sharp lines are easy to miss. Sample the spectrum once per cm⁻¹, and the light that is lost comes out anywhere between 0.4% and 2.2%, depending on where the grid starts. The answer is 1.2%.
+**Where it breaks.** The strongest line near 2317 nm is 19 times taller at 30 km than near the ground. Such sharp lines are easy to miss. Sample the spectrum once every 0.2 cm⁻¹, finer than TROPOMI can see, and the light that is lost comes out anywhere between 21.7% and 25.8%, depending on where the grid starts. The answer is 23.9%. The list has errors too: within HITRAN's own error bars it moves the methane by 2.7%.
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 7.1 ★ | Lines from HITRAN: strength, width, pressure | noun | — | column of air | line lists, intensity, broadening, temperature | rework, [radtrax, methane table](https://jejjohnson.github.io/radtrax/hitran-ch4-table/) |
-| 7.2 ★ | Voigt profiles and cross-section tables | noun | `radtrax.spectroscopy.TableOpacity` (structure) | column of air | Doppler and pressure widths, spectral sampling, tables in pressure and temperature | rework, [radtrax, methane table](https://jejjohnson.github.io/radtrax/hitran-ch4-table/), [radtrax, several gases](https://jejjohnson.github.io/radtrax/hitran-multigas-tables/) |
-| 7.3 | Line by line and the continuum, differentiable | adverb | — | column of air | gradients in line parameters, water vapour between the lines | new ⚒ |
+| 7.1 ★ | Lines from HITRAN: strength, width, pressure | noun | — | column of air | line lists, intensity, broadening, temperature | [written](#ftm-lines) |
+| 7.2 ★ | Voigt profiles and cross-section tables | noun | `radtrax.spectroscopy.TableOpacity` (structure) | column of air | Doppler and pressure widths, spectral sampling, tables in pressure and temperature | [written](#ftm-voigt-tables) |
+| 7.3 | Line by line and the continuum, differentiable | adverb | — | column of air | gradients in line parameters, water vapour between the lines | [written](#ftm-line-by-line) |
 
 (ftm-ch8)=
 ### 8 · Beer–Lambert
@@ -2064,14 +2064,13 @@ These subjects touch methane and are taught elsewhere, on purpose.
 (ftm-build-list)=
 ## What has to be built first
 
-33 notebooks carry a ⚒, and six of them are on the core path: 6.3, 14.2, 22.4, 32.1, 32.3 and 33.2.
+32 notebooks carry a ⚒, and six of them are on the core path: 6.3, 14.2, 22.4, 32.1, 32.3 and 33.2.
 
 | For | What is missing | Issue |
 | --- | --- | --- |
 | 3.5 | sources that are lines, areas or on the move | [design page](../design/source_geometry.md) |
 | 6.3, 6.4 | a small model that resolves the large eddies | none yet |
 | 6.5 | an emulator of the grid model, with a check on its slopes | [plumax#95](https://github.com/jejjohnson/plumax/issues/95) |
-| 7.3 | lines in JAX, and the absorption between them | [radtrax#169](https://github.com/jejjohnson/radtrax/issues/169), [radtrax#182](https://github.com/jejjohnson/radtrax/issues/182) |
 | 9.4 | scattering by air and by dust in `radtrax`; the notebook brings its own | [radtrax#187](https://github.com/jejjohnson/radtrax/issues/187), [radtrax#197](https://github.com/jejjohnson/radtrax/issues/197) |
 | 9.5 | an emulator of the light model in `radtrax`; the notebook brings its own | [radtrax#259](https://github.com/jejjohnson/radtrax/issues/259) |
 | 13.3, 13.4, 13.5 | grouped, two-pass and sparse filters | [radtrax#351](https://github.com/jejjohnson/radtrax/issues/351), [radtrax#352](https://github.com/jejjohnson/radtrax/issues/352), [radtrax#354](https://github.com/jejjohnson/radtrax/issues/354) |

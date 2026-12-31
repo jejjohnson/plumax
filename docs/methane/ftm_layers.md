@@ -30,9 +30,9 @@ You've done this with the sea. Nobody computes the speed of sound in the ocean f
 
 It's the same column as in 8.1, one square metre of ground and everything above it. Now we don't squeeze it.
 
-- **The air.** The US standard atmosphere of the AFGL [@anderson1986], in 49 layers. They're 1 km thick near the ground and 2.5 to 5 km higher up.
+- **The air.** The US standard atmosphere of the AFGL [@afgl1986], in 49 layers. They're 1 km thick near the ground and 2.5 to 5 km higher up.
 - **The gas.** 1.9 ppm of methane in every layer. That's 10.87 g over the square metre, exactly the slab's.
-- **The lines.** HITRAN's [@hitran2024], computed for 16 pressures and 8 temperatures. `radtrax` reads between them.
+- **The lines.** HITRAN's [@hitran2024], computed for 16 pressures and 8 temperatures as in [7.2](#ftm-voigt-tables). `radtrax` reads between them.
 - **The band.** The one of 8.1: 8.5 nm wide, at 2317 nm.
 
 ::::{figure}

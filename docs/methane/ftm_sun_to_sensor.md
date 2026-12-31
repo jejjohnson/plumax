@@ -129,7 +129,7 @@ Switch the gases on and off, and point at a colour.
 At 2320 nm methane alone takes 22 %, and water vapour 5 %. Carbon dioxide does nothing there. So water is the one to watch. It's also the one that changes: our standard air holds 1.4 cm of water, and over this desert we'll see everything from 0.4 to 3.2 cm.
 
 (ftm-sun-to-sensor-between)=
-**Water between the lines.** There's one more thing about water, and it's easy to miss. Between its lines there's a faint, smooth absorption that no list of lines contains. It's called the **water-vapour continuum**, and it has been measured many times. We take it from the MT_CKD model [@mlawer2012]. Remember it, because the desert will ask for it.
+**Water between the lines.** There's one more thing about water, and it's easy to miss. Between its lines there's a faint, smooth absorption that no list of lines contains. It's the **water-vapour continuum** from [7.3](#ftm-line-by-line-continuum), and it has been measured many times. We take it from the MT_CKD model [@mlawer2012]. Remember it, because the desert will ask for it.
 
 (ftm-sun-to-sensor-step-3)=
 ### Step 3: The sensor adds up its bands

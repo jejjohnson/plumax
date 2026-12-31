@@ -92,6 +92,14 @@ project:
                   title: "6.1 Puffs against the grid"
         - title: III · The light through the gas
           children:
+            - title: "7 · Spectroscopy"
+              children:
+                - file: methane/ftm_lines.md
+                  title: "7.1 The lines of methane, from HITRAN"
+                - file: methane/ftm_voigt_tables.md
+                  title: "7.2 The shape of a line, and tables"
+                - file: methane/ftm_line_by_line.md
+                  title: "7.3 From the methane back to the lines"
             - title: "8 · Beer–Lambert"
               children:
                 - file: methane/ftm_one_slab.md
