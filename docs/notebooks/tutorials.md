@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapter 8 is written, and its numbers come from the lines of methane in HITRAN.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 8 and 10 are written, and their numbers come from the lines of methane in HITRAN.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -115,9 +115,9 @@ L3  ◐ adjective    model      │   ├──   9.3 Layers against the slab: t
 L3  ○ noun                    │   ├──   9.4 Scattering: Rayleigh, aerosol, two-stream  ⚒  [city scene]
 L3  ○ verb                    │   └──   9.5 Jacobians, and an emulator of the whole model  ⚒  [desert scene]
 L2    noun                    └── 10 The instrument
-L3  ◐ noun         structure      ├── ★ 10.1 Spectral response: from a spectrum to bands  [desert scene]
-L3  ○ noun         structure      ├──   10.2 Blur, pixels and noise  [desert scene]
-L3  ○ adjective                   └── ★ 10.3 Who sees what: point, area and global mappers  [world]
+L3  ✓ noun         structure      ├── ★ 10.1 Spectral response: from a spectrum to bands  [desert scene]
+L3  ✓ noun         structure      ├──   10.2 Blur, pixels and noise  [desert scene]
+L3  ✓ adjective                   └── ★ 10.3 Who sees what: point, area and global mappers  [world]
 
                               IV · Find the gas (27)
 L2    verb                    ├── 11 Band ratios
@@ -816,9 +816,9 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 10.1 ★ | Spectral response: from a spectrum to bands | noun | `radtrax.instrument.SpectralResponseFunction` (structure) | desert scene | band integrals, order of averaging, response curves | rework, [radtrax, band integrals](https://jejjohnson.github.io/radtrax/band-integral-bq-pilot/) |
-| 10.2 | Blur, pixels and noise | noun | `radtrax.instrument.PointSpreadFunction` (structure) | desert scene | point spread, pixel size, signal to noise | new |
-| 10.3 ★ | Who sees what: point, area and global mappers | adjective | — | world | pixel, swath, revisit, detection limit | new |
+| 10.1 ★ | Spectral response: from a spectrum to bands | noun | `radtrax.instrument.SpectralResponseFunction` (structure) | desert scene | band integrals, order of averaging, response curves | [written](#ftm-spectral-response) |
+| 10.2 | Blur, pixels and noise | noun | `radtrax.instrument.PointSpreadFunction` (structure) | desert scene | point spread, pixel size, signal to noise | [written](#ftm-blur-pixels-noise) |
+| 10.3 ★ | Who sees what: point, area and global mappers | adjective | — | world | pixel, swath, revisit, detection limit | [written](#ftm-who-sees-what) |
 
 (ftm-part-4)=
 ## Part IV · Find the gas

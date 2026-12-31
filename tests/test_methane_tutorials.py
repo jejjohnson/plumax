@@ -18,9 +18,12 @@ pytestmark = pytest.mark.docs
 METHANE = Path(__file__).resolve().parents[1] / "docs/methane"
 # the pages `ftm_<name>.md`, each with its module `figures/<name>.mjs`, made in geobench
 TUTORIALS = (
+    "blur_pixels_noise",
     "light_path",
     "one_slab",
+    "spectral_response",
     "where_it_bends",
+    "who_sees_what",
 )
 WIDGET = re.compile(
     r"^:::\{anywidget\} figures/(\w+)\.mjs\n:css: figures/start\.css\n\n(\{.*?\n\})\n:::$",
