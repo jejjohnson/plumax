@@ -13,7 +13,7 @@ abbreviations:
 
 +++ {"part": "abstract"}
 
-A camera does three things to a plume, always in the same order. The lens blurs it, the sensor cuts it into squares, and the light brings noise. We do them one after the other to a leak of 1,000 kg/h over a real piece of the Algerian desert. The best pixel drops from 1,690 to 316 ppb, but the picture holds the same 93 kg all the way. So if you want to know *how much*, blur and pixels hardly hurt you. If you want to know *whether*, they do. Then we keep the telescope and vary the pixel, and find something odd: smaller pixels don't help. With 10 m the best one stands 10 times above the noise, with 60 m 31 times, and the plume as a whole hardly cares. In the end we hide leaks in noise and count how many we find again. Half are seen at 164 kg/h if you search for one bright pixel, and at 28 kg/h if you know the place and the wind.
+A camera does three things to a plume, always in the same order. The lens blurs it, the sensor cuts it into squares, and the light brings noise. We do them one after the other to a leak of 1,000 kg/h over a real piece of the Algerian desert. The best pixel drops from 1,690 to 309 ppb, but the picture keeps its 92 to 93 kg all the way. So if you want to know *how much*, blur and pixels hardly hurt you. If you want to know *whether*, they do. Then we keep the telescope and vary the pixel, and find something odd: smaller pixels don't help. With 10 m the best one stands 10 times above the noise, with 60 m 31 times, and the plume as a whole hardly cares. In the end we hide leaks in noise and count how many we find again. Half are seen at 164 kg/h if you search for one bright pixel, and at 28 kg/h if you know the place and the wind.
 
 +++
 
@@ -36,7 +36,7 @@ The ground is a piece of a Sentinel-2 picture from 27 September 2024, 1.2 by 0.8
 
 {
   "figure": "chain",
-  "alt": "Two pictures of the same place. Above, the desert in infrared light, in which no plume can be seen. Below, the extra methane worked out from it: a bright streak from the leak to the right, blurred, in squares of 25 metres, with noise around it. The best pixel gets 316 parts per billion, 15 times the noise"
+  "alt": "Two pictures of the same place. Above, the desert in infrared light, in which no plume can be seen. Below, the extra methane worked out from it: a bright streak from the leak to the right, blurred, in squares of 25 metres, with noise around it. The best pixel gets 309 parts per billion, 15 times the noise"
 }
 :::
 
@@ -116,7 +116,7 @@ $$
 Y_{mn} = \frac{1}{W^2} \int_{\text{square } mn} (P * I)\, \mathrm{d}x\, \mathrm{d}y
 $$ (ftm-blur-pixels-noise-eq-pixel)
 
-If the whole plume went through one row of pixels, each of them would get $q / (u W)$, as in [10.3](#ftm-who-sees-what-step-1). For our leak that's 675 ppb. And we got 316. Where's the rest?
+If the whole plume went through one row of pixels, each of them would get $q / (u W)$, as in [10.3](#ftm-who-sees-what-step-1). For our leak that's 675 ppb. And we got 309. Where's the rest?
 
 In the neighbours. The blur has pushed some of it into the rows above and below. And the leak isn't in the middle of its row, it happens to lie right between two of them:
 
@@ -156,7 +156,7 @@ $$
 $\sigma$ is 7 mmol/m² for a pixel of 25 m, which is 20.5 ppb. That's GHGSat's at its test releases [@ramier2026].
 :::
 
-Now look at the sum in the picture with noise. It's still about 93 kg, but only because we've left the noise out when we counted. With 1,536 pixels of noise it would be off by about 3 kg, for a leak that you can hardly miss. For a leak of 50 kg/h it would be off by more than half. That's why you draw a line around a plume before you add it up. And that line has its own problems ([Chapter 17](#ftm-ch17)).
+Now look at the sum in the picture with noise. It's still about 92 kg, but only because we've left the noise out when we counted. With 1,536 pixels of noise it would be off by about 3 kg, for a leak that you can hardly miss. For a leak of 50 kg/h it would be off by more than half. That's why you draw a line around a plume before you add it up. And that line has its own problems ([Chapter 17](#ftm-ch17)).
 
 :::{dropdown} Code: a plume through a camera
 
@@ -191,7 +191,7 @@ for name, a, side in [("truth", extra, fine), ("blur", blurred, fine), ("pixels"
     print(f"{name:7s} best pixel {a.max() / above * ppb:5.0f} ppb, all together {a.sum() * side**2:5.1f} kg")
 ```
 
-It prints 1,692 ppb for the truth, 497 after the blur, 316 in pixels, and 92.6 kg three times. With noise it's a bit more or less.
+It prints 1,692 ppb for the truth, 497 after the blur, 316 in pixels, and 92.6 kg three times. With noise it's a bit more or less. The live picture says 309 and 92, since it goes through the light, and the ground isn't equally bright everywhere ([a trap](#ftm-blur-pixels-noise-traps) below).
 :::
 
 (ftm-blur-pixels-noise-sizes)=
