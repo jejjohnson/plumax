@@ -86,7 +86,7 @@ $$ (ftm-blur-pixels-noise-eq-blur)
 $P$ depends on the distance alone, and its full width at half of its height is $w_P$.
 :::
 
-The second line of [Eq. %s](#ftm-blur-pixels-noise-eq-blur) is the important one. The weights add up to one, so nothing is lost:
+The second line of [Eq. %s](#ftm-blur-pixels-noise-eq-blur) is the important one. The weights add up to one, so nothing is lost. To see that without the edges we take the same leak in a picture 4.8 km long, with 426 kg in it, and look at it in pixels of 25 m, with the leak in the middle of a pixel:
 
 ::::{figure}
 :label: fig-ftm-blur-pixels-noise-blurs
@@ -100,10 +100,10 @@ The second line of [Eq. %s](#ftm-blur-pixels-noise-eq-blur) is the important one
 }
 :::
 
-Slide along the blur.
+Slide along the blur. The same leak, in a longer picture.
 ::::
 
-A blur of 30 m takes a third of the best pixel, and one of 120 m takes four fifths. The sum doesn't move. That's why people who estimate rates add up the plume and don't trust its peak ([Chapter 19](#ftm-ch19)).
+A blur of 30 m takes a third of the best pixel, which was already a mean over 25 m, and one of 120 m takes four fifths. The sum doesn't move. That's why people who estimate rates add up the plume and don't trust its peak ([Chapter 19](#ftm-ch19)).
 
 (ftm-blur-pixels-noise-step-2)=
 ### Step 2: Pixels
@@ -207,7 +207,7 @@ Smaller, says [Eq. %s](#ftm-blur-pixels-noise-eq-pixel): the signal goes with $1
 
 {
   "figure": "sizes",
-  "alt": "Signal over noise against the side of a pixel from 10 to 200 metres, with the same blur of 30 metres. The curve of the best pixel rises from 10 at 10 metres to 21 at 25 metres and 31 at 60 metres, and then stays near 33. The curve of the whole plume falls slowly from 127 to 102. With noise from the electronics the whole plume rises from 66 to its best value, 160, near 80 metres, and the best pixel rises from 5 to 46"
+  "alt": "Signal over noise against the side of a pixel from 10 to 200 metres, with the same blur of 30 metres. The curve of the best pixel rises from 10 at 10 metres to 21 at 25 metres and 31 at 60 metres, and then stays near 33. The curve of the whole plume falls slowly from 127 to 102. With noise from the electronics the whole plume rises from 47 to its best value, 113, near 80 metres, and the best pixel rises from 4 to 33"
 }
 :::
 
@@ -218,7 +218,7 @@ This surprised me at first. **With the same telescope, smaller pixels make the b
 
 If you use all pixels of the plume, the pieces are put together again. Then small pixels even win a bit, 127 against 102, since they know better where the plume is. But that's a factor of 1.2 for 400 times as many pixels.
 
-And each time you read a pixel, the electronics add their own noise, whether there's much light in it or not. A small pixel has little light, so it suffers most. We've set that noise equal to the noise of the light at 25 m, which is made up. Then the whole plume has a best size, near 80 m, and at 10 m more than half of what it knew is lost.
+And each time you read a pixel, the electronics add their own noise, whether there's much light in it or not. A small pixel has little light, so it suffers most. We've set that noise equal to the noise of the light at 25 m, which is made up. Then the whole plume has a best size, near 80 m, and at 10 m almost two thirds of what it knew is lost.
 
 So why does GHGSat have pixels of 25 m, and see so much more than EMIT with 60? In [10.3](#ftm-who-sees-what-step-2) I said that small pixels help, and they do, if the noise of a pixel is *given*. GHGSat's is low because the satellite turns to keep looking at the same 12 km while it flies by, and collects light for much longer [@jacob2022]. It pays with the area that it covers. Nobody gets a small pixel for free.
 
