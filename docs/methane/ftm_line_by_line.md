@@ -117,7 +117,7 @@ They do, to 15 digits. We also moved 24 of the numbers by hand, and those deriva
 
 **Why do some bars point down?** Around 2322 nm a *stronger* line gives you *less* methane. If methane were the only thing in the fit, that couldn't happen. But the fit also bends the ground, with a curve of order three. Extra absorption near 2322 nm looks partly like such a bend. The bend then also darkens or brightens the ground under the deep dip near 2317, and the methane has to make up for it. We tried it with less freedom: with a straight slope for the ground the longest orange bar is less than half as long, and with a ground that is known they almost disappear.
 
-**What did it cost?** The light alone takes about 7 s on our machine, and the gradient about 25 s. With finite differences you'd need two runs for each of the 9,812 numbers, or a day and a half.
+**What did it cost?** The light alone takes about 3 s on our machine, and the gradient about 9 s. With finite differences you'd need two runs for each of the 9,812 numbers, or 18 hours.
 
 (ftm-line-by-line-step-3)=
 ### Step 3: The error bars of the list
