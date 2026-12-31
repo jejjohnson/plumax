@@ -90,6 +90,16 @@ project:
                   title: "6.1 The plume on a grid"
                 - file: notebooks/les_fvm/03_puff_vs_eulerian.ipynb
                   title: "6.1 Puffs against the grid"
+        - title: III · The light through the gas
+          children:
+            - title: "8 · Beer–Lambert"
+              children:
+                - file: methane/ftm_one_slab.md
+                  title: "8.1 One slab of gas"
+                - file: methane/ftm_where_it_bends.md
+                  title: "8.2 Where the line bends"
+                - file: methane/ftm_light_path.md
+                  title: "8.3 The light path"
         - title: V · Draw the plume, then doubt it
           children:
             - title: "18 · Plume vetting"

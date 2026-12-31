@@ -1,0 +1,49 @@
+"""The tutorials in ``docs/methane/`` ask only for figures that they have.
+
+A page names its figures in the JSON of an ``{anywidget}`` block, and the docs build
+does not look inside it, so a wrong name would leave an empty box on the site.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+
+pytestmark = pytest.mark.docs
+
+METHANE = Path(__file__).resolve().parents[1] / "docs/methane"
+# the pages `ftm_<name>.md`, each with its module `figures/<name>.mjs`, made in geobench
+TUTORIALS = (
+    "light_path",
+    "one_slab",
+    "where_it_bends",
+)
+WIDGET = re.compile(
+    r"^:::\{anywidget\} figures/(\w+)\.mjs\n:css: figures/start\.css\n\n(\{.*?\n\})\n:::$",
+    re.MULTILINE | re.DOTALL,
+)
+
+
+def test_every_tutorial_is_listed() -> None:
+    assert {p.stem for p in METHANE.glob("*.md")} == {f"ftm_{n}" for n in TUTORIALS}
+    assert {p.stem for p in METHANE.glob("figures/*.mjs")} == set(TUTORIALS)
+
+
+@pytest.mark.parametrize("name", TUTORIALS)
+def test_a_tutorial_and_its_module_hold_the_same_figures(name: str) -> None:
+    module = (METHANE / "figures" / f"{name}.mjs").read_text(encoding="utf-8")
+    listed = re.search(r"^const FIGURES = \{(.*?)\};$", module, re.MULTILINE)
+    assert listed is not None
+    text = (METHANE / f"ftm_{name}.md").read_text(encoding="utf-8")
+    blocks = WIDGET.findall(text)
+    assert len(blocks) == text.count("{anywidget}")
+    figures = [json.loads(model) for source, model in blocks if source == name]
+    assert len(figures) == len(blocks)
+    assert all(figure["alt"] for figure in figures)
+    assert {f["figure"] for f in figures} == {
+        one.split(":")[0].strip() for one in listed[1].split(",")
+    }
