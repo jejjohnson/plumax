@@ -2,7 +2,7 @@
 title: "7.2 · The shape of a line, and a table of cross-sections"
 subtitle: "Follow the methane · the light through the gas"
 short_title: "7.2 Voigt and tables"
-description: "Speed and collisions together give each line the Voigt shape. We add up 6,525 of them, find out how fine the grid of colours has to be, and store the sum in a table of 16 pressures and 8 temperatures that is 400 times faster and off by 0.025 %."
+description: "Speed and collisions together give each line the Voigt shape. We add up 6,525 of them, find out how fine the grid of colours has to be, and store the sum in a table of 16 pressures and 8 temperatures that is 350 times faster and off by 0.025 %."
 label: "ftm-voigt-tables"
 date: "2026-12-31"
 keywords: ["methane", "Voigt profile", "cross-section", "look-up table", "spectral sampling", "Doppler", "line wings", "HITRAN", "radtrax", "TableOpacity"]
@@ -13,7 +13,7 @@ abbreviations:
 
 +++ {"part": "abstract"}
 
-[7.1](#ftm-lines) gave us the place, the strength and the two widths of every line of methane. Here we make a spectrum of them. Each line gets the Voigt shape, which is what you get when fast molecules also bump into each other. Then we add up thousands of lines, and three practical questions come up. How fine must the grid of colours be? With one sample every 0.2 cm⁻¹, twice as fine as what TROPOMI can tell apart, the methane is off by 9 %. How far out do you follow a line? 25 cm⁻¹, by agreement. And how do you avoid doing this sum again for every pixel of every orbit? You do it once, for 16 pressures and 8 temperatures, and look it up. That's 400 times faster and off by 0.025 %.
+[7.1](#ftm-lines) gave us the place, the strength and the two widths of every line of methane. Here we make a spectrum of them. Each line gets the Voigt shape, which is what you get when fast molecules also bump into each other. Then we add up thousands of lines, and three practical questions come up. How fine must the grid of colours be? With one sample every 0.2 cm⁻¹, twice as fine as what TROPOMI can tell apart, the methane is off by 9 %. How far out do you follow a line? 25 cm⁻¹, by agreement. And how do you avoid doing this sum again for every pixel of every orbit? You do it once, for 16 pressures and 8 temperatures, and look it up. That's 350 times faster and off by 0.025 %.
 
 +++
 
@@ -252,7 +252,7 @@ Orange is one layer of air. Blue is a table for 39 layers.
 
 All these tables see a bit too much absorption. At two colours out of three $k$ is curved like a hanging chain between two knots, and a straight line between two points of a chain lies above it. On the flanks of a line it's often the other way round, but the chains win on average.
 
-And it's fast. The sum for our stretch and 39 layers took 4.3 s, with a shortcut that we describe [below](#ftm-voigt-tables-code), and the table takes 0.010 s. A plain sum of all shapes is slower still.
+And it's fast. The sum for our stretch and 39 layers took 3.4 s, with a shortcut that we describe [below](#ftm-voigt-tables-code), and the table takes 0.010 s. A plain sum of all shapes is slower still.
 
 :::{note} What the table can't do
 Outside its range a table has nothing to say, and `radtrax` uses the value at the edge. Our lowest pressure is 0.01 atm, about 31 km up, and 1.2 % of the air is above that. There the width comes from the speed anyway, so the edge is a good answer.
