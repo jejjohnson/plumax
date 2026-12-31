@@ -26,7 +26,7 @@ If you've worked with sea surface temperature, you've met this before. The radio
 
 ### Running example: a plume over the desert
 
-The sun stands 36° away from straight up, the satellite looks straight down. In the air is what's always there: methane at 1,900 ppb, CO₂ at 425 ppm, and the water of a standard atmosphere. Near the ground we add a plume that would raise the average over the whole height by 190 ppb, so by a tenth. That's a strong plume, a bit more than half of what the best pixel of the leak in [10.2](#ftm-blur-pixels-noise) got. The lines are the real ones, from the HITRAN database [@gordon2022].
+The sun stands 36° away from straight up, the satellite looks straight down. In the air is what's always there: methane at 1,900 ppb, CO₂ at 425 ppm, and the water of a standard atmosphere. Near the ground we add a plume that would raise the average over the whole height by 190 ppb, so by a tenth. That's a strong plume, a bit more than half of what the best pixel of the leak in [10.2](#ftm-blur-pixels-noise) got. The lines are the real ones, from the HITRAN database [@hitran2020].
 
 ::::{figure}
 :label: fig-ftm-spectral-response-windows
@@ -70,7 +70,7 @@ The microphone's list, which key it hears and how well, is the **spectral respon
 (ftm-spectral-response-step-1)=
 ### Step 1: Light, at each colour by itself
 
-At one colour $\lambda$ there's nothing to average. The light gets weaker by the same factor in each layer, which is Beer and Lambert's law ([Chapter 8](#ftm-ch8)):
+At one colour $\lambda$ there's nothing to average. The light gets weaker by the same factor in each layer, which is Beer and Lambert's law ([Chapter 8](#ftm-one-slab)):
 
 $$
 \begin{aligned}

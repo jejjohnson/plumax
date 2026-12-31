@@ -1,4 +1,4 @@
-"""The tutorials in ``docs/methane/`` ask only for figures that their modules have.
+"""The tutorials in ``docs/methane/`` ask only for figures that they have.
 
 A page names its figures in the JSON of an ``{anywidget}`` block, and the docs build
 does not look inside it, so a wrong name would leave an empty box on the site.
@@ -15,35 +15,38 @@ import pytest
 
 pytestmark = pytest.mark.docs
 
-FOLDER = Path(__file__).resolve().parents[1] / "docs/methane"
-# the pages `ftm_<name>.md`, whose modules `figures/<name>.mjs` are written in geobench
+METHANE = Path(__file__).resolve().parents[1] / "docs/methane"
+# the pages `ftm_<name>.md`, each with its module `figures/<name>.mjs`, made in geobench
 TUTORIALS = (
     "blur_pixels_noise",
+    "light_path",
+    "one_slab",
     "spectral_response",
+    "where_it_bends",
     "who_sees_what",
 )
 WIDGET = re.compile(
-    r"\{anywidget\} figures/([\w-]+)\.mjs\n.*?\n\n(\{.*?\n\})\n:::", re.DOTALL
+    r"^:::\{anywidget\} figures/(\w+)\.mjs\n:css: figures/start\.css\n\n(\{.*?\n\})\n:::$",
+    re.MULTILINE | re.DOTALL,
 )
 
 
-def test_every_page_is_listed() -> None:
-    pages = {page.stem.removeprefix("ftm_") for page in FOLDER.glob("ftm_*.md")}
-    assert pages == set(TUTORIALS)
+def test_every_tutorial_is_listed() -> None:
+    assert {p.stem for p in METHANE.glob("*.md")} == {f"ftm_{n}" for n in TUTORIALS}
+    assert {p.stem for p in METHANE.glob("figures/*.mjs")} == set(TUTORIALS)
 
 
 @pytest.mark.parametrize("name", TUTORIALS)
 def test_a_tutorial_and_its_module_hold_the_same_figures(name: str) -> None:
-    module = (FOLDER / "figures" / f"{name}.mjs").read_text(encoding="utf-8")
+    module = (METHANE / "figures" / f"{name}.mjs").read_text(encoding="utf-8")
     listed = re.search(r"^const FIGURES = \{(.*?)\};$", module, re.MULTILINE)
     assert listed is not None
-    text = (FOLDER / f"ftm_{name}.md").read_text(encoding="utf-8")
+    text = (METHANE / f"ftm_{name}.md").read_text(encoding="utf-8")
     blocks = WIDGET.findall(text)
     assert len(blocks) == text.count("{anywidget}")
-    asked = set()
-    for source, model in blocks:
-        assert source == name
-        figure = json.loads(model)
-        assert figure["alt"]
-        asked.add(figure["figure"])
-    assert asked == {one.strip() for one in listed[1].split(",")}
+    figures = [json.loads(model) for source, model in blocks if source == name]
+    assert len(figures) == len(blocks)
+    assert all(figure["alt"] for figure in figures)
+    assert {f["figure"] for f in figures} == {
+        one.split(":")[0].strip() for one in listed[1].split(",")
+    }

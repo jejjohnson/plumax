@@ -105,9 +105,9 @@ L3  ◐ noun                    │   ├── ★ 7.1 Lines from HITRAN: stren
 L3  ◐ noun         structure  │   ├── ★ 7.2 Voigt profiles and cross-section tables  [column of air]
 L3  ○ adverb                  │   └──   7.3 Line by line and the continuum, differentiable  ⚒  [column of air]
 L2    noun                    ├── 8 Beer–Lambert
-L3  ○ noun         primitive  │   ├── ★ 8.1 One slab of gas: transmittance and optical depth  [column of air]
-L3  ○ adverb       setup      │   ├── ★ 8.2 Linear, Taylor or exact: where the line bends  [compressor station]
-L3  ○ noun         structure  │   └── ★ 8.3 The light path: Sun, ground, sensor, air mass  [desert scene]
+L3  ✓ noun         primitive  │   ├── ★ 8.1 One slab of gas: transmittance and optical depth  [column of air]
+L3  ✓ adverb       setup      │   ├── ★ 8.2 Linear, Taylor or exact: where the line bends  [compressor station]
+L3  ✓ noun         structure  │   └── ★ 8.3 The light path: Sun, ground, sensor, air mass  [desert scene]
 L2    noun                    ├── 9 The full radiative-transfer model
 L3  ◐ noun         setup      │   ├── ★ 9.1 An atmosphere in layers: pressure, heat, opacity  [column of air]
 L3  ○ noun         model      │   ├── ★ 9.2 Sun, surface, layers, sensor: radiance end to end  [desert scene]
@@ -732,15 +732,15 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Under the hood.** `radtrax.slab` has the three versions, `forward_nonlinear`, `forward_taylor` and `forward_maclaurin`, and `build_nb_lut` stores the exact one in a table. `ViewingGeometry` holds the angles.
 
-**Derivations.** plumax: [the radiative-transfer stack](../design/04_rtm_stack.md).
+**Derivations.** GeoStack: [Beer–Lambert](https://jejjohnson.github.io/geostack/beer-lambert/) and [the column retrieval](https://jejjohnson.github.io/geostack/column-retrieval/). plumax: [the radiative-transfer stack](../design/04_rtm_stack.md).
 
-**Where it breaks.** In a band 8 nm wide the straight line reads a plume of 10,000 ppm·m 12% too low, and one of 30,000 ppm·m 26% too low. Forget the 1.9 ppm of methane that was in the air all along and you get the opposite error. The strongest lines are already dark, so the model without them predicts a signal 1.9 times too large.
+**Where it breaks.** In a band 8.5 nm wide the straight line reads a plume of 10,000 ppm·m 16% too low, and one of 30,000 ppm·m 35% too low. Forget the 1.9 ppm of methane that was in the air all along and you get the opposite error. The strongest lines are already dark, so the model without them predicts a signal 1.5 to 2 times too large.
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 8.1 ★ | One slab of gas: transmittance and optical depth | noun | `radtrax.slab.forward_nonlinear` (primitive) | column of air | optical depth, transmittance, absorption that saturates | new |
-| 8.2 ★ | Linear, Taylor or exact: where the line bends | adverb | `radtrax.slab.build_nb_lut` (setup) | compressor station | three forward models, strong plumes, a look-up table | new |
-| 8.3 ★ | The light path: Sun, ground, sensor, air mass | noun | `radtrax.atmosphere.ViewingGeometry` (structure) | desert scene | two-way path, air-mass factor, the gas already there | new |
+| 8.1 ★ | One slab of gas: transmittance and optical depth | noun | `radtrax.slab.forward_nonlinear` (primitive) | column of air | optical depth, transmittance, absorption that saturates | [written](#ftm-one-slab) |
+| 8.2 ★ | Linear, Taylor or exact: where the line bends | adverb | `radtrax.slab.build_nb_lut` (setup) | compressor station | three forward models, strong plumes, a look-up table | [written](#ftm-where-it-bends) |
+| 8.3 ★ | The light path: Sun, ground, sensor, air mass | noun | `radtrax.atmosphere.ViewingGeometry` (structure) | desert scene | two-way path, air-mass factor, the gas already there | [written](#ftm-light-path) |
 
 (ftm-ch9)=
 ### 9 · The full radiative-transfer model
