@@ -230,7 +230,7 @@ Tanager-1 has a detector element for each of the 607 columns of our scene, and e
 
 We tried it, with low rank, learning on one half of the rows and testing on the other. A filter of its own for each column has a noise of 234 ppm·m. That's much better than 281. But then we took *one* filter for all columns, and only let each column have its own **average**. It has 219.
 
-So the 607 averages bring the whole gain, and the 607 covariances cost more than they bring. An average needs few pixels, and a covariance needs many. **Try the cheap thing first.** On another day or another instrument the answer may differ, and [chapter 13](#ftm-ch13) goes on from here.
+So the 607 averages bring the whole gain, and the 607 covariances cost more than they bring. An average needs few pixels, and a covariance needs many. **Try the cheap thing first.** On another day or another instrument the answer may differ, and [13.3](#ftm-local-windows) asks again over fields.
 
 (ftm-covariance-code)=
 ## The code
@@ -291,10 +291,10 @@ print(f"Reed, Mallett and Brennan expect {np.sqrt((N + 1) / (N + 2 - B)):.2f} fo
 | We assumed | Fails when | What you see | Then |
 |---|---|---|---|
 | pixels are independent | neighbours look alike | fewer pixels count than you have | draw them from all over the scene |
-| the pixels are clean | a plume is among them | the filter cancels part of the gas | mask it, or go twice, [chapter 13](#ftm-ch13) |
+| the pixels are clean | a plume is among them | the filter cancels part of the gas | mask it, or go twice, [13.4](#ftm-two-passes) |
 | you know the instrument's noise | it isn't published | a floor that's too low or too high | estimate it from the scene, or use the leftover eigenvalues |
 | the noise is the same in all channels | cold, dark channels at the edge | a floor that's wrong for some | a diagonal in place of $\lambda_0\mathbf{I}$ |
-| one covariance fits all ground | mixed scenes | roofs and roads in the map | clusters, [chapter 13](#ftm-ch13) |
+| one covariance fits all ground | mixed scenes | roofs and roads in the map | clusters, [13.1](#ftm-clusters) |
 
 If you remember one thing: **the filter listens at the quiet end, so repair the quiet end.**
 

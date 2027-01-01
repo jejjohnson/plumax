@@ -302,7 +302,7 @@ for z, least in ((3, 1), (4, 1), (3, 5)):
 
 If you remember one thing: **a detection limit is a point on a curve. It needs a chance, a wind, and a number of false alarms.**
 
-That was one ground for the whole scene. [Chapter 13](#ftm-ch13) gives each piece of ground its own.
+That was one ground for the whole scene. [13.1](#ftm-clusters) gives each kind of ground its own.
 
 (ftm-smallest-plume-words)=
 ## Words and symbols

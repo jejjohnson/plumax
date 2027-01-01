@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 12 are written, and their numbers come from the lines of methane in HITRAN. Those of chapter 12 also come from a real desert, seen by Tanager-1.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 13 are written, and their numbers come from the lines of methane in HITRAN. Those of chapters 12 and 13 also come from real scenes that Tanager-1 saw: deserts, a city and farmland.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -129,14 +129,14 @@ L3  ✓ noun         primitive  │   ├── ★ 12.2 The target: unit absorp
 L3  ✓ noun         setup      │   ├── ★ 12.3 The covariance: shrinkage and low rank  [desert scene]
 L3  ✓ noun         primitive  │   └── ★ 12.4 Noise, threshold, and the smallest plume you can see  [desert scene]
 L2    adjective               ├── 13 Advanced matched filters
-L3  ◐ adjective    setup      │   ├── ★ 13.1 Clusters: a Gaussian mixture of backgrounds  [city scene]
-L3  ○ noun         primitive  │   ├── ★ 13.2 How many clusters? Size, shrinkage, soft or hard  [city scene]
-L3  ◐ adjective    setup      │   ├──   13.3 Local windows, and one filter per detector column  ⚒  [farmland scene]
-L3  ○ adverb                  │   ├──   13.4 The plume in its own background: two passes  ⚒  [compressor station]
-L3  ○ adjective               │   ├──   13.5 Sparse, positive and albedo-corrected  ⚒  [desert scene]
-L3  ○ adjective               │   ├──   13.6 Heavy tails: log-normal, Student-t, ACE  ⚒  [city scene]
-L3  ○ noun                    │   ├──   13.7 Several gases at once  ⚒  [flare]
-L3  ○ adverb       setup      │   └──   13.8 One background from many scenes, streamed  [desert scene]
+L3  ✓ adjective    setup      │   ├── ★ 13.1 Clusters: a Gaussian mixture of backgrounds  [city scene]
+L3  ✓ noun         primitive  │   ├── ★ 13.2 How many clusters? Size, shrinkage, soft or hard  [city scene]
+L3  ✓ adjective    setup      │   ├──   13.3 Local windows, and one filter per detector column  ⚒  [farmland scene]
+L3  ✓ adverb                  │   ├──   13.4 The plume in its own background: two passes  ⚒  [compressor station]
+L3  ✓ adjective               │   ├──   13.5 Sparse, positive and albedo-corrected  ⚒  [desert scene]
+L3  ✓ adjective               │   ├──   13.6 Heavy tails: log-normal, Student-t, ACE  ⚒  [city scene]
+L3  ✓ noun                    │   ├──   13.7 Several gases at once  ⚒  [flare]
+L3  ✓ adverb       setup      │   └──   13.8 One background from many scenes, streamed  [desert scene]
 L2    noun                    ├── 14 The background
 L3  ○ noun                    │   ├── ★ 14.1 What would we see without the plume? Four answers  [farmland scene]
 L3  ○ adverb                  │   ├── ★ 14.2 Predict it from the other bands: PCA, kernels, GP  ⚒  [farmland scene]
@@ -948,18 +948,18 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Derivations.** radtrax: [clutter beyond the Gaussian](https://jejjohnson.github.io/radtrax/clutter-models/), [the matched filter](https://jejjohnson.github.io/radtrax/matched-filter/) and [four covariances side by side](https://jejjohnson.github.io/radtrax/mf-covariance-flavours/).
 
-**Where it breaks.** Put a plume of 45 pixels into a cluster, with 100 bands. In a cluster of 10,000 pixels all of the gas comes back. In a cluster of 300 you get 56% of it, and in a cluster of 150 only 26%. The filter has learned that this kind of ground simply looks like methane.
+**Where it breaks.** Put a plume of 45 pixels into a cluster of a real city, with 57 channels. In a cluster of 10,000 pixels all of the gas comes back. In a cluster of 300 you get 69% of it, and in a cluster of 150 only 43%. The filter has learned that this kind of ground simply looks like methane.
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 13.1 ★ | Clusters: a Gaussian mixture of backgrounds | adjective | `radtrax.retrieval.matched_filter.gmm_cluster_background` (setup) | city scene | one background per surface, mixtures | rework, [radtrax, covariances](https://jejjohnson.github.io/radtrax/mf-covariance-flavours/) |
-| 13.2 ★ | How many clusters? Size, shrinkage, soft or hard | noun | `radtrax.retrieval.matched_filter.apply_cluster_mf` (primitive) | city scene | small clusters, choosing the number, shared strength | new |
-| 13.3 | Local windows, and one filter per detector column | adjective | `radtrax.retrieval.matched_filter.adaptive_window_background` (setup) | farmland scene | moving statistics, stripes, grouping by any map | rework, [radtrax, covariances](https://jejjohnson.github.io/radtrax/mf-covariance-flavours/) ⚒ |
-| 13.4 | The plume in its own background: two passes | adverb | — | compressor station | contamination, masking, estimating again | new ⚒ |
-| 13.5 | Sparse, positive and albedo-corrected | adjective | — | desert scene | few pixels hold gas, bright and dark ground | new ⚒ |
-| 13.6 | Heavy tails: log-normal, Student-t, ACE | adjective | — | city scene | outliers, log scale, angle in place of size | new ⚒ |
-| 13.7 | Several gases at once | noun | — | flare | CO₂, water vapour and methane fitted together | new ⚒ |
-| 13.8 | One background from many scenes, streamed | adverb | `radtrax.retrieval.matched_filter.streaming_background` (setup) | desert scene | running mean and covariance, archives that don't fit in memory | new |
+| 13.1 ★ | Clusters: a Gaussian mixture of backgrounds | adjective | `radtrax.retrieval.matched_filter.gmm_cluster_background` (setup) | city scene | one background per surface, mixtures | [written](#ftm-clusters) |
+| 13.2 ★ | How many clusters? Size, shrinkage, soft or hard | noun | `radtrax.retrieval.matched_filter.apply_cluster_mf` (primitive) | city scene | small clusters, choosing the number, shared strength | [written](#ftm-how-many-clusters) |
+| 13.3 | Local windows, and one filter per detector column | adjective | `radtrax.retrieval.matched_filter.adaptive_window_background` (setup) | farmland scene | moving statistics, stripes, grouping by any map | [written](#ftm-local-windows) ⚒ |
+| 13.4 | The plume in its own background: two passes | adverb | — | compressor station | contamination, masking, estimating again | [written](#ftm-two-passes) ⚒ |
+| 13.5 | Sparse, positive and albedo-corrected | adjective | — | desert scene | few pixels hold gas, bright and dark ground | [written](#ftm-sparse) ⚒ |
+| 13.6 | Heavy tails: log-normal, Student-t, ACE | adjective | — | city scene | outliers, log scale, angle in place of size | [written](#ftm-heavy-tails) ⚒ |
+| 13.7 | Several gases at once | noun | — | flare | CO₂, water vapour and methane fitted together | [written](#ftm-several-gases) ⚒ |
+| 13.8 | One background from many scenes, streamed | adverb | `radtrax.retrieval.matched_filter.streaming_background` (setup) | desert scene | running mean and covariance, archives that don't fit in memory | [written](#ftm-many-scenes) |
 
 (ftm-ch14)=
 ### 14 · The background

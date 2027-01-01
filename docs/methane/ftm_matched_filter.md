@@ -327,8 +327,8 @@ print("the plume, put in and read:", gas[30, 20:60:13].round(), score[28:32, 20:
 | gas adds to the light | always, a little: it takes a *share* | bright ground reads too much gas | the logarithm, in [12.2](#ftm-target) |
 | the plume is weak | above some thousand ppm·m | strong plumes read too small | a target for strong gas, in [12.2](#ftm-target) |
 | we know $\boldsymbol{\Sigma}$ | it's learned from few pixels | noise that nobody expected | [12.3](#ftm-covariance) |
-| the pixels behind $\boldsymbol{\Sigma}$ are clean | the plume is large | the filter learns to cancel the gas | leave the plume out, [chapter 13](#ftm-ch13) |
-| one ground for the whole scene | cities, coasts, fields | streets and roofs in the map | several grounds, [chapter 13](#ftm-ch13) |
+| the pixels behind $\boldsymbol{\Sigma}$ are clean | the plume is large | the filter learns to cancel the gas | leave the plume out, [13.4](#ftm-two-passes) |
+| one ground for the whole scene | cities, coasts, fields | streets and roofs in the map | several grounds, [13.1](#ftm-clusters) |
 | nothing else has this shape | some soils, roofs and paints do | a "plume" that never moves | look at the image, [12.4](#ftm-smallest-plume) |
 
 If you remember one thing: **look where methane speaks and the ground is silent.**
