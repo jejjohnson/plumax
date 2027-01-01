@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 21 and 24 are written, and their numbers come from the lines of methane in HITRAN. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 24 are written. The numbers of chapters 7 to 21 and 24 come from the lines of methane in HITRAN, and those of 22 and 23 from real pictures of oil fields. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -211,9 +211,9 @@ L3  ✓ verb         model      │   ├──   22.5 Outlines: segment the pad
 L3  ✓ noun                    │   ├──   22.6 Beyond colour: radar, heat and night lights  [flare]
 L3  ✓ adjective               │   └──   22.7 A new country: transfer, and an honest split by region  [gas field]
 L2    noun                    └── 23 From detections to a map
-L3  ○ verb                        ├── ★ 23.1 One site seen many times: merge, match, deduplicate  [gas field]
-L3  ○ adjective                   ├── ★ 23.2 How complete is it? Missed sites, calibrated scores  [gas field]
-L3  ○ noun                        └──   23.3 New since last year: changes on the ground  [gas field]
+L3  ✓ verb                        ├── ★ 23.1 One site seen many times: merge, match, deduplicate  [gas field]
+L3  ✓ adjective                   ├── ★ 23.2 How complete is it? Missed sites, calibrated scores  [gas field]
+L3  ✓ noun                        └──   23.3 New since last year: changes on the ground  [gas field]
 
                               VIII · Who did it? (7)
 L2    verb                    └── 24 Attribution
@@ -1401,7 +1401,7 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **ELI5.** Five friends count the trees in a park, each on their own. Some trees are counted five times, some never, and one friend counted a lamp post. To get one good list you have to decide when two sightings are the same tree, cross out the lamp post, and guess how many trees nobody saw.
 
-**What it is.** A detector gives thousands of scored boxes, and what the next part needs is a list of places. The first notebook merges what belongs together, across dates, satellites and public maps, and gives every site one row and one name. The second asks how complete the list is, which can be worked out by comparing two lists that were made separately. The third compares two years and finds new pads and abandoned ones, which often leak the most.
+**What it is.** A detector gives thousands of scored boxes, and what the next part needs is a list of places. The first notebook merges what belongs together, across dates, satellites and public maps, and gives every site one row and one name. The second asks how complete the list is, which can be worked out by comparing two lists that were made separately. The third compares two years and finds new pads and cleared ones.
 
 **The essence.** A map is useful when it also says what it might be missing.
 
@@ -1428,9 +1428,9 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 23.1 ★ | One site seen many times: merge, match, deduplicate | verb | — | gas field | radius, names, one row per site | new |
-| 23.2 ★ | How complete is it? Missed sites, calibrated scores | adjective | — | gas field | base rates, precision, recall, capture twice | new |
-| 23.3 | New since last year: changes on the ground | noun | — | gas field | change between dates, new pads, abandoned ones | new |
+| 23.1 ★ | One site seen many times: merge, match, deduplicate | verb | — | gas field | radius, names, one row per site | [written](#ftm-one-site) |
+| 23.2 ★ | How complete is it? Missed sites, calibrated scores | adjective | — | gas field | base rates, precision, recall, capture twice | [written](#ftm-how-complete) |
+| 23.3 | New since last year: changes on the ground | noun | — | gas field | change between dates, new pads, abandoned ones | [written](#ftm-since-last-year) |
 
 (ftm-part-8)=
 ## Part VIII · Who did it?

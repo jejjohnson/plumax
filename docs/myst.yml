@@ -310,6 +310,14 @@ project:
                   title: "22.6 Radar, heat and night lights"
                 - file: methane/ftm_new_country.md
                   title: "22.7 A new country"
+            - title: "23 · From detections to a map"
+              children:
+                - file: methane/ftm_one_site.md
+                  title: "23.1 One site seen many times"
+                - file: methane/ftm_how_complete.md
+                  title: "23.2 How complete is it?"
+                - file: methane/ftm_since_last_year.md
+                  title: "23.3 New since last year"
         - title: VIII · Who did it?
           children:
             - title: "24 · Attribution"
