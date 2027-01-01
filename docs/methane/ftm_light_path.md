@@ -350,4 +350,4 @@ That's one slab. In [chapter 9](#ftm-ch9) we cut the air into layers, because th
 - **Mask**: the pixels that you count as plume.
 :::
 
-How a column comes out of a measured spectrum is in the [derivation of the column retrieval](https://jejjohnson.github.io/geostack/column-retrieval/). The lines are from HITRAN [@hitran2020]. The fits and the drawing code are in GeoBench, in [`reports/ftm-beer-lambert/`](https://github.com/jejjohnson/geobench/tree/main/reports/ftm-beer-lambert).
+How a column comes out of a measured spectrum is in the [derivation of the column retrieval](https://jejjohnson.github.io/geostack/column-retrieval/). The lines are from HITRAN [@hitran2024]. The fits and the drawing code are in GeoBench, in [`reports/ftm-beer-lambert/`](https://github.com/jejjohnson/geobench/tree/main/reports/ftm-beer-lambert).

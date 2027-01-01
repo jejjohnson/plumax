@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 8 and 10 are written, and their numbers come from the lines of methane in HITRAN.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 16 are written, and their numbers come from the lines of methane in HITRAN. Those of chapters 12 to 16 also come from real scenes that Tanager-1 saw: deserts, cities and farmland.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -66,7 +66,7 @@ The name in brackets is the [system](#ftm-systems) the notebook runs on.
 The columns on the left are the level, the status, the role and the rung of what you call: ✓ a notebook covers it today, ◐ part of it exists, ○ it is still to be written.
 
 ```text
-L1    sentence                Follow the methane (176)   ★ core path (91)   ⚒ needs new code (33)
+L1    sentence                Follow the methane (176)   ★ core path (91)   ⚒ needs new code (32)
 
                               I · The whole chain (2)
 L1    sentence                └── 1 One leak, once through
@@ -101,19 +101,19 @@ L3  ○ adverb                      └──   6.5 Learn the transport: an emul
 
                               III · The light through the gas (14)
 L2    noun                    ├── 7 Spectroscopy
-L3  ◐ noun                    │   ├── ★ 7.1 Lines from HITRAN: strength, width, pressure  [column of air]
-L3  ◐ noun         structure  │   ├── ★ 7.2 Voigt profiles and cross-section tables  [column of air]
-L3  ○ adverb                  │   └──   7.3 Line by line and the continuum, differentiable  ⚒  [column of air]
+L3  ✓ noun                    │   ├── ★ 7.1 Lines from HITRAN: strength, width, pressure  [column of air]
+L3  ✓ noun         structure  │   ├── ★ 7.2 Voigt profiles and cross-section tables  [column of air]
+L3  ✓ adverb                  │   └──   7.3 Line by line and the continuum, differentiable  [column of air]
 L2    noun                    ├── 8 Beer–Lambert
 L3  ✓ noun         primitive  │   ├── ★ 8.1 One slab of gas: transmittance and optical depth  [column of air]
 L3  ✓ adverb       setup      │   ├── ★ 8.2 Linear, Taylor or exact: where the line bends  [compressor station]
 L3  ✓ noun         structure  │   └── ★ 8.3 The light path: Sun, ground, sensor, air mass  [desert scene]
 L2    noun                    ├── 9 The full radiative-transfer model
-L3  ◐ noun         setup      │   ├── ★ 9.1 An atmosphere in layers: pressure, heat, opacity  [column of air]
-L3  ○ noun         model      │   ├── ★ 9.2 Sun, surface, layers, sensor: radiance end to end  [desert scene]
-L3  ◐ adjective    model      │   ├──   9.3 Layers against the slab: the error you accept  [desert scene]
-L3  ○ noun                    │   ├──   9.4 Scattering: Rayleigh, aerosol, two-stream  ⚒  [city scene]
-L3  ○ verb                    │   └──   9.5 Jacobians, and an emulator of the whole model  ⚒  [desert scene]
+L3  ✓ noun         setup      │   ├── ★ 9.1 An atmosphere in layers: pressure, heat, opacity  [column of air]
+L3  ✓ noun         model      │   ├── ★ 9.2 Sun, surface, layers, sensor: radiance end to end  [desert scene]
+L3  ✓ adjective    model      │   ├──   9.3 Layers against the slab: the error you accept  [desert scene]
+L3  ✓ noun                    │   ├──   9.4 Scattering: Rayleigh, aerosol, two-stream  ⚒  [city scene]
+L3  ✓ verb                    │   └──   9.5 Jacobians, and an emulator of the whole model  ⚒  [desert scene]
 L2    noun                    └── 10 The instrument
 L3  ✓ noun         structure      ├── ★ 10.1 Spectral response: from a spectrum to bands  [desert scene]
 L3  ✓ noun         structure      ├──   10.2 Blur, pixels and noise  [desert scene]
@@ -121,38 +121,38 @@ L3  ✓ adjective                   └── ★ 10.3 Who sees what: point, are
 
                               IV · Find the gas (27)
 L2    verb                    ├── 11 Band ratios
-L3  ○ verb         primitive  │   ├── ★ 11.1 One pass, two bands: MBSP, SBMP and MBMP  [desert scene]
-L3  ○ noun         primitive  │   └──   11.2 Reference day, scale factor, and what fools them  [farmland scene]
+L3  ✓ verb         primitive  │   ├── ★ 11.1 One pass, two bands: MBSP, SBMP and MBMP  [desert scene]
+L3  ✓ noun         primitive  │   └──   11.2 Reference day, scale factor, and what fools them  [farmland scene]
 L2    verb                    ├── 12 The matched filter
-L3  ◐ verb         primitive  │   ├── ★ 12.1 Derive it: whitening, target, best linear score  [desert scene]
-L3  ○ noun         primitive  │   ├── ★ 12.2 The target: unit absorption, linear or finite plume  [desert scene]
-L3  ◐ noun         setup      │   ├── ★ 12.3 The covariance: shrinkage and low rank  [desert scene]
-L3  ○ noun         primitive  │   └── ★ 12.4 Noise, threshold, and the smallest plume you can see  [desert scene]
+L3  ✓ verb         primitive  │   ├── ★ 12.1 Derive it: whitening, target, best linear score  [desert scene]
+L3  ✓ noun         primitive  │   ├── ★ 12.2 The target: unit absorption, linear or finite plume  [desert scene]
+L3  ✓ noun         setup      │   ├── ★ 12.3 The covariance: shrinkage and low rank  [desert scene]
+L3  ✓ noun         primitive  │   └── ★ 12.4 Noise, threshold, and the smallest plume you can see  [desert scene]
 L2    adjective               ├── 13 Advanced matched filters
-L3  ◐ adjective    setup      │   ├── ★ 13.1 Clusters: a Gaussian mixture of backgrounds  [city scene]
-L3  ○ noun         primitive  │   ├── ★ 13.2 How many clusters? Size, shrinkage, soft or hard  [city scene]
-L3  ◐ adjective    setup      │   ├──   13.3 Local windows, and one filter per detector column  ⚒  [farmland scene]
-L3  ○ adverb                  │   ├──   13.4 The plume in its own background: two passes  ⚒  [compressor station]
-L3  ○ adjective               │   ├──   13.5 Sparse, positive and albedo-corrected  ⚒  [desert scene]
-L3  ○ adjective               │   ├──   13.6 Heavy tails: log-normal, Student-t, ACE  ⚒  [city scene]
-L3  ○ noun                    │   ├──   13.7 Several gases at once  ⚒  [flare]
-L3  ○ adverb       setup      │   └──   13.8 One background from many scenes, streamed  [desert scene]
+L3  ✓ adjective    setup      │   ├── ★ 13.1 Clusters: a Gaussian mixture of backgrounds  [city scene]
+L3  ✓ noun         primitive  │   ├── ★ 13.2 How many clusters? Size, shrinkage, soft or hard  [city scene]
+L3  ✓ adjective    setup      │   ├──   13.3 Local windows, and one filter per detector column  ⚒  [farmland scene]
+L3  ✓ adverb                  │   ├──   13.4 The plume in its own background: two passes  ⚒  [compressor station]
+L3  ✓ adjective               │   ├──   13.5 Sparse, positive and albedo-corrected  ⚒  [desert scene]
+L3  ✓ adjective               │   ├──   13.6 Heavy tails: log-normal, Student-t, ACE  ⚒  [city scene]
+L3  ✓ noun                    │   ├──   13.7 Several gases at once  ⚒  [flare]
+L3  ✓ adverb       setup      │   └──   13.8 One background from many scenes, streamed  [desert scene]
 L2    noun                    ├── 14 The background
-L3  ○ noun                    │   ├── ★ 14.1 What would we see without the plume? Four answers  [farmland scene]
-L3  ○ adverb                  │   ├── ★ 14.2 Predict it from the other bands: PCA, kernels, GP  ⚒  [farmland scene]
-L3  ○ adverb       model      │   ├── ★ 14.3 Simulate it: surfaces through the full light model  [city scene]
-L3  ○ adverb                  │   ├── ★ 14.4 Learn it: an autoencoder and a flow  [farmland scene]
-L3  ○ adverb                  │   ├──   14.5 Simulate, then learn: pretrain and fine-tune  [city scene]
-L3  ○ adjective               │   └──   14.6 Carry the background's error into the gas  [farmland scene]
+L3  ✓ noun                    │   ├── ★ 14.1 What would we see without the plume? Four answers  [farmland scene]
+L3  ✓ adverb                  │   ├── ★ 14.2 Predict it from the other bands: PCA, kernels, GP  ⚒  [farmland scene]
+L3  ✓ adverb       model      │   ├── ★ 14.3 Simulate it: surfaces through the full light model  [city scene]
+L3  ✓ adverb                  │   ├── ★ 14.4 Learn it: an autoencoder and a flow  [farmland scene]
+L3  ✓ adverb                  │   ├──   14.5 Simulate, then learn: pretrain and fine-tune  [city scene]
+L3  ✓ adjective               │   └──   14.6 Carry the background's error into the gas  [farmland scene]
 L2    verb                    ├── 15 The full retrieval
-L3  ○ verb         algorithm  │   ├── ★ 15.1 Optimal estimation: prior, Jacobian, posterior  [column of air]
-L3  ○ adjective    primitive  │   ├──   15.2 The matched filter as its flat-prior limit  [desert scene]
-L3  ○ noun                    │   └──   15.3 Methane, water and surface, fitted together  ⚒  [farmland scene]
+L3  ✓ verb         algorithm  │   ├── ★ 15.1 Optimal estimation: prior, Jacobian, posterior  [column of air]
+L3  ✓ adjective    primitive  │   ├──   15.2 The matched filter as its flat-prior limit  [desert scene]
+L3  ✓ noun                    │   └──   15.3 Methane, water and surface, fitted together  ⚒  [farmland scene]
 L2    adverb                  └── 16 Learned detectors
-L3  ○ verb         primitive      ├── ★ 16.1 Implant a plume, and see if you find it  [desert scene]
-L3  ○ verb         model          ├── ★ 16.2 Train a U-Net on simulated plumes in real scenes  [desert scene]
-L3  ○ noun                        ├──   16.3 Simulated or real labels: mixing and domain shift  [city scene]
-L3  ○ verb                        └──   16.4 Matched filter or network? Score them fairly  [city scene]
+L3  ✓ verb         primitive      ├── ★ 16.1 Implant a plume, and see if you find it  [desert scene]
+L3  ✓ verb         model          ├── ★ 16.2 Train a U-Net on simulated plumes in real scenes  [desert scene]
+L3  ✓ noun                        ├──   16.3 Simulated or real labels: mixing and domain shift  [city scene]
+L3  ✓ verb                        └──   16.4 Matched filter or network? Score them fairly  [city scene]
 
                               V · Draw the plume, then doubt it (24)
 L2    verb                    ├── 17 Plume segmentation
@@ -671,7 +671,7 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Level 2 · noun.** The gas, as lines in a spectrum.
 
-**ELI5.** A wine glass rings at one note, and if you sing that note it shakes. A methane molecule is a tiny glass with thousands of notes, and light at one of them disappears into it. High up, where the air is thin, each note is very sharp. Near the ground the molecules keep bumping into each other and the notes are smeared, but the same amount of light is lost.
+**ELI5.** A wine glass rings at one note, and if you sing that note it shakes. A methane molecule is a tiny glass with thousands of notes, and light at one of them disappears into it. High up, where the air is thin, each note is very sharp. Near the ground the molecules keep bumping into each other and the notes are smeared: each one is weaker in its middle and reaches further to the sides.
 
 **What it is.** The first notebook reads the list of methane's notes, which people have measured for decades, and shows what heat and pressure do to them. The second gives every note its shape, adds thousands of them up, and stores the sum in a table, because nobody wants to do that twice. The third writes the same sum in JAX, so that a gradient can go all the way back to the list, and adds the weak absorption of water vapour between the lines.
 
@@ -696,13 +696,13 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Derivations.** radtrax: [the cross-section tables](https://jejjohnson.github.io/radtrax/hitran-tables/).
 
-**Where it breaks.** In our synthetic spectrum the tallest line is 8.9 times taller at 0.03 atm than at 1 atm, and its area is the same. Such sharp lines are easy to miss. Sample the spectrum once per cm⁻¹, and the light that is lost comes out anywhere between 0.4% and 2.2%, depending on where the grid starts. The answer is 1.2%.
+**Where it breaks.** The strongest line near 2317 nm is 19 times taller at 30 km than near the ground. Such sharp lines are easy to miss. Sample the spectrum once every 0.2 cm⁻¹, finer than TROPOMI can see, and the light that is lost comes out anywhere between 21.7% and 25.8%, depending on where the grid starts. The answer is 23.9%. The list has errors too: within HITRAN's own error bars it moves the methane by 2.7%.
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 7.1 ★ | Lines from HITRAN: strength, width, pressure | noun | — | column of air | line lists, intensity, broadening, temperature | rework, [radtrax, methane table](https://jejjohnson.github.io/radtrax/hitran-ch4-table/) |
-| 7.2 ★ | Voigt profiles and cross-section tables | noun | `radtrax.spectroscopy.TableOpacity` (structure) | column of air | Doppler and pressure widths, spectral sampling, tables in pressure and temperature | rework, [radtrax, methane table](https://jejjohnson.github.io/radtrax/hitran-ch4-table/), [radtrax, several gases](https://jejjohnson.github.io/radtrax/hitran-multigas-tables/) |
-| 7.3 | Line by line and the continuum, differentiable | adverb | — | column of air | gradients in line parameters, water vapour between the lines | new ⚒ |
+| 7.1 ★ | Lines from HITRAN: strength, width, pressure | noun | — | column of air | line lists, intensity, broadening, temperature | [written](#ftm-lines) |
+| 7.2 ★ | Voigt profiles and cross-section tables | noun | `radtrax.spectroscopy.TableOpacity` (structure) | column of air | Doppler and pressure widths, spectral sampling, tables in pressure and temperature | [written](#ftm-voigt-tables) |
+| 7.3 | Line by line and the continuum, differentiable | adverb | — | column of air | gradients in line parameters, water vapour between the lines | [written](#ftm-line-by-line) |
 
 (ftm-ch8)=
 ### 8 · Beer–Lambert
@@ -772,15 +772,15 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Derivations.** plumax: [the radiative-transfer stack](../design/04_rtm_stack.md). radtrax: [layers against one slab](https://jejjohnson.github.io/radtrax/v0-layers-vs-slab/).
 
-**Where it breaks.** Squeeze all the methane of the atmosphere into one slab at the pressure of the ground. In a band near 2.3 µm it takes 4.5% of the light, and the same gas in its layers takes 3.9%. That is 14% too much shadow, before any plume has been added.
+**Where it breaks.** Squeeze all the methane of the atmosphere into one slab at the pressure of the ground. In a band near 2.3 µm it takes 12.5% of the light, and the same gas in its layers takes 12.0%. In band 12 of Sentinel-2 the slab throws 13% too much shadow, before any plume has been added.
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 9.1 ★ | An atmosphere in layers: pressure, heat, opacity | noun | `radtrax.atmosphere.afgl_us_standard` (setup) | column of air | standard atmosphere, layers, optical depth level by level | rework, [radtrax, layers against slab](https://jejjohnson.github.io/radtrax/v0-layers-vs-slab/) |
-| 9.2 ★ | Sun, surface, layers, sensor: radiance end to end | noun | `radtrax.ForwardModel` (model) | desert scene | solar spectrum, reflectance, solver, instrument | new |
-| 9.3 | Layers against the slab: the error you accept | adjective | `radtrax.ForwardModel` (model) | desert scene | surface-only pressure, error by band | rework, [radtrax, layers against slab](https://jejjohnson.github.io/radtrax/v0-layers-vs-slab/) |
-| 9.4 | Scattering: Rayleigh, aerosol, two-stream | noun | — | city scene | light that takes another path, haze that hides or fakes gas | new ⚒ |
-| 9.5 | Jacobians, and an emulator of the whole model | verb | — | desert scene | sensitivities by layer, a fast copy, checks on its slopes | new ⚒ |
+| 9.1 ★ | An atmosphere in layers: pressure, heat, opacity | noun | `radtrax.atmosphere.afgl_us_standard` (setup) | column of air | standard atmosphere, layers, optical depth level by level | [written](#ftm-layers) |
+| 9.2 ★ | Sun, surface, layers, sensor: radiance end to end | noun | `radtrax.ForwardModel` (model) | desert scene | solar spectrum, reflectance, solver, instrument | [written](#ftm-sun-to-sensor) |
+| 9.3 | Layers against the slab: the error you accept | adjective | `radtrax.ForwardModel` (model) | desert scene | surface-only pressure, error by band | [written](#ftm-slab-or-layers) |
+| 9.4 | Scattering: Rayleigh, aerosol, two-stream | noun | — | city scene | light that takes another path, haze that hides or fakes gas | [written](#ftm-haze) ⚒ |
+| 9.5 | Jacobians, and an emulator of the whole model | verb | — | desert scene | sensitivities by layer, a fast copy, checks on its slopes | [written](#ftm-slopes) ⚒ |
 
 (ftm-ch10)=
 ### 10 · The instrument
@@ -866,12 +866,12 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Derivations.** plumax: [the radiative-transfer stack](../design/04_rtm_stack.md).
 
-**Where it breaks.** Let a field be 1% brighter in one band than the method expects. In our synthetic band that reads as 3,800 ppm·m of methane. A real leak of 1,000 kg/h in a wind of 3 m s⁻¹, spread over 100 m, has about 1,400.
+**Where it breaks.** Let a field be 1% darker in band 12 than the method expects. Under a high Sun that reads as about 4,000 ppm·m of methane. A real leak of 1,000 kg/h in a wind of 3 m s⁻¹, spread over 100 m, has about 1,400.
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 11.1 ★ | One pass, two bands: MBSP, SBMP and MBMP | verb | `radtrax.retrieval.mbmp.mbmp_signal` (primitive) | desert scene | two bands, two days, both at once | new |
-| 11.2 | Reference day, scale factor, and what fools them | noun | `radtrax.retrieval.mbmp.scale_factor` (primitive) | farmland scene | choice of reference, calibration, surfaces that change | new |
+| 11.1 ★ | One pass, two bands: MBSP, SBMP and MBMP | verb | `radtrax.retrieval.mbmp.mbmp_signal` (primitive) | desert scene | two bands, two days, both at once | [written](#ftm-two-bands) |
+| 11.2 | Reference day, scale factor, and what fools them | noun | `radtrax.retrieval.mbmp.scale_factor` (primitive) | farmland scene | choice of reference, calibration, surfaces that change | [written](#ftm-reference-day) |
 
 (ftm-ch12)=
 ### 12 · The matched filter
@@ -906,14 +906,14 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Derivations.** radtrax: [the matched filter](https://jejjohnson.github.io/radtrax/matched-filter/) and [detecting an absorber](https://jejjohnson.github.io/radtrax/absorptive-detection/).
 
-**Where it breaks.** Take 100 bands and estimate the covariance from 120 pixels. The scores come out 2.4 times noisier than the best filter could make them. Shrinkage brings that down to 1.4, and with 2,000 pixels the plain estimate is within 2% of the best.
+**Where it breaks.** Take 56 channels over a real desert and estimate the covariance from 80 pixels. The scores come out 1.8 times noisier than the best filter could make them, and the filter believes they are twice as good. Shrinkage with the textbook formula makes that 2.3. Ten patterns and a floor bring it down to 1.12, and with 1,000 pixels the plain estimate is within 3% of the best.
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 12.1 ★ | Derive it: whitening, target, best linear score | verb | `radtrax.retrieval.matched_filter.apply_image` (primitive) | desert scene | unmixing the background, unit response, signal to noise | rework, [radtrax, covariances](https://jejjohnson.github.io/radtrax/mf-covariance-flavours/) |
-| 12.2 ★ | The target: unit absorption, linear or finite plume | noun | `radtrax.retrieval.matched_filter.unit_absorption_target` (primitive) | desert scene | a fingerprint from the light model, strong plumes | new |
-| 12.3 ★ | The covariance: shrinkage and low rank | noun | `radtrax.retrieval.matched_filter.estimate_cov_lowrank` (setup) | desert scene | too few pixels, shrinkage, low-rank plus noise | rework, [radtrax, covariances](https://jejjohnson.github.io/radtrax/mf-covariance-flavours/) |
-| 12.4 ★ | Noise, threshold, and the smallest plume you can see | noun | `radtrax.retrieval.matched_filter.detection_threshold` (primitive) | desert scene | score noise, sensitivity, false alarms against misses | new |
+| 12.1 ★ | Derive it: whitening, target, best linear score | verb | `radtrax.retrieval.matched_filter.apply_image` (primitive) | desert scene | unmixing the background, unit response, signal to noise | [written](#ftm-matched-filter) |
+| 12.2 ★ | The target: unit absorption, linear or finite plume | noun | `radtrax.retrieval.matched_filter.unit_absorption_target` (primitive) | desert scene | a fingerprint from the light model, strong plumes | [written](#ftm-target) |
+| 12.3 ★ | The covariance: shrinkage and low rank | noun | `radtrax.retrieval.matched_filter.estimate_cov_lowrank` (setup) | desert scene | too few pixels, shrinkage, low-rank plus noise | [written](#ftm-covariance) |
+| 12.4 ★ | Noise, threshold, and the smallest plume you can see | noun | `radtrax.retrieval.matched_filter.detection_threshold` (primitive) | desert scene | score noise, sensitivity, false alarms against misses | [written](#ftm-smallest-plume) |
 
 (ftm-ch13)=
 ### 13 · Advanced matched filters
@@ -948,18 +948,18 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Derivations.** radtrax: [clutter beyond the Gaussian](https://jejjohnson.github.io/radtrax/clutter-models/), [the matched filter](https://jejjohnson.github.io/radtrax/matched-filter/) and [four covariances side by side](https://jejjohnson.github.io/radtrax/mf-covariance-flavours/).
 
-**Where it breaks.** Put a plume of 45 pixels into a cluster, with 100 bands. In a cluster of 10,000 pixels all of the gas comes back. In a cluster of 300 you get 56% of it, and in a cluster of 150 only 26%. The filter has learned that this kind of ground simply looks like methane.
+**Where it breaks.** Put a plume of 45 pixels into a cluster of a real city, with 57 channels. In a cluster of 10,000 pixels all of the gas comes back. In a cluster of 300 you get 69% of it, and in a cluster of 150 only 43%. The filter has learned that this kind of ground simply looks like methane.
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 13.1 ★ | Clusters: a Gaussian mixture of backgrounds | adjective | `radtrax.retrieval.matched_filter.gmm_cluster_background` (setup) | city scene | one background per surface, mixtures | rework, [radtrax, covariances](https://jejjohnson.github.io/radtrax/mf-covariance-flavours/) |
-| 13.2 ★ | How many clusters? Size, shrinkage, soft or hard | noun | `radtrax.retrieval.matched_filter.apply_cluster_mf` (primitive) | city scene | small clusters, choosing the number, shared strength | new |
-| 13.3 | Local windows, and one filter per detector column | adjective | `radtrax.retrieval.matched_filter.adaptive_window_background` (setup) | farmland scene | moving statistics, stripes, grouping by any map | rework, [radtrax, covariances](https://jejjohnson.github.io/radtrax/mf-covariance-flavours/) ⚒ |
-| 13.4 | The plume in its own background: two passes | adverb | — | compressor station | contamination, masking, estimating again | new ⚒ |
-| 13.5 | Sparse, positive and albedo-corrected | adjective | — | desert scene | few pixels hold gas, bright and dark ground | new ⚒ |
-| 13.6 | Heavy tails: log-normal, Student-t, ACE | adjective | — | city scene | outliers, log scale, angle in place of size | new ⚒ |
-| 13.7 | Several gases at once | noun | — | flare | CO₂, water vapour and methane fitted together | new ⚒ |
-| 13.8 | One background from many scenes, streamed | adverb | `radtrax.retrieval.matched_filter.streaming_background` (setup) | desert scene | running mean and covariance, archives that don't fit in memory | new |
+| 13.1 ★ | Clusters: a Gaussian mixture of backgrounds | adjective | `radtrax.retrieval.matched_filter.gmm_cluster_background` (setup) | city scene | one background per surface, mixtures | [written](#ftm-clusters) |
+| 13.2 ★ | How many clusters? Size, shrinkage, soft or hard | noun | `radtrax.retrieval.matched_filter.apply_cluster_mf` (primitive) | city scene | small clusters, choosing the number, shared strength | [written](#ftm-how-many-clusters) |
+| 13.3 | Local windows, and one filter per detector column | adjective | `radtrax.retrieval.matched_filter.adaptive_window_background` (setup) | farmland scene | moving statistics, stripes, grouping by any map | [written](#ftm-local-windows) ⚒ |
+| 13.4 | The plume in its own background: two passes | adverb | — | compressor station | contamination, masking, estimating again | [written](#ftm-two-passes) ⚒ |
+| 13.5 | Sparse, positive and albedo-corrected | adjective | — | desert scene | few pixels hold gas, bright and dark ground | [written](#ftm-sparse) ⚒ |
+| 13.6 | Heavy tails: log-normal, Student-t, ACE | adjective | — | city scene | outliers, log scale, angle in place of size | [written](#ftm-heavy-tails) ⚒ |
+| 13.7 | Several gases at once | noun | — | flare | CO₂, water vapour and methane fitted together | [written](#ftm-several-gases) ⚒ |
+| 13.8 | One background from many scenes, streamed | adverb | `radtrax.retrieval.matched_filter.streaming_background` (setup) | desert scene | running mean and covariance, archives that don't fit in memory | [written](#ftm-many-scenes) |
 
 (ftm-ch14)=
 ### 14 · The background
@@ -993,16 +993,16 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Derivations.** plumax: [vetting](../theory/plume_vetting.md), for pairs of pixels. radtrax: [clutter models](https://jejjohnson.github.io/radtrax/clutter-models/).
 
-**Where it breaks.** Learn six patterns from a scene where 2% of the pixels hold gas. Five of them are the ground, and the sixth is the plume. The background now explains the methane too, and 12% of the gas is left in the answer. Take those pixels out before learning, and all of it comes back.
+**Where it breaks.** Learn a few patterns from all bands of real fields, methane's bands too. There's no gas in them, and still six patterns leave only 48% of a plume's shadow, and fourteen leave 14%: some of the ground looks a bit like methane. An autoencoder with eight numbers does the same, and finds 39% of a leak. Learn the patterns from the bands that methane leaves alone, guess the others from those, and 99% of the leak comes back.
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 14.1 ★ | What would we see without the plume? Four answers | noun | — | farmland scene | scene statistics, other bands, simulation, learning | new |
-| 14.2 ★ | Predict it from the other bands: PCA, kernels, GP | adverb | — | farmland scene | regression, masked pixels, an error bar | new ⚒ |
-| 14.3 ★ | Simulate it: surfaces through the full light model | adverb | `radtrax.ForwardModel` (model) | city scene | surface spectra, geometry, water vapour, synthetic scenes | new |
-| 14.4 ★ | Learn it: an autoencoder and a flow | adverb | — | farmland scene | a low-dimensional scene, likelihood, anomaly | new |
-| 14.5 | Simulate, then learn: pretrain and fine-tune | adverb | — | city scene | synthetic first, real second, what carries over | new |
-| 14.6 | Carry the background's error into the gas | adjective | — | farmland scene | predictive variance, correlated errors, honest pixels | new |
+| 14.1 ★ | What would we see without the plume? Four answers | noun | — | farmland scene | scene statistics, other bands, simulation, learning | [written](#ftm-four-backgrounds) |
+| 14.2 ★ | Predict it from the other bands: PCA, kernels, GP | adverb | — | farmland scene | regression, masked pixels, an error bar | [written](#ftm-other-bands) ⚒ |
+| 14.3 ★ | Simulate it: surfaces through the full light model | adverb | `radtrax.ForwardModel` (model) | city scene | surface spectra, geometry, water vapour, synthetic scenes | [written](#ftm-simulated-ground) |
+| 14.4 ★ | Learn it: an autoencoder and a flow | adverb | — | farmland scene | a low-dimensional scene, likelihood, anomaly | [written](#ftm-learned-ground) |
+| 14.5 | Simulate, then learn: pretrain and fine-tune | adverb | — | city scene | synthetic first, real second, what carries over | [written](#ftm-pretrain) |
+| 14.6 | Carry the background's error into the gas | adjective | — | farmland scene | predictive variance, correlated errors, honest pixels | [written](#ftm-error-into-gas) |
 
 (ftm-ch15)=
 ### 15 · The full retrieval
@@ -1038,9 +1038,9 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 15.1 ★ | Optimal estimation: prior, Jacobian, posterior | verb | `radtrax.retrieval.var3d.run_gauss_newton` (algorithm) | column of air | prior, forward model, averaging kernel, degrees of freedom | new |
-| 15.2 | The matched filter as its flat-prior limit | adjective | `radtrax.retrieval.matched_filter.apply_image` (primitive) | desert scene | one gas, one pass, no prior | new |
-| 15.3 | Methane, water and surface, fitted together | noun | — | farmland scene | a joint state, trade-offs between causes | new ⚒ |
+| 15.1 ★ | Optimal estimation: prior, Jacobian, posterior | verb | `radtrax.retrieval.var3d.run_gauss_newton` (algorithm) | column of air | prior, forward model, averaging kernel, degrees of freedom | [written](#ftm-optimal-estimation) |
+| 15.2 | The matched filter as its flat-prior limit | adjective | `radtrax.retrieval.matched_filter.apply_image` (primitive) | desert scene | one gas, one pass, no prior | [written](#ftm-flat-prior) |
+| 15.3 | Methane, water and surface, fitted together | noun | — | farmland scene | a joint state, trade-offs between causes | [written](#ftm-together) ⚒ |
 
 (ftm-ch16)=
 ### 16 · Learned detectors
@@ -1069,7 +1069,7 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 - A loss for rare pixels: $\mathcal{L} = 1 - \frac{2 \sum \hat{\mathbf{m}} \mathbf{m}}{\sum \hat{\mathbf{m}} + \sum \mathbf{m}}$ plus a cross-entropy
 - A fair comparison: the share of plumes found as a function of $Q$, at one fixed number of false alarms per 1,000 km²
 
-**Under the hood.** `inject_plume` in `radtrax.slab` puts gas into any scene. plumax makes the plumes, geonnax has the `UNet`, pipekit-train the loop, and geotoolz-patcher cuts the tiles and puts them back together.
+**Under the hood.** `inject_plume` in `radtrax.slab` puts gas into any scene. geonnax has the `UNet`. The notebooks write the training loop and the tiles out themselves; pipekit-train and geotoolz-patcher have both for larger jobs.
 
 **Derivations.** The worked plan for such a detector is in [the methane campaign](https://jejjohnson.github.io/geoknowledge/campaign-methane-training/) on geoknowledge.
 
@@ -1077,10 +1077,10 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 16.1 ★ | Implant a plume, and see if you find it | verb | `radtrax.slab.inject_plume` (primitive) | desert scene | injection, recovery curves, real backgrounds | new |
-| 16.2 ★ | Train a U-Net on simulated plumes in real scenes | verb | `geonnax.UNet` (model) | desert scene | simulated gas, real ground, a probability for each pixel | new |
-| 16.3 | Simulated or real labels: mixing and domain shift | noun | — | city scene | domain gap, label noise, mixtures | new |
-| 16.4 | Matched filter or network? Score them fairly | verb | — | city scene | same false alarms, hard cases, plumes by size | new |
+| 16.1 ★ | Implant a plume, and see if you find it | verb | `radtrax.slab.inject_plume` (primitive) | desert scene | injection, recovery curves, real backgrounds | [written](#ftm-implant) |
+| 16.2 ★ | Train a U-Net on simulated plumes in real scenes | verb | `geonnax.UNet` (model) | desert scene | simulated gas, real ground, a probability for each pixel | [written](#ftm-unet) |
+| 16.3 | Simulated or real labels: mixing and domain shift | noun | — | city scene | domain gap, label noise, mixtures | [written](#ftm-labels) |
+| 16.4 | Matched filter or network? Score them fairly | verb | — | city scene | same false alarms, hard cases, plumes by size | [written](#ftm-fair) |
 
 (ftm-part-5)=
 ## Part V · Draw the plume, then doubt it
@@ -2064,20 +2064,19 @@ These subjects touch methane and are taught elsewhere, on purpose.
 (ftm-build-list)=
 ## What has to be built first
 
-33 notebooks carry a ⚒, and six of them are on the core path: 6.3, 14.2, 22.4, 32.1, 32.3 and 33.2.
+32 notebooks carry a ⚒, and six of them are on the core path: 6.3, 14.2, 22.4, 32.1, 32.3 and 33.2.
 
 | For | What is missing | Issue |
 | --- | --- | --- |
 | 3.5 | sources that are lines, areas or on the move | [design page](../design/source_geometry.md) |
 | 6.3, 6.4 | a small model that resolves the large eddies | none yet |
 | 6.5 | an emulator of the grid model, with a check on its slopes | [plumax#95](https://github.com/jejjohnson/plumax/issues/95) |
-| 7.3 | lines in JAX, and the absorption between them | [radtrax#169](https://github.com/jejjohnson/radtrax/issues/169), [radtrax#182](https://github.com/jejjohnson/radtrax/issues/182) |
-| 9.4 | scattering by air and by dust | [radtrax#187](https://github.com/jejjohnson/radtrax/issues/187), [radtrax#197](https://github.com/jejjohnson/radtrax/issues/197) |
-| 9.5 | an emulator of the light model | [radtrax#259](https://github.com/jejjohnson/radtrax/issues/259) |
+| 9.4 | scattering by air and by dust in `radtrax`; the notebook brings its own | [radtrax#187](https://github.com/jejjohnson/radtrax/issues/187), [radtrax#197](https://github.com/jejjohnson/radtrax/issues/197) |
+| 9.5 | an emulator of the light model in `radtrax`; the notebook brings its own | [radtrax#259](https://github.com/jejjohnson/radtrax/issues/259) |
 | 13.3, 13.4, 13.5 | grouped, two-pass and sparse filters | [radtrax#351](https://github.com/jejjohnson/radtrax/issues/351), [radtrax#352](https://github.com/jejjohnson/radtrax/issues/352), [radtrax#354](https://github.com/jejjohnson/radtrax/issues/354) |
 | 13.6, 13.7 | filters for long tails and for several gases | none yet |
-| 14.2 | a background predicted from the other bands | [plumax#162](https://github.com/jejjohnson/plumax/issues/162) |
-| 15.3 | the ground and water vapour in the retrieval | [radtrax#110](https://github.com/jejjohnson/radtrax/issues/110), [radtrax#243](https://github.com/jejjohnson/radtrax/issues/243), [radtrax#244](https://github.com/jejjohnson/radtrax/issues/244) |
+| 14.2 | a background predicted from the other bands; the notebook brings its own | [plumax#162](https://github.com/jejjohnson/plumax/issues/162) |
+| 15.3 | the ground and water vapour in the retrieval of `radtrax`; the notebook brings its own | [radtrax#110](https://github.com/jejjohnson/radtrax/issues/110), [radtrax#243](https://github.com/jejjohnson/radtrax/issues/243), [radtrax#244](https://github.com/jejjohnson/radtrax/issues/244) |
 | 17.10 | a network that gives one mask for each plume | none yet |
 | 17.12 | Markov random fields on masks, with their best mask and their samples | none yet |
 | 17.14 | the excursion sets of a latent Gaussian field | none yet |

@@ -92,6 +92,14 @@ project:
                   title: "6.1 Puffs against the grid"
         - title: III · The light through the gas
           children:
+            - title: "7 · Spectroscopy"
+              children:
+                - file: methane/ftm_lines.md
+                  title: "7.1 The lines of methane, from HITRAN"
+                - file: methane/ftm_voigt_tables.md
+                  title: "7.2 The shape of a line, and tables"
+                - file: methane/ftm_line_by_line.md
+                  title: "7.3 From the methane back to the lines"
             - title: "8 · Beer–Lambert"
               children:
                 - file: methane/ftm_one_slab.md
@@ -100,6 +108,18 @@ project:
                   title: "8.2 Where the line bends"
                 - file: methane/ftm_light_path.md
                   title: "8.3 The light path"
+            - title: "9 · The full radiative-transfer model"
+              children:
+                - file: methane/ftm_layers.md
+                  title: "9.1 An atmosphere in layers"
+                - file: methane/ftm_sun_to_sensor.md
+                  title: "9.2 Sun to sensor"
+                - file: methane/ftm_slab_or_layers.md
+                  title: "9.3 Layers against the slab"
+                - file: methane/ftm_haze.md
+                  title: "9.4 Scattering and haze"
+                - file: methane/ftm_slopes.md
+                  title: "9.5 Slopes and an emulator"
             - title: "10 · The instrument"
               children:
                 - file: methane/ftm_spectral_response.md
@@ -108,6 +128,74 @@ project:
                   title: "10.2 Blur, pixels and noise"
                 - file: methane/ftm_who_sees_what.md
                   title: "10.3 Who sees what"
+        - title: IV · Find the gas
+          children:
+            - title: "11 · Band ratios"
+              children:
+                - file: methane/ftm_two_bands.md
+                  title: "11.1 One pass, two bands"
+                - file: methane/ftm_reference_day.md
+                  title: "11.2 The reference day"
+            - title: "12 · The matched filter"
+              children:
+                - file: methane/ftm_matched_filter.md
+                  title: "12.1 The matched filter"
+                - file: methane/ftm_target.md
+                  title: "12.2 The target"
+                - file: methane/ftm_covariance.md
+                  title: "12.3 The covariance"
+                - file: methane/ftm_smallest_plume.md
+                  title: "12.4 The smallest plume"
+            - title: "13 · Advanced matched filters"
+              children:
+                - file: methane/ftm_clusters.md
+                  title: "13.1 Clusters"
+                - file: methane/ftm_how_many_clusters.md
+                  title: "13.2 How many clusters?"
+                - file: methane/ftm_local_windows.md
+                  title: "13.3 Windows and columns"
+                - file: methane/ftm_two_passes.md
+                  title: "13.4 Two passes"
+                - file: methane/ftm_sparse.md
+                  title: "13.5 Sparse and positive"
+                - file: methane/ftm_heavy_tails.md
+                  title: "13.6 Heavy tails"
+                - file: methane/ftm_several_gases.md
+                  title: "13.7 Several gases"
+                - file: methane/ftm_many_scenes.md
+                  title: "13.8 Many scenes"
+            - title: "14 · The background"
+              children:
+                - file: methane/ftm_four_backgrounds.md
+                  title: "14.1 Four backgrounds"
+                - file: methane/ftm_other_bands.md
+                  title: "14.2 The other bands"
+                - file: methane/ftm_simulated_ground.md
+                  title: "14.3 Simulate the ground"
+                - file: methane/ftm_learned_ground.md
+                  title: "14.4 Learn the ground"
+                - file: methane/ftm_pretrain.md
+                  title: "14.5 Simulate, then learn"
+                - file: methane/ftm_error_into_gas.md
+                  title: "14.6 The error in the gas"
+            - title: "15 · The full retrieval"
+              children:
+                - file: methane/ftm_optimal_estimation.md
+                  title: "15.1 Optimal estimation"
+                - file: methane/ftm_flat_prior.md
+                  title: "15.2 The flat prior"
+                - file: methane/ftm_together.md
+                  title: "15.3 All three at once"
+            - title: "16 · Learned detectors"
+              children:
+                - file: methane/ftm_implant.md
+                  title: "16.1 Implant a plume"
+                - file: methane/ftm_unet.md
+                  title: "16.2 Train a U-Net"
+                - file: methane/ftm_labels.md
+                  title: "16.3 Simulated or real labels"
+                - file: methane/ftm_fair.md
+                  title: "16.4 Filter or network?"
         - title: V · Draw the plume, then doubt it
           children:
             - title: "18 · Plume vetting"
