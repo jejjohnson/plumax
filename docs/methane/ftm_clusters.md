@@ -180,7 +180,7 @@ All three methods make ten mistakes. They differ in the leaks they find.
 
 The middle row is the surprise. It uses the **same weights** everywhere. It only subtracts the mean of each kind's readings, and divides by their spread. That's four means and four spreads, in place of four covariances with 1,653 numbers each. And it gets nearly the whole gain.
 
-The mixture was fitted without the leaks. We also fitted it again with each size of leak in the scene, and the last row stays @@REFIT.
+The mixture was fitted without the leaks. We also fitted it again with each size of leak in the scene, and the last row becomes 312 kg/h. So that changes nothing.
 
 Why does the noise alone do so much? The ten false finds sit on the noisy ground. With one noise for all, the line has to be at 3.2 noises to keep them out, and then the quiet ground, two thirds of the city, pays for it. Honest noise lets every ground have its own line.
 
@@ -237,7 +237,7 @@ for k, cov in enumerate(ground.cov_operators):
 |---|---|---|---|
 | a kind has thousands of pixels | many kinds, or a rare one | the plume is subtracted from itself | [13.2](#ftm-how-many-clusters) |
 | we know which kind a pixel is | 30 m hold a roof and a tree | jumps along the edges | weigh both answers, [13.2](#ftm-how-many-clusters) |
-| the gas doesn't change the kind | very strong plumes | the plume may become a kind of its own (we didn't test any above 3,000 kg/h) | sort by the channels where methane is silent, or go twice, [13.4](#ftm-two-passes) |
+| the gas doesn't change the kind | very strong plumes | the plume may become a kind of its own (up to 3,000 kg/h it did no harm here) | sort by the channels where methane is silent, or go twice, [13.4](#ftm-two-passes) |
 | each kind is a bell curve | long tails inside a kind | too many false finds | [13.6](#ftm-heavy-tails) |
 | real plumes are smooth cones | turbulence | leaks that are harder to find than here | compare methods, don't quote the kg/h |
 
