@@ -93,6 +93,7 @@ TUTORIALS = (
     "share_to_rate",
     "simulated_ground",
     "since_last_year",
+    "six_letters",
     "slab_or_layers",
     "slopes",
     "smallest_plume",
@@ -114,10 +115,12 @@ TUTORIALS = (
     "where",
     "where_it_bends",
     "which",
+    "which_wind",
     "who_sees_what",
     "whole",
     "wind",
     "wind_cone",
+    "wind_profile",
     "winds",
 )
 WIDGET = re.compile(

@@ -72,6 +72,14 @@ project:
           title: "Contents: the whole plan"
         - title: II · The gas in the wind
           children:
+            - title: "2 · The weather near the ground"
+              children:
+                - file: methane/ftm_wind_profile.md
+                  title: "2.1 The wind with height"
+                - file: methane/ftm_six_letters.md
+                  title: "2.2 Six letters and a lid"
+                - file: methane/ftm_which_wind.md
+                  title: "2.3 Which wind?"
             - title: "3 · The Gaussian plume"
               children:
                 - file: notebooks/gauss_plume/01_gaussian_plume_forward.ipynb
