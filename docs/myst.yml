@@ -200,6 +200,26 @@ project:
           children:
             - title: "18 · Plume vetting"
               children:
+                - file: methane/ftm_fools.md
+                  title: "18.1 What fools a filter"
+                - file: methane/ftm_seeds.md
+                  title: "18.2 Seeds and a pool"
+                - file: methane/ftm_ratio.md
+                  title: "18.3 The absorption-shape test"
+                - file: methane/ftm_null.md
+                  title: "18.4 The scene null"
+                - file: methane/ftm_shape.md
+                  title: "18.5 Shaped like a plume?"
+                - file: methane/ftm_wind.md
+                  title: "18.6 Along the wind?"
+                - file: methane/ftm_area.md
+                  title: "18.7 The connected-area score"
+                - file: methane/ftm_forest.md
+                  title: "18.8 A false-plume classifier"
+                - file: methane/ftm_decide.md
+                  title: "18.9 The decision"
+                - file: methane/ftm_whole.md
+                  title: "18.10 Vet a whole scene"
                 - file: notebooks/vetting/01_vetting_one_scene.ipynb
                   title: "18.3 Vetting one scene"
         - title: VI · How much?
