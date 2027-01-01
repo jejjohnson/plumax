@@ -352,6 +352,18 @@ project:
                   title: "25.1 Detection curves"
         - title: X · How often?
           children:
+            - title: "26 · Persistency"
+              children:
+                - file: methane/ftm_seen_k_of_n.md
+                  title: "26.1 Seen k times out of n"
+                - file: methane/ftm_clear_looks.md
+                  title: "26.2 Clear looks and misses"
+                - file: methane/ftm_share_to_rate.md
+                  title: "26.3 From a fraction to a rate"
+                - file: methane/ftm_next_leak.md
+                  title: "26.4 How long until the next leak?"
+                - file: methane/ftm_fools_back.md
+                  title: "26.5 False alarms that come back"
             - title: "27 · Advanced persistency"
               children:
                 - file: notebooks/population/02_intensity_gallery.ipynb
