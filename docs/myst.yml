@@ -146,6 +146,20 @@ project:
                   title: "12.3 The covariance"
                 - file: methane/ftm_smallest_plume.md
                   title: "12.4 The smallest plume"
+            - title: "14 · The background"
+              children:
+                - file: methane/ftm_four_backgrounds.md
+                  title: "14.1 Four backgrounds"
+                - file: methane/ftm_other_bands.md
+                  title: "14.2 The other bands"
+                - file: methane/ftm_simulated_ground.md
+                  title: "14.3 Simulate the ground"
+                - file: methane/ftm_learned_ground.md
+                  title: "14.4 Learn the ground"
+                - file: methane/ftm_pretrain.md
+                  title: "14.5 Simulate, then learn"
+                - file: methane/ftm_error_into_gas.md
+                  title: "14.6 The error in the gas"
             - title: "15 · The full retrieval"
               children:
                 - file: methane/ftm_optimal_estimation.md

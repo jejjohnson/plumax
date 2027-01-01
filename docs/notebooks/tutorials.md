@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 12 and 15 are written, and their numbers come from the lines of methane in HITRAN. Those of chapters 12 and 15 also come from real scenes, seen by Tanager-1.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 12, 14 and 15 are written, and their numbers come from the lines of methane in HITRAN. Those of chapters 12, 14 and 15 also come from a real desert, real fields and a real city, seen by Tanager-1.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -138,12 +138,12 @@ L3  ○ adjective               │   ├──   13.6 Heavy tails: log-normal, 
 L3  ○ noun                    │   ├──   13.7 Several gases at once  ⚒  [flare]
 L3  ○ adverb       setup      │   └──   13.8 One background from many scenes, streamed  [desert scene]
 L2    noun                    ├── 14 The background
-L3  ○ noun                    │   ├── ★ 14.1 What would we see without the plume? Four answers  [farmland scene]
-L3  ○ adverb                  │   ├── ★ 14.2 Predict it from the other bands: PCA, kernels, GP  ⚒  [farmland scene]
-L3  ○ adverb       model      │   ├── ★ 14.3 Simulate it: surfaces through the full light model  [city scene]
-L3  ○ adverb                  │   ├── ★ 14.4 Learn it: an autoencoder and a flow  [farmland scene]
-L3  ○ adverb                  │   ├──   14.5 Simulate, then learn: pretrain and fine-tune  [city scene]
-L3  ○ adjective               │   └──   14.6 Carry the background's error into the gas  [farmland scene]
+L3  ✓ noun                    │   ├── ★ 14.1 What would we see without the plume? Four answers  [farmland scene]
+L3  ✓ adverb                  │   ├── ★ 14.2 Predict it from the other bands: PCA, kernels, GP  ⚒  [farmland scene]
+L3  ✓ adverb       model      │   ├── ★ 14.3 Simulate it: surfaces through the full light model  [city scene]
+L3  ✓ adverb                  │   ├── ★ 14.4 Learn it: an autoencoder and a flow  [farmland scene]
+L3  ✓ adverb                  │   ├──   14.5 Simulate, then learn: pretrain and fine-tune  [city scene]
+L3  ✓ adjective               │   └──   14.6 Carry the background's error into the gas  [farmland scene]
 L2    verb                    ├── 15 The full retrieval
 L3  ✓ verb         algorithm  │   ├── ★ 15.1 Optimal estimation: prior, Jacobian, posterior  [column of air]
 L3  ✓ adjective    primitive  │   ├──   15.2 The matched filter as its flat-prior limit  [desert scene]
@@ -993,16 +993,16 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Derivations.** plumax: [vetting](../theory/plume_vetting.md), for pairs of pixels. radtrax: [clutter models](https://jejjohnson.github.io/radtrax/clutter-models/).
 
-**Where it breaks.** Learn six patterns from a scene where 2% of the pixels hold gas. Five of them are the ground, and the sixth is the plume. The background now explains the methane too, and 12% of the gas is left in the answer. Take those pixels out before learning, and all of it comes back.
+**Where it breaks.** Learn a few patterns from all bands of real fields, methane's bands too. There's no gas in them, and still six patterns leave only 48% of a plume's shadow, and fourteen leave 14%: some of the ground looks a bit like methane. An autoencoder with eight numbers does the same, and finds 39% of a leak. Learn the patterns from the bands that methane leaves alone, guess the others from those, and 99% of the leak comes back.
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 14.1 ★ | What would we see without the plume? Four answers | noun | — | farmland scene | scene statistics, other bands, simulation, learning | new |
-| 14.2 ★ | Predict it from the other bands: PCA, kernels, GP | adverb | — | farmland scene | regression, masked pixels, an error bar | new ⚒ |
-| 14.3 ★ | Simulate it: surfaces through the full light model | adverb | `radtrax.ForwardModel` (model) | city scene | surface spectra, geometry, water vapour, synthetic scenes | new |
-| 14.4 ★ | Learn it: an autoencoder and a flow | adverb | — | farmland scene | a low-dimensional scene, likelihood, anomaly | new |
-| 14.5 | Simulate, then learn: pretrain and fine-tune | adverb | — | city scene | synthetic first, real second, what carries over | new |
-| 14.6 | Carry the background's error into the gas | adjective | — | farmland scene | predictive variance, correlated errors, honest pixels | new |
+| 14.1 ★ | What would we see without the plume? Four answers | noun | — | farmland scene | scene statistics, other bands, simulation, learning | [written](#ftm-four-backgrounds) |
+| 14.2 ★ | Predict it from the other bands: PCA, kernels, GP | adverb | — | farmland scene | regression, masked pixels, an error bar | [written](#ftm-other-bands) ⚒ |
+| 14.3 ★ | Simulate it: surfaces through the full light model | adverb | `radtrax.ForwardModel` (model) | city scene | surface spectra, geometry, water vapour, synthetic scenes | [written](#ftm-simulated-ground) |
+| 14.4 ★ | Learn it: an autoencoder and a flow | adverb | — | farmland scene | a low-dimensional scene, likelihood, anomaly | [written](#ftm-learned-ground) |
+| 14.5 | Simulate, then learn: pretrain and fine-tune | adverb | — | city scene | synthetic first, real second, what carries over | [written](#ftm-pretrain) |
+| 14.6 | Carry the background's error into the gas | adjective | — | farmland scene | predictive variance, correlated errors, honest pixels | [written](#ftm-error-into-gas) |
 
 (ftm-ch15)=
 ### 15 · The full retrieval
@@ -2075,7 +2075,7 @@ These subjects touch methane and are taught elsewhere, on purpose.
 | 9.5 | an emulator of the light model in `radtrax`; the notebook brings its own | [radtrax#259](https://github.com/jejjohnson/radtrax/issues/259) |
 | 13.3, 13.4, 13.5 | grouped, two-pass and sparse filters | [radtrax#351](https://github.com/jejjohnson/radtrax/issues/351), [radtrax#352](https://github.com/jejjohnson/radtrax/issues/352), [radtrax#354](https://github.com/jejjohnson/radtrax/issues/354) |
 | 13.6, 13.7 | filters for long tails and for several gases | none yet |
-| 14.2 | a background predicted from the other bands | [plumax#162](https://github.com/jejjohnson/plumax/issues/162) |
+| 14.2 | a background predicted from the other bands; the notebook brings its own | [plumax#162](https://github.com/jejjohnson/plumax/issues/162) |
 | 15.3 | the ground and water vapour in the retrieval of `radtrax`; the notebook brings its own | [radtrax#110](https://github.com/jejjohnson/radtrax/issues/110), [radtrax#243](https://github.com/jejjohnson/radtrax/issues/243), [radtrax#244](https://github.com/jejjohnson/radtrax/issues/244) |
 | 17.10 | a network that gives one mask for each plume | none yet |
 | 17.12 | Markov random fields on masks, with their best mask and their samples | none yet |
