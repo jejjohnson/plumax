@@ -12,7 +12,7 @@ abbreviations:
 
 +++ {"part": "abstract"}
 
-So far we decided about pixels. A level set decides about the edge: it moves, until the inside and the outside are as different as they can be, and a long edge costs extra. We run the classic version, Chan and Vese's, around leaks in a real desert. Started from a chess board, as most software does, it draws well in a tight square that somebody put around the plume (0.65) and gets lost in a large one (0.21). Started at our own mask it gains almost nothing (0.58 against 0.57), and a price on the edge only hurts, since thin plumes are almost all edge. But for given brightness inside and outside, the best edge can be computed exactly: smooth with total variation, and cut. With two lines this beats the two lines on a blur, from 176 kg/h on: 0.38 at 311 kg/h and 0.91 at 3,000.
+So far we decided about pixels. A level set decides about the edge: it moves, until the inside and the outside are as different as they can be, and a long edge costs extra. We run the classic version, Chan and Vese's, around leaks in a real desert. Started from a chess board, as most software does, it draws well in a tight square that somebody put around the plume (0.65) and gets lost in a large one (0.21). Started at our own mask it gains almost nothing (0.55 against 0.54), and a price on the edge only hurts, since thin plumes are almost all edge. But for given brightness inside and outside, the best edge can be computed exactly: smooth with total variation, and cut. With two lines this beats the two lines on a blur, from 176 kg/h on: 0.38 at 311 kg/h and 0.91 at 3,000.
 
 +++
 
@@ -101,7 +101,7 @@ On a photo of a coin the price is a blessing. It rounds off the noise. On plumes
 
 {
   "figure": "price",
-  "alt": "Overlap with the truth against the price of the edge, for leaks of 311, 548 and 1,700 kilograms an hour. All three fall from the start: over all sizes from 0.58 without a price to 0.44 at 0.1 and 0.10 at 0.4"
+  "alt": "Overlap with the truth against the price of the edge, for leaks of 311, 548 and 1,700 kilograms an hour. All three fall from the start: over all sizes from 0.55 without a price to 0.42 at 0.1 and 0.10 at 0.4"
 }
 :::
 
@@ -120,14 +120,14 @@ And where do you start? Most software starts with a chess board, small islands a
 
 {
   "figure": "start",
-  "alt": "Overlap with the truth against the side of the picture. Started as a chess board the front reaches 0.65 in pictures of 16 pixels, 0.49 at 32 and 0.21 at 64. Started at the mask of 17.3 it reaches 0.58 in all"
+  "alt": "Overlap with the truth against the side of the picture. Started as a chess board the front reaches 0.65 in pictures of 16 pixels, 0.49 at 32 and 0.21 at 64. Started at the mask of 17.3 it reaches 0.55 in all"
 }
 :::
 
 All leaks from 311 to 1,700 kg/h. It's Otsu's story again: the larger the picture, the worse.
 ::::
 
-In a tight square it reaches 0.65. In a square of 64 pixels it's 0.21, since a few square kilometres of desert offer better pairs of sides than plume and ground: dark ground and bright ground, say. Started at our own mask, the front stays near, and ends where it began: 0.58 against 0.57 for the mask of 17.3 itself. (These numbers flatter: they count only leaks that 17.3 had found, and only the part of a plume inside the square. They're for comparing the fronts with each other.)
+In a tight square it reaches 0.65. In a square of 64 pixels it's 0.21, since a few square kilometres of desert offer better pairs of sides than plume and ground: dark ground and bright ground, say. Started at our own mask, the front stays near, and ends where it began: 0.55 against 0.54 for the mask of 17.3 itself. (A leak that 17.3 missed counts as zero. And the chess board's numbers flatter: they count only the part of a plume inside the square. They're for comparing the fronts with each other.)
 
 **That's a lot of moving for one hundredth.**
 
