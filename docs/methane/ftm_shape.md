@@ -12,7 +12,7 @@ abbreviations:
 
 +++ {"part": "abstract"}
 
-A plume is a ribbon in the wind, so a round candidate looks suspicious. `PlumeShapeFilter` turns that into a rule with a skeleton, a long axis and a width. With its default numbers it stops 362 of 365 false finds. It also stops 13 of 24 published plumes and 467 of 485 finds of our own leaks. Two rules do that: most finds have fewer than 50 pixels, and the skeleton of a wide plume ends before the plume does. The shape does carry some information. But pieces of real plumes aren't more stretched than false finds at all.
+A plume is a ribbon in the wind, so a round candidate looks suspicious. `PlumeShapeFilter` turns that into a rule with a skeleton, a long axis and a width. With the numbers it first came with, it stops 362 of 365 false finds. It also stops 13 of 24 published plumes and 467 of 485 finds of our own leaks. So we changed its defaults. Two rules do the damage: most finds have fewer than 50 pixels, and the skeleton of a wide plume ends before the plume does. The shape does carry some information. But pieces of real plumes aren't more stretched than false finds at all.
 
 +++
 
@@ -52,7 +52,7 @@ $$ (ftm-shape-eq-two)
 $\ell_\text{skel}$ is the longest way along the skeleton, $\ell_\text{maj}$ the long axis of an ellipse of the same spread, and $|\hat{\mathbf{m}}|$ the number of pixels.
 :::
 
-$\rho$ asks if the spine is as long as the plume, or longer because it bends. $w$ is the width. With plumax's defaults the gate keeps a mask if it has at least 50 pixels, if $1 \le \rho \le 10$ and if $1 \le w \le 100$.
+$\rho$ asks if the spine is as long as the plume, or longer because it bends. $w$ is the width. plumax's gate first came with these numbers: keep a mask if it has at least 50 pixels, if $1 \le \rho \le 10$ and if $1 \le w \le 100$. We call them the **first defaults**. They aren't the defaults any more, and this page shows why.
 
 (ftm-shape-look)=
 ## Look at some
@@ -87,20 +87,20 @@ Then the false finds. Some are round. But others are thin and bent, like any fiv
 
 {
   "figure": "gate",
-  "alt": "The share of each group that passes the gate with four settings. With the defaults 11 of 24 published outlines pass, 19 of 127 pieces, 18 of 485 finds of our leaks and 3 of 365 false finds"
+  "alt": "The share of each group that passes the gate with four settings. With the first defaults 11 of 24 published outlines pass, 19 of 127 pieces, 18 of 485 finds of our leaks and 3 of 365 false finds"
 }
 :::
 
 The same gate with four sets of numbers.
 ::::
 
-With the defaults, 3 of 365 false finds pass. Great! But so do only 18 of 485 finds of our leaks, and 11 of the 24 published outlines. Why does a rule for plumes throw out plumes?
+With the first defaults, 3 of 365 false finds pass. Great! But so do only 18 of 485 finds of our leaks, and 11 of the 24 published outlines. Why does a rule for plumes throw out plumes?
 
 **The size rule** hits the leaks: 413 of 485 finds have fewer than 50 pixels. A leak of 639 kg/h fills a few dozen pixels of 33 to 39 m. 50 pixels is a fine rule for an instrument with 5 m pixels on a plane.
 
 **The ratio rule** hits both, 435 of the 485 finds and 13 of the 24 outlines. Peeling stops about half a width before the end of the plume, at both ends. Also, the ellipse with the same spread is about 15 % longer than a straight ribbon. So even a thin straight plume only gets to $\rho \approx 0.87$, and a wide one to less. A rule that asks for at least 1 drops straight plumes and lets winding ones through.
 
-In the paper the rule points the other way, and the length is the long side of a rectangle around the mask: a mask is dropped if $\rho$ is *more* than 1.25, because a spine that winds too much isn't a plume. Nobody asks for at least 1. With that rule, and no limit on the size, 23 of 24 outlines pass. But so do 347 of 365 false finds. It was made for large masks from a network, and ours are too small to wind.
+In the paper the rule points the other way: a mask is dropped if $\rho$ is *more* than 1.25, because a spine that winds too much isn't a plume. Nobody asks for at least 1. **That's now the default of `PlumeShapeFilter`**, without a limit on the size. With that rule 23 of 24 outlines pass. But so do 347 of 365 false finds. It was made for large masks from a network, and ours are too small to wind.
 
 We can look for a middle: any size, $\rho$ between 0.6 and 1.5, and a width between 2 and 12 pixels. That's the button "tighter". Now 115 of 485 finds of our leaks pass, and 51 of 365 false finds. That's 24 % against 14 %. It's a hint, no more, and it still drops 13 of the 24 outlines.
 
@@ -169,7 +169,9 @@ disc = (y - 30) ** 2 + (x - 45) ** 2 < 12**2
 for name, m in (("straight", straight), ("bent", bent), ("disc", disc)):
     spine = skeletonize(m).sum()                       # pixels, near enough to a length
     long = regionprops(m.astype(int))[0].axis_major_length
-    for words, gate in (("defaults", {}), ("0.6 to 1.5", dict(
+    for words, gate in (("first", dict(
+        min_area_px=50, min_fiber_to_major_ratio=1, max_fiber_to_major_ratio=10)),
+        ("defaults", {}), ("0.6 to 1.5", dict(
         min_fiber_to_major_ratio=0.6, max_fiber_to_major_ratio=1.5, max_fiber_width=12))):
         kept = np.asarray(PlumeShapeFilter(**gate)(m.astype("int32"))).any()
         print(f"{name:9s} pixels {m.sum():4d}  spine {spine:3d}  axis {long:3.0f}  "
@@ -188,7 +190,7 @@ for name, m in (("straight", straight), ("bent", bent), ("disc", disc)):
 | false finds are round | rivers, roads, field borders | long and thin false finds | check the map of roads |
 | the numbers of the gate travel | another instrument | everything dropped, or nothing | look at $\rho$ and $w$ of known plumes first |
 
-If you remember one thing: **before you use somebody's shape rule, run it on plumes that you know.** It takes a minute, and here the rule dropped half of them.
+If you remember one thing: **before you use somebody's shape rule, run it on plumes that you know.** It takes a minute, and here the first rule dropped half of them.
 
 Next, in [18.6](#ftm-wind), we ask for the direction of the candidate. That one comes from outside the picture.
 

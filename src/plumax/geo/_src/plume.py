@@ -1199,16 +1199,21 @@ def _iter_instances(
 class PlumeShapeFilter(Operator):
     """Drop instance labels that fail a fiber-shape morphology gate.
 
-    Adapted from Pérez Carrasco et al. (2026), ``physical_constraints.
-    apply_physical_constraints`` — a post-Mask R-CNN gate that distinguishes
-    elongated plume features from compact false positives. Per instance:
+    The defaults are the rule of Pérez Carrasco et al. (2026), a gate behind a
+    Mask R-CNN: drop a mask whose skeleton is more than 1.25 times as long as
+    its major axis, since a skeleton that curls and branches is not a plume's.
+    The paper has no lower bound on that ratio and no limit on the size or the
+    width; the other arguments are there for stricter gates. A straight plume
+    has a ratio below 1, because a skeleton ends before the mask does, so a
+    lower bound of 1 drops straight plumes. Per instance:
 
-    1. ``area = mask.sum()``; drop when below ``min_area_px``.
+    1. ``area = mask.sum()``; drop when below ``min_area_px``. An instance
+       without a skeleton path, such as a single pixel, is always dropped.
     2. ``fiber_length`` = longest Euclidean path through the skeleton, in
        pixel widths (diagonal steps count ``sqrt(2)``; see
        :func:`geoops.measure.skeleton_length`).
     3. ``major_axis`` = ``regionprops.axis_major_length`` — the PCA-based
-       major axis of the equivalent ellipse. The original paper uses
+       major axis of the equivalent ellipse. The paper's code uses
        ``cv2.minAreaRect`` (rotated minimum-area rectangle), avoided here
        to keep the optional-dependency surface unchanged; the two measures
        agree closely for typical plume morphologies.
@@ -1222,11 +1227,16 @@ class PlumeShapeFilter(Operator):
     instances are mapped to background (``0``).
 
     Args:
-        min_area_px: Minimum pixel count to consider an instance.
-        min_fiber_to_major_ratio: Lower bound on ``fiber/major``.
-        max_fiber_to_major_ratio: Upper bound on ``fiber/major``.
-        min_fiber_width: Lower bound on ``area / fiber_length``.
-        max_fiber_width: Upper bound on ``area / fiber_length``.
+        min_area_px: Minimum pixel count to consider an instance; ``0`` for
+            no limit.
+        min_fiber_to_major_ratio: Lower bound on ``fiber/major``; ``0`` for
+            none, as in the paper.
+        max_fiber_to_major_ratio: Upper bound on ``fiber/major``, the paper's
+            1.25.
+        min_fiber_width: Lower bound on ``area / fiber_length``, in pixels;
+            ``0`` for none, as in the paper.
+        max_fiber_width: Upper bound on ``area / fiber_length``, in pixels.
+            Not in the paper: 100 pixels only stops very wide masks.
     """
 
     backends: ClassVar[tuple[str, ...] | None] = ("numpy",)
@@ -1236,10 +1246,10 @@ class PlumeShapeFilter(Operator):
     def __init__(
         self,
         *,
-        min_area_px: int = 50,
-        min_fiber_to_major_ratio: float = 1.0,
-        max_fiber_to_major_ratio: float = 10.0,
-        min_fiber_width: float = 1.0,
+        min_area_px: int = 0,
+        min_fiber_to_major_ratio: float = 0.0,
+        max_fiber_to_major_ratio: float = 1.25,
+        min_fiber_width: float = 0.0,
         max_fiber_width: float = 100.0,
     ) -> None:
         check_positive(
