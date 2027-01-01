@@ -18,10 +18,12 @@ pytestmark = pytest.mark.docs
 METHANE = Path(__file__).resolve().parents[1] / "docs/methane"
 # the pages `ftm_<name>.md`, each with its module `figures/<name>.mjs`, made in geobench
 TUTORIALS = (
+    "area",
     "blur_pixels_noise",
     "broken_plumes",
     "clusters",
     "covariance",
+    "decide",
     "effective_wind",
     "ensemble",
     "error_into_gas",
@@ -29,6 +31,8 @@ TUTORIALS = (
     "fair",
     "flat_prior",
     "flux_lines",
+    "fools",
+    "forest",
     "four_backgrounds",
     "haze",
     "heavy_tails",
@@ -49,6 +53,7 @@ TUTORIALS = (
     "morphology",
     "neighbours",
     "network_masks",
+    "null",
     "one_each",
     "one_slab",
     "one_threshold",
@@ -56,9 +61,12 @@ TUTORIALS = (
     "other_bands",
     "pieces",
     "pretrain",
+    "ratio",
     "reference_day",
     "score_masks",
+    "seeds",
     "several_gases",
+    "shape",
     "simulated_ground",
     "slab_or_layers",
     "slopes",
@@ -77,6 +85,8 @@ TUTORIALS = (
     "voigt_tables",
     "where_it_bends",
     "who_sees_what",
+    "whole",
+    "wind",
     "wind_cone",
 )
 WIDGET = re.compile(
