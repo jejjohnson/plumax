@@ -20,6 +20,7 @@ METHANE = Path(__file__).resolve().parents[1] / "docs/methane"
 TUTORIALS = (
     "blur_pixels_noise",
     "covariance",
+    "flat_prior",
     "haze",
     "layers",
     "light_path",
@@ -27,6 +28,7 @@ TUTORIALS = (
     "lines",
     "matched_filter",
     "one_slab",
+    "optimal_estimation",
     "reference_day",
     "slab_or_layers",
     "slopes",
@@ -34,6 +36,7 @@ TUTORIALS = (
     "spectral_response",
     "sun_to_sensor",
     "target",
+    "together",
     "two_bands",
     "voigt_tables",
     "where_it_bends",

@@ -146,6 +146,14 @@ project:
                   title: "12.3 The covariance"
                 - file: methane/ftm_smallest_plume.md
                   title: "12.4 The smallest plume"
+            - title: "15 · The full retrieval"
+              children:
+                - file: methane/ftm_optimal_estimation.md
+                  title: "15.1 Optimal estimation"
+                - file: methane/ftm_flat_prior.md
+                  title: "15.2 The flat prior"
+                - file: methane/ftm_together.md
+                  title: "15.3 All three at once"
         - title: V · Draw the plume, then doubt it
           children:
             - title: "18 · Plume vetting"
