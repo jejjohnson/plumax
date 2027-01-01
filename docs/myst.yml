@@ -160,6 +160,14 @@ project:
                   title: "14.5 Simulate, then learn"
                 - file: methane/ftm_error_into_gas.md
                   title: "14.6 The error in the gas"
+            - title: "15 · The full retrieval"
+              children:
+                - file: methane/ftm_optimal_estimation.md
+                  title: "15.1 Optimal estimation"
+                - file: methane/ftm_flat_prior.md
+                  title: "15.2 The flat prior"
+                - file: methane/ftm_together.md
+                  title: "15.3 All three at once"
         - title: V · Draw the plume, then doubt it
           children:
             - title: "18 · Plume vetting"

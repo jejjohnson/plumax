@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 12 and 14 are written, and their numbers come from the lines of methane in HITRAN. Those of chapters 12 and 14 also come from a real desert, real fields and a real city, seen by Tanager-1.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 12, 14 and 15 are written, and their numbers come from the lines of methane in HITRAN. Those of chapters 12, 14 and 15 also come from a real desert, real fields and a real city, seen by Tanager-1.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -145,9 +145,9 @@ L3  ✓ adverb                  │   ├── ★ 14.4 Learn it: an autoencode
 L3  ✓ adverb                  │   ├──   14.5 Simulate, then learn: pretrain and fine-tune  [city scene]
 L3  ✓ adjective               │   └──   14.6 Carry the background's error into the gas  [farmland scene]
 L2    verb                    ├── 15 The full retrieval
-L3  ○ verb         algorithm  │   ├── ★ 15.1 Optimal estimation: prior, Jacobian, posterior  [column of air]
-L3  ○ adjective    primitive  │   ├──   15.2 The matched filter as its flat-prior limit  [desert scene]
-L3  ○ noun                    │   └──   15.3 Methane, water and surface, fitted together  ⚒  [farmland scene]
+L3  ✓ verb         algorithm  │   ├── ★ 15.1 Optimal estimation: prior, Jacobian, posterior  [column of air]
+L3  ✓ adjective    primitive  │   ├──   15.2 The matched filter as its flat-prior limit  [desert scene]
+L3  ✓ noun                    │   └──   15.3 Methane, water and surface, fitted together  ⚒  [farmland scene]
 L2    adverb                  └── 16 Learned detectors
 L3  ○ verb         primitive      ├── ★ 16.1 Implant a plume, and see if you find it  [desert scene]
 L3  ○ verb         model          ├── ★ 16.2 Train a U-Net on simulated plumes in real scenes  [desert scene]
@@ -1038,9 +1038,9 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 15.1 ★ | Optimal estimation: prior, Jacobian, posterior | verb | `radtrax.retrieval.var3d.run_gauss_newton` (algorithm) | column of air | prior, forward model, averaging kernel, degrees of freedom | new |
-| 15.2 | The matched filter as its flat-prior limit | adjective | `radtrax.retrieval.matched_filter.apply_image` (primitive) | desert scene | one gas, one pass, no prior | new |
-| 15.3 | Methane, water and surface, fitted together | noun | — | farmland scene | a joint state, trade-offs between causes | new ⚒ |
+| 15.1 ★ | Optimal estimation: prior, Jacobian, posterior | verb | `radtrax.retrieval.var3d.run_gauss_newton` (algorithm) | column of air | prior, forward model, averaging kernel, degrees of freedom | [written](#ftm-optimal-estimation) |
+| 15.2 | The matched filter as its flat-prior limit | adjective | `radtrax.retrieval.matched_filter.apply_image` (primitive) | desert scene | one gas, one pass, no prior | [written](#ftm-flat-prior) |
+| 15.3 | Methane, water and surface, fitted together | noun | — | farmland scene | a joint state, trade-offs between causes | [written](#ftm-together) ⚒ |
 
 (ftm-ch16)=
 ### 16 · Learned detectors
@@ -2076,7 +2076,7 @@ These subjects touch methane and are taught elsewhere, on purpose.
 | 13.3, 13.4, 13.5 | grouped, two-pass and sparse filters | [radtrax#351](https://github.com/jejjohnson/radtrax/issues/351), [radtrax#352](https://github.com/jejjohnson/radtrax/issues/352), [radtrax#354](https://github.com/jejjohnson/radtrax/issues/354) |
 | 13.6, 13.7 | filters for long tails and for several gases | none yet |
 | 14.2 | a background predicted from the other bands; the notebook brings its own | [plumax#162](https://github.com/jejjohnson/plumax/issues/162) |
-| 15.3 | the ground and water vapour in the retrieval | [radtrax#110](https://github.com/jejjohnson/radtrax/issues/110), [radtrax#243](https://github.com/jejjohnson/radtrax/issues/243), [radtrax#244](https://github.com/jejjohnson/radtrax/issues/244) |
+| 15.3 | the ground and water vapour in the retrieval of `radtrax`; the notebook brings its own | [radtrax#110](https://github.com/jejjohnson/radtrax/issues/110), [radtrax#243](https://github.com/jejjohnson/radtrax/issues/243), [radtrax#244](https://github.com/jejjohnson/radtrax/issues/244) |
 | 17.10 | a network that gives one mask for each plume | none yet |
 | 17.12 | Markov random fields on masks, with their best mask and their samples | none yet |
 | 17.14 | the excursion sets of a latent Gaussian field | none yet |
