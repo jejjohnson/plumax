@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 19 are written, and their numbers come from the lines of methane in HITRAN. Those of chapters 12 to 19 also come from real scenes that Tanager-1 saw: deserts, cities and farmland.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 20 are written, and their numbers come from the lines of methane in HITRAN. Those of chapters 12 to 20 also come from real scenes that Tanager-1 saw: deserts, cities and farmland.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -190,11 +190,11 @@ L3  ✓ adverb       strategy   │   ├── ★ 19.3 Cross-sectional flux  [
 L3  ✓ noun         strategy   │   ├── ★ 19.4 Effective wind, and the full error budget  [compressor station]
 L3  ✓ adjective               │   └──   19.5 Plumes cut by the image, in pieces, overlapping  ⚒  [pipeline blowout]
 L2    verb                    ├── 20 Fit the image
-L3  ◐ verb         algorithm  │   ├── ★ 20.1 A plume or puff that predicts the picture  [compressor station]
-L3  ○ adjective    primitive  │   ├── ★ 20.2 Rate and wind trade off: what can't be told apart  [compressor station]
-L3  ◐ adverb       algorithm  │   ├──   20.3 Sample it: rate, source, wind and error model  [pipeline blowout]
-L3  ○ noun         algorithm  │   ├──   20.4 Two leaks in one plume  [gas field]
-L3  ○ adverb                  │   └──   20.5 Amortised: a posterior in milliseconds  ⚒  [compressor station]
+L3  ✓ verb         algorithm  │   ├── ★ 20.1 A plume or puff that predicts the picture  [compressor station]
+L3  ✓ adjective    primitive  │   ├── ★ 20.2 Rate and wind trade off: what can't be told apart  [compressor station]
+L3  ✓ adverb       algorithm  │   ├──   20.3 Sample it: rate, source, wind and error model  [pipeline blowout]
+L3  ✓ noun         algorithm  │   ├──   20.4 Two leaks in one plume  [gas field]
+L3  ✓ adverb                  │   └──   20.5 Amortised: a posterior in milliseconds  ⚒  [compressor station]
 L2    adverb                  └── 21 From radiance to rate, in one model
 L3  ○ adverb       algorithm      ├── ★ 21.1 The plume inside the light model  [desert scene]
 L3  ○ noun         algorithm      ├──   21.2 A leak that changes: 4D-Var on the grid model  [gas well]
@@ -1291,11 +1291,11 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 20.1 ★ | A plume or puff that predicts the picture | verb | `infer_emission_rate` (algorithm) | compressor station | image as data, likelihood, start points | rework, [plume rate](gauss_plume/02_plume_emission_rate_estimation.ipynb), [puff rate](gauss_puff/02_puff_emission_rate_estimation.ipynb) |
-| 20.2 ★ | Rate and wind trade off: what can't be told apart | adjective | `fit_diagnostics` (primitive) | compressor station | ratio of rate to wind, priors that decide | new |
-| 20.3 | Sample it: rate, source, wind and error model | adverb | `infer_emission_rate` (algorithm) | pipeline blowout | NUTS, heavy-tailed noise, posterior checks | rework, [plume rate](gauss_plume/02_plume_emission_rate_estimation.ipynb) |
-| 20.4 | Two leaks in one plume | noun | `infer_multi_source` (algorithm) | gas field | how many sources, switches, shared wind | new |
-| 20.5 | Amortised: a posterior in milliseconds | adverb | — | compressor station | train once, many images, checks on calibration | new ⚒ |
+| 20.1 ★ | A plume or puff that predicts the picture | verb | `infer_emission_rate` (algorithm) | compressor station | image as data, likelihood, start points | [written](#ftm-fit-plume) |
+| 20.2 ★ | Rate and wind trade off: what can't be told apart | adjective | `fit_diagnostics` (primitive) | compressor station | ratio of rate to wind, priors that decide | [written](#ftm-rate-or-wind) |
+| 20.3 | Sample it: rate, source, wind and error model | adverb | `infer_emission_rate` (algorithm) | pipeline blowout | NUTS, heavy-tailed noise, posterior checks | [written](#ftm-posterior) |
+| 20.4 | Two leaks in one plume | noun | `infer_multi_source` (algorithm) | gas field | how many sources, switches, shared wind | [written](#ftm-two-leaks) |
+| 20.5 | Amortised: a posterior in milliseconds | adverb | — | compressor station | train once, many images, checks on calibration | [written](#ftm-amortised) |
 
 (ftm-ch21)=
 ### 21 · From radiance to rate, in one model
@@ -2083,7 +2083,7 @@ These subjects touch methane and are taught elsewhere, on purpose.
 | 18.7 | the connected-area score; the notebook brings its own | [plumax#496](https://github.com/jejjohnson/plumax/issues/496) |
 | 18.9 | a decision rule, and a noise model for the vetting fit; the notebook brings its own | [plumax#158](https://github.com/jejjohnson/plumax/issues/158), [plumax#161](https://github.com/jejjohnson/plumax/issues/161) |
 | 19.5 | short, broken and overlapping plumes; the notebook brings its own | [plumax#495](https://github.com/jejjohnson/plumax/issues/495), [plumax#499](https://github.com/jejjohnson/plumax/issues/499) |
-| 20.5 | a posterior in one pass | [plumax#87](https://github.com/jejjohnson/plumax/issues/87) |
+| 20.5 | a posterior in one pass; the notebook brings its own | [plumax#87](https://github.com/jejjohnson/plumax/issues/87) |
 | 21.4 | ensemble inversions of a source | [plumax#164](https://github.com/jejjohnson/plumax/issues/164) |
 | 22.4 | a head that finds boxes | none yet |
 | 26.5 | a rate of false alarms for each site | [plumax#497](https://github.com/jejjohnson/plumax/issues/497) |
