@@ -10,7 +10,7 @@ keywords: ["methane", "persistency", "Poisson process", "binomial", "event rate"
 
 +++ {"part": "abstract"}
 
-"This site leaks 30 % of the time" and "two leaks begin here every day" are two different statements, and people who plan repairs need the second. Can you get it by counting new leaks in your pictures? No. At our well in Algeria there was *one* leak, ten months long, and counting gives 19, or 9, or 4, depending on how many of the passes you use. Over the Permian Basin the same kind of counting gives 19 new leaks per day at a source if the looks are nine minutes apart, and 0.04 if they're six days apart. To go from a share to a rate you need to know how long a leak lasts, and a few snapshots can't tell. Give it that, and the rate is a count divided by the time that the looks really covered. For a source that was seen on 3 of 13 looks we find about three leaks a day, between 0.8 and 6.1. It works as long as leaks are shorter than the time between two looks.
+"This site leaks 30 % of the time" and "two leaks begin here every day" are two different statements, and people who plan repairs need the second. Can you get it by counting new leaks in your pictures? No. At our well in Algeria there was *one* leak, ten months long, and counting gives 19, or 9, or 4, depending on how many of the passes you use. Over the Permian Basin the same kind of counting gives 19 new leaks per day at a source if the looks are nine minutes apart, and 0.04 if they're six days apart. To go from a share to a rate you need to know how long a leak lasts, and a few snapshots can't tell. Give it that, and the rate is a count divided by the time that the looks really covered. For a source that was seen on 3 of 13 looks we find just under three leaks a day, between 0.7 and 5.8. It works as long as leaks are shorter than the time between two looks.
 
 +++
 
@@ -55,7 +55,7 @@ People who study queues call it Little's law. It holds on average for any mix of
 **Input:** $n$ looks, $k$ of them with a plume; the chance $p_d$ to see a leak; a typical length $D$.
 
 1. Each look sees a leak if it began within the last $D$ hours. So mark these hours before each look.
-2. Add up the hours that are marked, each only once, and take off the misses. That's the time $T$ that the looks cover: $n \, p_d \, D$ if the looks are further apart than $D$, and less if not.
+2. Add up the hours that are marked, each only once, and take off the misses. An hour that one look covers counts $p_d$. One that two looks cover counts a bit more, $1 - (1 - p_d)^2$, since the second can see what the first missed. That's the time $T$: $n \, p_d \, D$ if the looks are further apart than $D$, and less if not.
 3. Count leaks, and not plumes: two plumes within $D$ can be the same leak. The rate is $k / T$, and its range comes from the Poisson law.
 4. Say which $D$ you used. Half the $D$ means twice the rate.
 :::
@@ -171,21 +171,21 @@ Now our source number 96, with 3 plumes in 13 looks. We need two numbers, and we
 
 {
   "figure": "covered",
-  "alt": "The 13 looks at one source over 17 days, each with the stretch of time that it covers. If a leak lasts 3.3 hours the looks cover 32 hours in all, or 25 after taking off the misses, and three plumes make 2.9 leaks a day with a range from 0.8 to 6.1"
+  "alt": "The 13 looks at one source over 17 days, each with the stretch of time that it covers. If a leak lasts 3.3 hours the looks cover 32 hours in all, or 26 after taking off the misses, and three plumes make 2.7 leaks a day with a range from 0.7 to 5.8"
 }
 :::
 
 Press the other lengths. The longer a leak lasts, the more time each look covers, and the fewer leaks you need to explain three plumes.
 ::::
 
-Thirteen times 3.3 hours are 43. But five of the looks come less than 3.3 hours after the one before, and the hours that they share count only once. That leaves 32 hours, and with the misses $T = 0.76 \times 32 = 25$ hours. Three plumes in 25 hours are **2.9 leaks a day**, and the range goes from 0.8 to 6.1.
+Thirteen times 3.3 hours are 43. But five of the looks come less than 3.3 hours after the one before, and the hours that they share count only once. That leaves 32 hours. A single look misses a quarter of the leaks, but if the misses have nothing to do with each other, two looks that share an hour both miss a leak only once in 17 ($0.24^2$). With that, $T = 26$ hours. Three plumes in 26 hours are **2.7 leaks a day**, and the range goes from 0.7 to 5.8.
 
 | if one leak lasts | 1 hour | 3.3 hours | 10 hours | 30 hours |
 |---|---|---|---|---|
-| hours covered, misses taken off | 9 | 25 | 65 | 167 |
+| hours covered, misses taken off | 9 | 26 | 71 | 187 |
 | leaks seen | 3 | 3 | 3 | 2 |
-| leaks per day | 8.1 | 2.9 | 1.1 | 0.3 |
-| range | 2.2 to 17 | 0.8 to 6.1 | 0.3 to 2.3 | 0.05 to 0.7 |
+| leaks per day | 7.9 | 2.7 | 1.0 | 0.3 |
+| range | 2.2 to 17 | 0.7 to 5.8 | 0.3 to 2.1 | 0.05 to 0.6 |
 
 Look at the table for a moment. The looks are the same in all four columns. (In the last one the first two plumes are less than 30 hours apart, so they count as one leak.) The range only covers the luck of three plumes in 13 looks. It doesn't cover that we don't know $D$, and that's the larger doubt. The looks alone give you the share, 30 %, and nothing else.
 
@@ -226,13 +226,15 @@ import numpy as np
 from plumax.population import EmissionCatalog, EmissionEvent, fit_poisson_rate
 
 gaps = np.array([23.8, 142.6, 120.8, 0.9, 21.3, 2.3, 23.8, 25.3, 44.3, 0.3, 2.0, 0.4])   # hours between the 13 looks
-plume_gaps = np.array([23.8, 142.6])                                 # … and between the three that saw a plume
+at = np.r_[0, gaps.cumsum()]                                          # hours since the first look. The first three saw a plume
 seen_again = 0.76
 one = EmissionEvent(x=0.0, y=0.0, time=0.0, emission_rate=1.0, emission_std=0.1, tier="I")
 for spell in (1.0, 3.3, 10.0, 30.0):                                  # hours that a leak lasts
-    hours = spell + np.minimum(gaps, spell).sum()                     # each hour before a look counts once
-    leaks = 1 + (plume_gaps > spell).sum()                            # plumes that can't be the same leak
-    watched = seen_again * hours / 24                                 # days
+    edges = np.sort(np.r_[at - spell, at])                            # a leak that begins in here …
+    middle = (edges[1:] + edges[:-1]) / 2
+    looks = ((at[:, None] > middle) & (at[:, None] - spell < middle)).sum(0)     # … so many looks can see
+    watched = ((1 - (1 - seen_again) ** looks) * np.diff(edges)).sum() / 24      # days, without what they all miss
+    leaks = 2 if spell > 23.8 else 3                                  # the first two plumes can be the same leak
     catalog = EmissionCatalog.from_events([one] * int(leaks))         # only their number matters here
     fit = fit_poisson_rate(catalog, area=1.0, duration=watched)
     low, high = fit.credible_interval(0.9)

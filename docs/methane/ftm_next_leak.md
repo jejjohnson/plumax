@@ -10,14 +10,14 @@ keywords: ["methane", "persistency", "waiting time", "survival function", "hazar
 
 +++ {"part": "abstract"}
 
-A rate is a number for a report. Somebody in a truck needs to know: how long will I wait, and what's the chance to see it in my shift? For a source with 2.9 leaks a day the mean wait is 8 hours, and an eight-hour shift sees a leak begin with a chance of 62 %. But we know this rate only from three plumes. Take that into account and the mean wait becomes 12 hours, since a few of the rates that fit are very slow. And if a leak lasts 10 hours and not 3.3, it's 33 hours. It also changes what a quiet spell means. With a known rate a quiet day tells you nothing. With an unknown one, it tells you that the rate is probably low. We check this on 336 sources in the Permian Basin. After a day on which a source was seen, the chance to see it on the next day with looks is 58 %. After one empty day it's 29 %, after two 11 %. Most of this fall comes out of a model in which every source has a chance of its own and never changes. And at our well in Algeria we ask how many empty looks in a row you need before you may say "repaired".
+A rate is a number for a report. Somebody in a truck needs to know: how long will I wait, and what's the chance to see it in my shift? For a source with 2.7 leaks a day the mean wait is 9 hours, and an eight-hour shift sees a leak begin with a chance of 60 %. But we know this rate only from three plumes. Take that into account and the mean wait becomes 13 hours, since a few of the rates that fit are very slow. And if a leak lasts 10 hours and not 3.3, it's 35 hours. It also changes what a quiet spell means. With a known rate a quiet day tells you nothing. With an unknown one, it tells you that the rate is probably low. We check this on 336 sources in the Permian Basin. After a day on which a source was seen, the chance to see it on the next day with looks is 58 %. After one empty day it's 29 %, after two 11 %. Most of this fall comes out of a model in which every source has a chance of its own and never changes. And at our well in Algeria we ask how many empty looks in a row you need before you may say "repaired".
 
 +++
 
 (ftm-next-leak-problem)=
 ## The problem
 
-In [26.3](#ftm-share-to-rate) we found a rate for one source in the Permian Basin: 2.9 leaks begin per day, with a range from 0.8 to 6.1. Now you get a phone call from the crew that should go there and find the broken valve. They have questions:
+In [26.3](#ftm-share-to-rate) we found a rate for one source in the Permian Basin: 2.7 leaks begin per day, with a range from 0.7 to 5.8. Now you get a phone call from the crew that should go there and find the broken valve. They have questions:
 
 - If we drive there now, how long until it leaks?
 - What's the chance that we see it in one shift?
@@ -70,7 +70,7 @@ For $S = e^{-\lambda t}$ the hazard is $\lambda$ at all times. That's the bus th
 (ftm-next-leak-step-1)=
 ### Step 1: If we knew the rate
 
-Take 2.9 leaks a day as the truth. The mean wait is $24 / 2.9 = 8$ hours. It's the same at any time of the day, and after any quiet stretch. In a shift of eight hours you expect 0.98 leaks. So the chance of at least one is $1 - e^{-0.98} = 62$ %.
+Take 2.7 leaks a day as the truth. The mean wait is $24 / 2.7 = 9$ hours. It's the same at any time of the day, and after any quiet stretch. In a shift of eight hours you expect 0.92 leaks. So the chance of at least one is $1 - e^{-0.92} = 60$ %.
 
 ::::{figure}
 :label: fig-ftm-next-leak-shift
@@ -80,23 +80,23 @@ Take 2.9 leaks a day as the truth. The mean wait is $24 / 2.9 = 8$ hours. It's t
 
 {
   "figure": "shift",
-  "alt": "The chance to see a leak begin against the hours on site, for a rate that you choose. At 2.9 leaks a day it is 62 percent after 8 hours. The range of rates of our source gives anything from 23 to 87 percent"
+  "alt": "The chance to see a leak begin against the hours on site, for a rate that you choose. At 2.7 leaks a day it is 60 percent after 8 hours. The range of rates of our source gives anything from 22 to 85 percent"
 }
 :::
 
 Set your own rate and your own shift. The orange band is what three plumes tell us, if a leak lasts 3.3 hours.
 ::::
 
-Don't mix up 0.98 and 62 %. The first is how many leaks you'd see on average, and sometimes it's two or three. The second is how often you don't come in vain.
+Don't mix up 0.92 and 60 %. The first is how many leaks you'd see on average, and sometimes it's two or three. The second is how often you don't come in vain.
 
 And note what "see one" means here: a leak *begins* while you're there. If you arrive in the middle of one you also see it, and at this source one is on for 30 % of the time.
 
-There's some small print too. We let a leak begin at any time, also while another is still on, as at a site with many valves. If there's only one valve, the next leak has to wait for the end of the last one. Then all 2.9 leaks a day begin in the 70 % of the time that is quiet, and there the rate is $\lambda / (1 - \pi_\text{on}) = 4.2$ a day. The wait falls to 5.7 hours, and the chance for the shift rises to 75 %. For a site that is rarely on, the two are the same.
+There's some small print too. We let a leak begin at any time, also while another is still on, as at a site with many valves. If there's only one valve, the next leak has to wait for the end of the last one. Then all 2.7 leaks a day begin in the 70 % of the time that is quiet, and there the rate is $\lambda / (1 - \pi_\text{on}) = 3.9$ a day. The wait falls to 6.1 hours, and the chance for the shift rises to 73 %. For a site that is rarely on, the two are the same.
 
 (ftm-next-leak-step-2)=
 ### Step 2: But we don't
 
-Our rate comes from three plumes. The band in the figure says what that means: the chance for the shift is between 23 and 87 %. So "62 %" sounds much better than it is.
+Our rate comes from three plumes. The band in the figure says what that means: the chance for the shift is between 22 and 85 %. So "60 %" sounds much better than it is.
 
 What do you say if you have to give one number? Don't take the middle rate. Take *all* rates that fit, work out the answer for each, and average. For a Gamma law the sum is easy:
 
@@ -114,14 +114,14 @@ Check it at $t = 0$: the fraction is 1, so $S = 1$, and nothing has happened yet
 
 {
   "figure": "nothing",
-  "alt": "The chance that no leak has begun yet, over 72 hours. With one known rate it is 38 percent after 8 hours, with all rates that fit 43 percent. Later the second curve stays well above the first"
+  "alt": "The chance that no leak has begun yet, over 72 hours. With one known rate it is 40 percent after 8 hours, with all rates that fit 45 percent. Later the second curve stays well above the first"
 }
 :::
 
 Move to 48 hours. With one rate nearly all waits are over. With all rates that fit, they aren't.
 ::::
 
-In the first hours the two curves agree. So for *one shift* it hardly matters: 57 % instead of 62 %. But the mean wait goes from 8 to **12 hours**. That's because of the slow rates. If the true rate is 0.8 a day, you wait for 30 hours, and those long waits pull the mean up. Half of all waits are still shorter than 6.4 hours.
+In the first hours the two curves agree. So for *one shift* it hardly matters: 55 % instead of 60 %. But the mean wait goes from 9 to **13 hours**. That's because of the slow rates. If the true rate is 0.75 a day, you wait for 32 hours, and those long waits pull the mean up. Half of all waits are still shorter than 6.8 hours.
 
 With a single plume it's worse. Then $k = 1$, and the integral of {eq}`ftm-next-leak-eq-lomax` doesn't end. There's no mean wait at all. (With Jeffreys' start, as in [26.1](#ftm-seen-k-of-n), the law is $\text{Gamma}(k + \tfrac12, T)$. Then the mean exists, but it hangs on that one half.) So for rare sites give the median, or the chance per shift, and never the mean.
 
@@ -129,8 +129,8 @@ And the larger doubt isn't in any of these numbers. We took 3.3 hours for the le
 
 | if one leak lasts | 1 hour | 3.3 hours | 10 hours | 30 hours |
 |---|---|---|---|---|
-| mean wait | 4 hours | 12 hours | 33 hours | 7 days |
-| a leak begins in the shift | 85 % | 57 % | 29 % | 9 % |
+| mean wait | 5 hours | 13 hours | 35 hours | 8 days |
+| a leak begins in the shift | 85 % | 55 % | 27 % | 8 % |
 
 So the honest answer on the phone is a question: does anybody there know how long it usually lasts?
 
@@ -147,14 +147,14 @@ Now somebody has watched the site for 24 hours, and nothing began. What's the ch
 
 {
   "figure": "after",
-  "alt": "The chance of a leak in the next 8 hours against the quiet hours before. With a known rate it stays at 62 percent. With a rate that we have to learn it falls from 57 percent to 37 after a day and 21 after three days"
+  "alt": "The chance of a leak in the next 8 hours against the quiet hours before. With a known rate it stays at 60 percent. With a rate that we have to learn it falls from 55 percent to 36 after a day and 21 after three days"
 }
 :::
 
 The blue line is the bus that forgets, the orange one is you at the bus stop.
 ::::
 
-With a known rate, still 62 %. With the rate that we have to learn, it has dropped to about 37 %, and after three quiet days to 21 %. The site didn't change. Our idea of it did.
+With a known rate, still 60 %. With the rate that we have to learn, it has dropped to about 36 %, and after three quiet days to 21 %. The site didn't change. Our idea of it did.
 
 (ftm-next-leak-basin)=
 ## Is it true?
@@ -209,7 +209,7 @@ Of course a leak can also *end*. Somebody tightens a bolt. In the table, the mod
 
 Is it real? On the hidden parts of the basin it gains 5 more nats, and the range of that goes from $-0.5$ to 10. So it's a hint and no more. In two weeks of flights, a source that's over and one that leaks on two days a year look nearly the same. If you read "the emission stopped" in a report, ask how long they looked.
 
-It matters for the crew, though. Our source 96 was seen on the first three of its nine days, and then on none of six. What's the chance to see it on the next one? If sources never change, 27 %. If they may end for good, 3 %. So before you send a truck for "57 % per shift", look at the order of the plumes. A rate can't see it. It takes three plumes in 13 looks the same way, wherever they are. This one looks like a leak that somebody has repaired already.
+It matters for the crew, though. Our source 96 was seen on the first three of its nine days, and then on none of six. What's the chance to see it on the next one? If sources never change, 27 %. If they may end for good, 3 %. So before you send a truck for "55 % per shift", look at the order of the plumes. A rate can't see it. It takes three plumes in 13 looks the same way, wherever they are. This one looks like a leak that somebody has repaired already.
 
 It's different if you know that the source was *steady*. Take our well in Algeria. During those ten months a look showed a plume in 79 % of the cases ([26.2](#ftm-clear-looks)), and 21 % were empty. About half of these are misses, and the others may be short pauses. For our question we don't have to know which.
 
@@ -246,7 +246,7 @@ Two empty looks happened four times in ten months, so they prove nothing. Three 
 import numpy as np
 from plumax.population import expected_wait_time, occurrence_probability
 
-plumes, watched = 3, 24.6 / 24                                        # from 26.3: three plumes in 24.6 hours
+plumes, watched = 3, 26.2 / 24                                        # from 26.3: three plumes in 26.2 hours
 rate, shift = plumes / watched, 8 / 24                                # per day, days
 print(f"known rate:      wait {24 * float(expected_wait_time('constant', 0.0, lambda_0=rate)):.0f} h, "
       f"a leak in the shift {float(occurrence_probability('constant', 0.0, shift, lambda_0=rate)):.0%}")
