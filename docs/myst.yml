@@ -292,6 +292,24 @@ project:
                   title: "21.3 Two satellites, one rate"
                 - file: methane/ftm_no_slopes.md
                   title: "21.4 No slopes? Ask a crowd"
+        - title: VIII · Who did it?
+          children:
+            - title: "24 · Attribution"
+              children:
+                - file: methane/ftm_footprint.md
+                  title: "24.1 Backwards from the pixel"
+                - file: methane/ftm_which.md
+                  title: "24.2 Which site, or none of them?"
+                - file: methane/ftm_prior.md
+                  title: "24.3 What stands there"
+                - file: methane/ftm_nobody.md
+                  title: "24.4 A plume with no site"
+                - file: methane/ftm_positive.md
+                  title: "24.5 Rates can't be negative"
+                - file: methane/ftm_winds.md
+                  title: "24.6 The wind is wrong"
+                - file: methane/ftm_emulator.md
+                  title: "24.7 A footprint while you wait"
         - title: IX · What can we see?
           children:
             - title: "25 · Probability of detection"

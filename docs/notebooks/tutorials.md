@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 21 are written, and their numbers come from the lines of methane in HITRAN. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 21 and 24 are written, and their numbers come from the lines of methane in HITRAN. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -217,13 +217,13 @@ L3  ○ noun                        └──   23.3 New since last year: change
 
                               VIII · Who did it? (7)
 L2    verb                    └── 24 Attribution
-L3  ○ verb         primitive      ├── ★ 24.1 Run the air backwards: footprints  [gas field]
-L3  ○ verb         primitive      ├── ★ 24.2 Which site? Linear inversion, or none of them  [gas field]
-L3  ○ noun         algorithm      ├── ★ 24.3 The site map as a prior: footprint × infrastructure  [gas field]
-L3  ○ verb                        ├──   24.4 A plume with no site: send the detector back  [gas field]
-L3  ○ adjective    primitive      ├──   24.5 Rates can't be negative: log-normal inversion  [gas field]
-L3  ○ adjective    primitive      ├──   24.6 The wrong wind: an ensemble of footprints  [gas field]
-L3  ○ adverb       model          └──   24.7 A footprint emulator  [gas field]
+L3  ✓ verb         primitive      ├── ★ 24.1 Run the air backwards: footprints  [gas field]
+L3  ✓ verb         primitive      ├── ★ 24.2 Which site? Linear inversion, or none of them  [gas field]
+L3  ✓ noun         algorithm      ├── ★ 24.3 The site map as a prior: footprint × infrastructure  [gas field]
+L3  ✓ verb                        ├──   24.4 A plume with no site: send the detector back  [gas field]
+L3  ✓ adjective    primitive      ├──   24.5 Rates can't be negative: log-normal inversion  [gas field]
+L3  ✓ adjective    primitive      ├──   24.6 The wrong wind: an ensemble of footprints  [gas field]
+L3  ✓ adverb       model          └──   24.7 A footprint emulator  [gas field]
 
                               IX · What can we see? (4)
 L2    noun                    └── 25 Probability of detection
@@ -1483,13 +1483,13 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 24.1 ★ | Run the air backwards: footprints | verb | `compute_footprint` (primitive) | gas field | backward particles, sensitivity to the ground | new |
-| 24.2 ★ | Which site? Linear inversion, or none of them | verb | `linear_gaussian_inversion` (primitive) | gas field | rates per site, an extra class for nobody | new |
-| 24.3 ★ | The site map as a prior: footprint × infrastructure | noun | `infer_masked_k_sources` (algorithm) | gas field | wind evidence times what is there | new |
-| 24.4 | A plume with no site: send the detector back | verb | — | gas field | surprise as a signal, looking again | new |
-| 24.5 | Rates can't be negative: log-normal inversion | adjective | `lognormal_inversion` (primitive) | gas field | positive rates, skewed errors | new |
-| 24.6 | The wrong wind: an ensemble of footprints | adjective | `ensemble_footprints` (primitive) | gas field | many winds, transport error as covariance | new |
-| 24.7 | A footprint emulator | adverb | `FootprintEmulator` (model) | gas field | a network for the footprint, calibration | new |
+| 24.1 ★ | Run the air backwards: footprints | verb | `compute_footprint` (primitive) | gas field | backward particles, sensitivity to the ground | [written](#ftm-footprint) |
+| 24.2 ★ | Which site? Linear inversion, or none of them | verb | `linear_gaussian_inversion` (primitive) | gas field | rates per site, an extra class for nobody | [written](#ftm-which) |
+| 24.3 ★ | The site map as a prior: footprint × infrastructure | noun | `infer_masked_k_sources` (algorithm) | gas field | wind evidence times what is there | [written](#ftm-prior) |
+| 24.4 | A plume with no site: send the detector back | verb | — | gas field | surprise as a signal, looking again | [written](#ftm-nobody) |
+| 24.5 | Rates can't be negative: log-normal inversion | adjective | `lognormal_inversion` (primitive) | gas field | positive rates, skewed errors | [written](#ftm-positive) |
+| 24.6 | The wrong wind: an ensemble of footprints | adjective | `ensemble_footprints` (primitive) | gas field | many winds, transport error as covariance | [written](#ftm-winds) |
+| 24.7 | A footprint emulator | adverb | `FootprintEmulator` (model) | gas field | a network for the footprint, calibration | [written](#ftm-emulator) |
 
 (ftm-part-9)=
 ## Part IX · What can we see?
