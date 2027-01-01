@@ -105,9 +105,9 @@ In the city the picture is clear. The strongest false finds are the darkest pixe
 
 You can also see it in the gallery: next to the false plume on the water there are pixels that read strongly **negative**. Noise goes both ways. Gas doesn't.
 
-If we divide each pixel by its own noise wherever that's larger than the scene's, 9 of the 30 stay above the line in the city and as many in the fields. So this is a cheap first test.
+If we divide each pixel by its own noise wherever that's larger than the scene's, 9 of the 30 stay above the line in the city and 8 in the fields. So this is a cheap first test.
 
-But look at the **desert**. Again half of them, 15 of 30, lie on the darkest 5 % of the ground, and this time their own noise is only 1.2 to 1.6 times the scene's. There it's the ground itself: dark pads and tracks that differ from sand in color. At least we think so. If we divide by each pixel's own noise, 19 of the 30 are still there.
+But look at the **desert**. Again half of them, 15 of 30, lie on the darkest 5 % of the ground, and this time their own noise is only 1.2 to 1.6 times the scene's. There it's the ground itself: dark pads and tracks that differ from sand in color. At least we think so. If we divide by each pixel's own noise, 18 of the 30 are still there.
 
 (ftm-fools-library)=
 ## How common are such surfaces?
