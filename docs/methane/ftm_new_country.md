@@ -223,6 +223,21 @@ In all of this the open map is the judge, and we know from [22.2](#ftm-open-maps
 | Iraq | 26 | 25 | 1 | 0 | 0 |
 | Algeria | 40 | 6 | 0 | 26 | 8 |
 
+::::{figure}
+:label: fig-ftm-new-country-looked
+
+:::{anywidget} figures/new_country.mjs
+:css: figures/start.css
+
+{
+  "figure": "looked",
+  "alt": "Finds that are not on the open map, in Argentina, Siberia, Iraq and Algeria, with what we saw there"
+}
+:::
+
+The first example of each kind in our list, 480 m wide. The buttons say how many there were.
+::::
+
 In Iraq what it shows us is nearly always a pad. The map calls half of its finds mistakes, and they're large sandy squares that nobody has drawn. But it shows us little: it finds only 15 % of the pads on the map. So part of the low score is the map's fault, and a larger part is the network's. In Algeria it's wrong indeed: it marks houses, building lots and whole blocks of a town. In Siberia it likes crossings of roads.
 
 So the same low score can mean two things, a bad network or a bad map. Only looking tells them apart.
