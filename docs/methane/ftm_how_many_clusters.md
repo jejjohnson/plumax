@@ -115,9 +115,9 @@ The usual way to choose $K$ is BIC. It rewards a good fit and charges for each p
 Switch to the noise on other pixels. That's closer to what we want.
 ::::
 
-BIC falls until 24 clusters. It isn't wrong. The city really isn't a sum of four bell curves, and with 97,000 pixels even a small misfit is worth a new one. But BIC answers "what describes this ground?" and we ask "what shows the gas?"
+BIC falls until 24 clusters. It isn't wrong. The city really isn't a sum of four bell curves, and with the 32,000 pixels that we score even a small misfit is worth a new one. But BIC answers "what describes this ground?" and we ask "what shows the gas?"
 
-The noise on rows that weren't used is a better hint. It drops from 318 ppm·m with one cluster to 295 with two, 287 with four and 280 with eight, and then hardly moves: 276 with 32.
+The noise on rows that weren't used is a better hint. We take the spread of the middle half of the pixels here, so that a few wild ones don't decide. That's why it's smaller than the 441 of [13.1](#ftm-clusters). It drops from 318 ppm·m with one cluster to 295 with two, 287 with four and 280 with eight, and then hardly moves: 276 with 32.
 
 (ftm-how-many-clusters-step-3)=
 ### Step 3: Ask the leaks
@@ -146,14 +146,14 @@ Pick a way of sorting. The band holds 8 of 10 redraws of the leaks.
 | 16 | 353 | 380 | 314 |
 | 32 | 335 | 350 | **298** |
 
-These are kg/h, at ten false finds in the clean city. The bands are about 30 kg/h wide. So with hard clusters **everything after two is a tie**. The sorting matters as much as the number, by the way: the four clusters of [13.1](#ftm-clusters) were sorted by all 57 channels, and got 313.
+These are kg/h, at ten false finds in the clean city. The bands are 20 to 50 kg/h wide, and the numbers come from one start of the mixture. So with hard clusters **everything after two is a tie**. The sorting matters as much as the number, by the way: the four clusters of [13.1](#ftm-clusters) were sorted by all 57 channels, and got 313.
 
-"Lean on the rest" mixes each cluster's covariance with the common one, as if 300 more pixels of average ground were in it. On this scene it doesn't help, because even with 32 clusters an average one has 3,000 pixels. Keep it for small scenes.
+"Lean on the rest" mixes each cluster's covariance with the common one, as if 300 more pixels of average ground were in it. On this scene it doesn't help, and with 16 and 32 clusters it's even a little worse: a small cluster is small because it's *unlike* the rest, so the rest is a poor teacher. At least that's our reading. Keep it for scenes where a cluster has fewer than a few hundred pixels.
 
 (ftm-how-many-clusters-step-4)=
-### Step 4: Let a pixel belong to several
+### Step 4: Ask every filter
 
-At 30 m, a pixel can be half roof and half tree. The mixture doesn't say "roof". It says "70 % roof, 30 % tree". Hard sorting throws that away. So read the pixel with every filter, and average:
+At 30 m, a pixel can be half roof and half tree. Often the mixture can't decide about such a pixel. It doesn't say "roof". It says "roof, with a chance of 70 %". (That's how sure it is, and not how much roof there is.) Hard sorting throws that away. So read the pixel with every filter, and average:
 
 :::{important} Shared out
 
@@ -168,7 +168,7 @@ $$ (ftm-how-many-clusters-eq-soft)
 $r_{ik}$ is the chance that pixel $i$ is of kind $k$, $\hat\alpha_{ik}$ is its reading with the filter of kind $k$, and $\sigma_k$ is the noise of that filter. A quiet filter counts for more.
 :::
 
-Now extra clusters do no harm, and bring a little each time. At 32 it's 298 kg/h, with 8 of 10 redraws between 288 and 310. With hard clusters it's 335. The jumps along the edges between two kinds are gone, and those jumps make false finds.
+Now extra clusters do no harm, and bring a little each time. At 32 it's 298 kg/h, with 8 of 10 redraws between 288 and 310. With hard clusters it's 335. The jumps along the edges between two kinds are gone. We think that's where the gain comes from, because a jump can look like a plume's edge, but we didn't test it.
 
 **What would we do?** Start with four, shared out. Check that the smallest cluster has at least twenty times as many pixels as there are channels *and* as the plume has. Then the law promises at least 90 % of the gas. Go higher only if leaks that you put in say so.
 

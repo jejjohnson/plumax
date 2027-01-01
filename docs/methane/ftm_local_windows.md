@@ -12,7 +12,7 @@ abbreviations:
 
 +++ {"part": "abstract"}
 
-Ground near a pixel is often like the pixel, so why not learn the background from its neighbours? Over the fields of Flevoland we tried it in every way we could think of. A window of 15 by 15 pixels takes 42 % of a plume's gas away, and finds *fewer* leaks than one average for the scene. Detector columns are different: there the reason is the instrument, and a zero for each column takes the leak we find from 757 to 583 kg/h. But both lose to the kinds of ground from 13.1, with 285. The best is kinds with a zero per column, 259. Here it matters more *what* the ground is than where.
+Ground near a pixel is often like the pixel, so why not learn the background from its neighbours? Over the fields of Flevoland we tried it in every way we could think of. A window of 15 by 15 pixels takes 42 % of a plume's gas away, and finds *fewer* leaks than one average for the scene. Detector columns are different: there the reason is the instrument, and a zero for each column takes the leak we find from 757 to 583 kg/h. Sort by the kinds of ground from 13.1 on top of the zeros, and it's 285. The best gives every kind its own zero in each column, 259. Here it matters more *what* the ground is than where.
 
 +++
 
@@ -85,7 +85,7 @@ The first line is the zero of the column, the second the mean of the window. $r$
 Step through the five ways. None of what you see is methane that we know of.
 ::::
 
-With one filter the stripes alone have a spread of 527 ppm·m. The zeros take them out, and the leak that we find half of the time goes from 757 to 583 kg/h.
+Read each column's zero with the filter's weights, and the stripes have a spread of 527 ppm·m. The zeros take them out, and the leak that we find half of the time goes from 757 to 583 kg/h.
 
 **Why not a whole filter for each column?** Then every column has its own covariance, from 300 pixels and for 57 channels. We did it, with the instrument's noise added as [12.3](#ftm-covariance) recommends, and it gets 546. One filter for every 10 columns gets 574, for every 50 columns 595. So the extra covariances bring a little here, where in the desert they brought nothing. Most of the gain is still in the zeros.
 
@@ -136,7 +136,7 @@ And what do we get for it? Nothing. The best window is the largest, 61 pixels, w
 
 {
   "figure": "ways",
-  "alt": "The leak that is found half of the time, for twelve ways to learn the background. One filter needs 757 kilograms an hour. A zero or a filter per column needs 546 to 595. Windows need 615 to 703. A filter for each kind of ground needs 285, and with a zero for each kind and column 259"
+  "alt": "The leak that is found half of the time, for twelve ways to learn the background. One filter needs 757 kilograms an hour. A zero or a filter per column needs 546 to 595. Windows need 615 to 703. Zeros and then a filter for each kind of ground need 285, and with a zero for each kind and column 259"
 }
 :::
 
@@ -149,13 +149,13 @@ Orange ways know the kind of ground. The bars hold 8 of 10 redraws of the leaks.
 | the whole scene, a zero per column | 583 |
 | each detector column by itself | 546 |
 | windows of 31 by 31 | 652 |
-| four kinds of ground | 285 |
-| four kinds, with the mean of a window of 31 | 272 |
-| **four kinds, each with a zero per column** | **259** |
+| a zero per column, then four kinds | 285 |
+| a zero per column, then four kinds and the mean of a window of 31 | 272 |
+| **four kinds, with a zero for each kind and column** | **259** |
 
-There's a clear winner. A pixel of wet soil is like other wet soil three kilometres away, and nothing like the wheat next to it. Once the kinds are sorted, place adds a little: the zeros and the window each bring some 10 or 25 kg/h more, and the bars of the last three rows overlap.
+There's a clear winner. A pixel of wet soil is like other wet soil three kilometres away, and nothing like the wheat next to it. Compare 583 with 285: that's what the kinds do. Once they're sorted, place adds little. The window brings 13 kg/h more and a zero for each kind and column 26, and the bars of the last three rows overlap. (As in 13.1, the kinds were fitted once, without the leaks.)
 
-The last row is a zero for each *pair* of kind and column, as long as ten pixels share it. It works because an element of the detector errs differently on dark light and on bright light.
+The last row is a zero for each *pair* of kind and column, as long as ten pixels share it. Why might it help? An element of the detector can err differently on dark light and on bright light. That's a guess, and the bars are too wide to lean on it.
 
 **When would a window win?** When the ground changes smoothly and the plume is small next to the window: open ocean, a plain under drifting haze, a large desert. Measure it on your scene, in the way of Step 4.
 
@@ -201,7 +201,7 @@ print(f"window, channel by channel {own.std():6.0f}")
 
 | We assumed | Fails when | What you see | Then |
 |---|---|---|---|
-| a plume crosses many columns | the wind blows along the flight | the column's zero eats it | go twice, [13.4](#ftm-two-passes) |
+| a plume crosses many columns | the wind blows along the flight | the column's zero eats it | one average for the scene, [13.4](#ftm-two-passes) |
 | a column has hundreds of clean pixels | short scenes, clouds | noisy zeros | one zero for a few columns |
 | the ground is smooth in the window | fields, roads, coasts | edges in the map | kinds of ground |
 | the detector's errors stay the same along the flight | long strips | stripes that fade in and out | zeros for pieces of the strip |

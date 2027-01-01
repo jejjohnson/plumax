@@ -2,7 +2,7 @@
 title: "13.8 · One background from many scenes, streamed"
 subtitle: "Follow the methane · find the gas"
 short_title: "13.8 Many scenes"
-description: "Learn the ground once from an archive, and use it on every new scene. Running sums let 320 MB go by while 9 MB are in memory. Then we ask whether a foreign background is any good: surprisingly yes, and you need it only when your own scene has few clean pixels."
+description: "Learn the ground once from an archive, and use it on every new scene. Running sums take in 320 MB, 9 MB at a time. Then we ask whether a foreign background is any good: surprisingly yes, and you need it only when your own scene has few clean pixels."
 label: "ftm-many-scenes"
 date: "2027-01-01"
 keywords: ["methane", "matched filter", "streaming", "Welford", "archive", "running covariance", "stripes", "Tanager-1", "radtrax"]
@@ -12,7 +12,7 @@ abbreviations:
 
 +++ {"part": "abstract"}
 
-Some scenes are too small or too cloudy to teach a filter their ground. An archive could. We take twelve deserts from Nevada to Niger, 712,587 clean pixels, and learn one covariance from them in a stream: one batch of 9 MB at a time, and 26 kB of sums. It equals the covariance of everything at once to 15 digits. On a thirteenth desert, which it has never seen, its filter has 1.15 times the least noise. Below about 200 clean pixels of your own that's better than anything you can learn on the spot. Above it, your own ground wins. And the detector's stripes can't come from the archive at all: between October 2024 and February 2025 they turned upside down.
+Some scenes are too small or too cloudy to teach a filter their ground. An archive could. We take twelve deserts from Nevada to Niger, 712,587 clean pixels, and learn one covariance from them in a stream: batches of 9 MB go into 26 kB of sums. It equals the covariance of everything at once to 15 digits. On a thirteenth desert, which it has never seen, its filter has 1.15 times the least noise. With fewer than about 200 clean pixels of your own, that's better than any covariance we could learn on the spot. Above it, your own ground wins. And the detector's stripes can't come from the archive at all: between October 2024 and February 2025 they turned upside down.
 
 +++
 
@@ -29,7 +29,7 @@ It's a climatology. You have 30 years of sea surface temperature on disk and wan
 
 ### Running example: thirteen deserts
 
-Twelve scenes of Tanager-1 from its open data: Nevada (three), Arizona, Mexico, Texas, Senegal, Sudan, Niger, South Africa, Yemen and Saudi Arabia, from September 2024 to September 2025. We read some rows of each, in the same 56 channels. The thirteenth is our desert in Syria, which plays the new scene. In each, every detector column has its own mean taken away, so the archive teaches how the ground *varies*, and not where its middle is.
+Twelve scenes of Tanager-1 from its open data: Nevada (three), Arizona, Mexico, Texas, Senegal, Sudan, Niger, South Africa, Yemen and Saudi Arabia, from September 2024 to September 2025. We read some rows of each, in the nearest 56 channels. For the ten scenes of 2025 those sit 0.22 nm away from the new scene's, a twentieth of a channel, and we left it at that. The thirteenth is our desert in Syria, which plays the new scene. In each, every detector column has its own mean taken away, so the archive teaches how the ground *varies*, and not where its middle is.
 
 (ftm-many-scenes-idea)=
 ## The idea
@@ -79,7 +79,7 @@ The last term is the spread *between* the parts. If $B$ is a single new pixel, t
 | one batch | 9 MB |
 | the sums that are kept | 0.026 MB |
 
-There were 44 batches. We compared the stream with the covariance of everything at once, on three of the scenes: no entry differs by more than two parts in 10¹⁵. So streaming isn't an approximation. Keep the sums of each scene, too. Then you can leave one out, or build an archive of summer only, without reading a pixel again.
+There were 44 batches. (Our script opens one scene at a time, because it takes each column's mean away first. The sums see only a batch.) We compared the stream with the covariance of everything at once, on three of the scenes: no entry differs by more than two parts in 10¹⁵. So streaming isn't an approximation. Keep the sums of each scene, too. Then you can leave one out, or build an archive of summer only, without reading a pixel again.
 
 (ftm-many-scenes-good)=
 ## Is a foreign ground any good?
@@ -145,7 +145,9 @@ Find the place where the lines cross.
 | 320 | 1.12 | **1.09** | 1.13 |
 | 1,000 | **1.04** | 1.06 | 1.10 |
 
-With 10 clean pixels the archive halves the noise. At 200 it's a tie with the repair from 12.3, and after that your own ground knows better. A whole scene has a hundred thousand pixels. So the archive isn't for ordinary scenes. It's for the gap between two clouds, for one detector column, and for the first look while the scene is still coming down.
+A caution before you use the table. In each row the detector's zeros are known from the whole scene, so this is a test of the **covariance** only. With 10 clean pixels in all you couldn't have 607 zeros.
+
+With 10 clean pixels the archive halves the noise. Near 200 it's a tie with the repair from 12.3, and after that your own ground knows better. A whole scene has a hundred thousand pixels. So the archive isn't for ordinary scenes. It's for a single detector column, for one rare kind of ground, or for a small piece of a scene whose zeros you have from the rest.
 
 (ftm-many-scenes-step-4)=
 ### Step 4: What you can't take from an archive
@@ -169,9 +171,9 @@ Pick two scenes. Below are their stripes in the first 120 columns.
 
 There are two blocks. The scenes of 2025 share their stripes, with correlations of up to 0.93. The three from September and October 2024 share theirs. And *between* the blocks nearly all are reversed, some weakly and some strongly: the Syrian scene of October 2024 has −0.19 to −0.78 with those of 2025. Where one reads too much, the other reads too little.
 
-Something changed between October 2024 and February 2025. A new calibration would do it, and overdo it, but that's our guess. The files don't say, or we didn't find it.
+Something changed between October 2024 and February 2025. The files show one change: in all ten scenes of 2025 the centre of our first channel lies 0.22 nm lower than in the three of 2024. So the instrument was calibrated anew. Whether that turned the stripes, and overdid it, is our guess.
 
-So an archive of 2025 would make the stripes of our scene *stronger*, if you used its zeros. **Take the covariance from the archive and the zeros from the scene.** It's the sentence of [12.3](#ftm-covariance) again: a mean needs few pixels, a covariance many. If you need the zeros from elsewhere, take them from the same weeks.
+So an archive of 2025 would make the stripes of our scene *stronger*, if you used its zeros. **Take the covariance from the archive and the zeros from the scene.** It's the sentence of [12.3](#ftm-covariance) again: a mean needs few pixels, a covariance many. If you need the zeros from elsewhere, take them from the same weeks, and expect half a repair: the three scenes of 2024 agree with each other at 0.45 to 0.81 only.
 
 (ftm-many-scenes-code)=
 ## The code
@@ -224,9 +226,9 @@ print(f"merged against all at once: {np.abs(total.covariance(ddof=0) - at_once).
 | the archive is clean | it's an archive of oil fields | the filter learns to ignore leaks | mask the known plumes, or drop the pixels above a line |
 | each scene counts by its pixels | one huge scene | the archive is that scene | add the sums with equal weights |
 
-If you remember one thing: **borrow the covariance, measure the noise, and never borrow the stripes.**
+If you remember one thing: **borrow the covariance, measure the noise, and don't borrow the stripes.**
 
-That ends the chapter. [Chapter 14](#ftm-ch14) leaves the statistics of the ground behind, and asks what this very ground would look like without the plume.
+That ends the chapter. Next, chapter 14 ([14.1](#ftm-four-backgrounds)) leaves the statistics of the ground behind, and asks what this very ground would look like without the plume.
 
 (ftm-many-scenes-words)=
 ## Words and symbols

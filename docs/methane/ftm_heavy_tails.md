@@ -2,7 +2,7 @@
 title: "13.6 · Heavy tails: log-normal, Student-t, ACE"
 subtitle: "Follow the methane · find the gas"
 short_title: "13.6 Heavy tails"
-description: "The bell curve says that no pixel of a city should lie far from the average. Thousands do. Three detectors expect that, and ask how strange a pixel is before they believe its gas. They find leaks a third smaller than the matched filter does."
+description: "The bell curve says that no pixel of a city should lie far from the average. Thousands do. Three detectors expect that, and ask how strange a pixel is before they believe its gas. The best of them finds leaks a third smaller than the matched filter does."
 label: "ftm-heavy-tails"
 date: "2027-01-01"
 keywords: ["methane", "matched filter", "heavy tails", "Student-t", "log-normal", "ACE", "adaptive coherence estimator", "false alarms", "Tanager-1"]
@@ -84,7 +84,7 @@ For a bell curve in 57 channels, this number hardly varies: nearly every pixel l
 
 {
   "figure": "tail",
-  "alt": "How many clean pixels lie beyond a distance, on scales of powers of ten. The bell curve falls off a cliff just after 1. The pixels of the city fall slowly: 4 percent lie beyond 2.5 and nearly 1 percent beyond 10. The t law with 3.7 degrees of freedom runs close to them as far as about 6, and a little below after that"
+  "alt": "How many clean pixels lie beyond a distance, on scales of powers of ten. The bell curve falls off a cliff just after 1. The pixels of the city fall slowly: 4 percent lie beyond 2.5 and nearly 1 percent beyond 10. The t law with 3.7 degrees of freedom runs close to them as far as about 6, and below after that"
 }
 :::
 
@@ -163,7 +163,7 @@ Then allow only three false finds. That's where tails matter most.
 |:--|--:|--:|--:|
 | filter on the light | 1,000 | 786 | 538 |
 | filter on the logarithm | 746 | 449 | 308 |
-| two kinds of ground | 409 | 341 | 279 |
+| two clusters, a filter for each ([13.1](#ftm-clusters)) | 409 | 341 | 279 |
 | the angle, ACE | 373 | 339 | 259 |
 | $t$ law, $\nu = 10$ | 357 | 298 | 242 |
 | $t$ law, $\nu = 30$ | 353 | **292** | 247 |
@@ -172,7 +172,7 @@ These are the leaks in kg/h that are found half of the time, with 96 leaks of ea
 
 **The stricter you are, the more the law matters.** With 30 false finds allowed, the filter is about a quarter behind. With three, it needs a leak twice as large.
 
-**You don't have to choose $\nu$ well.** The $t$ law that fits the distances best has $\nu = 3.7$. But 10 to 100 finds the same leaks or slightly smaller ones. Fitting the ground and finding the gas are two questions, as we saw with BIC in [13.2](#ftm-how-many-clusters). Take 10 or 30, and go on.
+**You don't have to choose $\nu$ well.** The $t$ law that fits the distances best has $\nu = 3.7$. With $\nu = 3$ it finds 339 kg/h, like ACE, with 5 it's 321, and from 10 to 100 it's 292 to 306. We chose 30 on the same leaks that score it, so don't read much into 292 against 298. Fitting the ground and finding the gas are two questions, as we saw with BIC in [13.2](#ftm-how-many-clusters). Take 10 or 30, and go on.
 
 **It does what clusters do.** A filter for each of four kinds got 313 kg/h in [13.1](#ftm-clusters). The $t$ law gets 292 with one background. Both let dark ground have its own line. Clusters say *which* ground is noisy, the $t$ law sees it pixel by pixel. We haven't tried both together.
 

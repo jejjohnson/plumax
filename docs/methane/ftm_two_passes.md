@@ -12,7 +12,7 @@ abbreviations:
 
 +++ {"part": "abstract"}
 
-Nobody tells the filter where the plume is, so the plume helps to define what's normal, and is then partly subtracted from itself. We hide plumes in small pieces of a real desert and read them. A leak of 10 t/h loses a third of its gas if it drifts across the detector's columns, and 84 % if it drifts along one. So go twice: mark what looks like gas, learn the ground again without it, read again. Across the columns one more pass brings 94 %. Along them it takes three. Leaving the plume's pixels out works better than taking the found gas away. And stop early: for a faint plume, the fourth pass reads more gas than there is.
+Nobody tells the filter where the plume is, so the plume helps to define what's normal, and is then partly subtracted from itself. We hide plumes in small pieces of a real desert and read them. A leak of 10 t/h loses a third of its gas if it drifts across the detector's columns, and 84 % if it drifts along one. So go twice: mark what looks like gas, learn the ground again without it, read again. Across the columns one more pass brings 94 %. Along them it takes three. For strong plumes along a column, leaving the plume's pixels out works better than taking the found gas away. And stop early: with one average for the scene, a faint plume reads 113 % in the third pass and 140 % in the sixth.
 
 +++
 
@@ -42,7 +42,7 @@ The plume fills more of a small scene than of a large one. So we cut pieces of 1
 1. Learn the ground from all pixels, and read the gas ([Step 1](#ftm-two-passes-step-1)).
 2. Mark what looks like gas, and a margin around it ([Step 2](#ftm-two-passes-step-2)).
 3. Learn the ground again from the rest, and read **all** pixels again.
-4. Repeat until the mark stops growing, and no longer ([Step 3](#ftm-two-passes-step-3)).
+4. Go once or twice more if the mark still grows along a plume, and then stop ([Step 3](#ftm-two-passes-step-3), [Step 4](#ftm-two-passes-step-4)).
 :::
 
 (ftm-two-passes-loss)=
@@ -72,7 +72,7 @@ $$ (ftm-two-passes-eq-cov)
 $\sigma$ is the noise of the filter that learned from clean ground. This is the formula of Sherman and Morrison, which inverts a matrix plus one more pattern.
 :::
 
-The weights only get shorter, they don't turn. And since we divide by $\mathbf{w}^\top \mathbf{t}$ anyway, **the reading doesn't change at all**. What does change is the noise that the filter promises: $\sqrt{\sigma^2 + v}$ in place of $\sigma$. So the map looks less sure than it is, and a threshold in noises misses plumes. Theiler and Foy worked this out in 2006 [@theiler2006].
+The vector of weights, $\mathbf{w} = \boldsymbol{\Sigma}^{-1}\mathbf{t}$, only gets shorter, it doesn't turn. And since we divide by $\mathbf{w}^\top \mathbf{t}$ anyway, **the reading doesn't change at all**. What does change is the noise that the filter promises: $\sqrt{\sigma^2 + v}$ in place of $\sigma$. So the map looks less sure than it is, and a threshold in noises misses plumes. Theiler and Foy worked this out in 2006 [@theiler2006].
 
 **Does it hold?** Nearly. Take 10 t/h along a column, with one average for the scene. The law for the mean says that 79 % of the gas should be left.
 
@@ -92,7 +92,7 @@ There are two ways to clean.
 - **Leave out:** mark the pixels that look like gas, and learn from the others.
 - **Take away:** keep all pixels, but subtract the gas that you found, $\mathbf{x}_i - \hat\alpha_i \mathbf{t}$.
 
-Our mark is generous. We blur the map a little, mark what's above **one** noise, and add a margin of two pixels. That marks a quarter to a third of a piece, and most of it is clean ground. It doesn't matter: clean pixels are cheap, and gas that stays in is dear.
+Our mark is generous. We blur the map a little, mark what's above **one** noise, and add a margin of two pixels. That marks a quarter to a third of a piece, and for a faint leak most of it is clean ground. In the first rounds that's a good trade: a few clean pixels less cost little, and gas that stays in costs a lot. [Step 4](#ftm-two-passes-step-4) shows where the trade turns bad.
 
 ::::{figure}
 :label: fig-ftm-two-passes-rounds
@@ -143,7 +143,7 @@ The share of the gas that's read, with a zero for each column and the plume left
 | 1,000 | **along** | 20 % | 35 % | 42 % | 46 % | 53 % | 96 % |
 | 10,000 | **along** | 16 % | 39 % | 81 % | 96 % | 97 % | 96 % |
 
-The last column is a filter that learned from exactly the pixels without gas. It isn't at 100 % because gas at these amounts has begun to saturate ([12.2](#ftm-target)).
+The last column is a filter that learned from exactly the pixels without gas. At 10 t/h it isn't at 100 % because so much gas has begun to saturate ([12.2](#ftm-target)). At 300 kg/h it's the ground: a faint plume covers few pixels, and what they read by chance moves the sum. There 8 of 10 places lie between 68 and 115 % across, and between 39 and 126 % along.
 
 **Across the columns, two passes do it.** That's why people say "two passes".
 
@@ -151,7 +151,7 @@ The last column is a filter that learned from exactly the pixels without gas. It
 
 If a plume runs along the flight, don't iterate and hope. Drop the zeros for a moment: with *one* average for the scene, the 1,000 kg/h read 77 % in the first pass and 100 % in the second. The stripes come back, but a plume that you can see beats a clean map without it.
 
-**Leave out, don't take away.** At 10 t/h along a column, five more rounds of taking away reach 68 %, and leaving out is at 96 % after three. Taking away only ever removes what was *found*, so if you've found 16 %, the other 84 % stay in.
+**Leave strong plumes out, don't take them away.** At 10 t/h along a column, five more rounds of taking away reach 68 %, and leaving out is at 96 % after three. Taking away only ever removes what was *found*, so if you've found 16 %, the other 84 % stay in. At 3 t/h it's the same, 72 % against 102 %. For the two smaller leaks along a column, whose mark stays small, taking away gets a little further (66 % against 53 % at 1,000 kg/h), and neither is good. Across the columns the two end level.
 
 (ftm-two-passes-step-4)=
 ### Step 4: Know when to stop
@@ -160,12 +160,12 @@ Look at the 300 kg/h in the figure, across the columns, with one average. 87 %, 
 
 Each round leaves out whatever reads high. Some of it isn't gas, only noise that went up. Without those pixels the ground's mean sinks a little. So everything reads a little higher, and more pixels pass the line. The loop feeds itself. It's the same trap as throwing out "outliers" from a fit until the fit is perfect.
 
-So: **two passes for a start, a third if the mark still grows along a plume, and never until it "converges".** And look at the clean ground. If its average leaves zero, you've gone too far.
+So: **two passes for a start, a third and a fourth only for a strong plume whose mark still grows, and never until it "converges".** And watch the middle pixel of the *whole* map. Most pixels are clean, so it should stay near zero. If it climbs from round to round, you've gone too far. (Don't watch the unmarked pixels. Their average is zero by construction.)
 
 (ftm-two-passes-real)=
 ### Step 5: The twelve real plumes
 
-In a whole scene a plume is a small part, 320 pixels in a column and not 120. Does any of this matter there? We read the desert once with everything in it, and once with the published plumes left out. Both have zeros per column.
+In a whole scene a plume is a small part, 320 pixels in a column and not 120. Does any of this matter there? We read the desert once with everything in it, and once with Carbon Mapper's published plumes left out, which is a better mark than ours would be. Both have zeros per column.
 
 ::::{figure}
 :label: fig-ftm-two-passes-real
@@ -230,7 +230,7 @@ for k in range(5):
 | We assumed | Fails when | What you see | Then |
 |---|---|---|---|
 | some of each column is clean | short pieces, long plumes | the zero can't be learned | zeros from another scene of the same week, [13.8](#ftm-many-scenes) |
-| what reads high is gas | roofs, lakes | good ground is left out, and nothing else happens | fine, as long as there's enough left |
+| what reads high is gas | roofs, lakes, plain noise | good ground is left out, and everything reads higher | fine for a round or two, then stop |
 | the plume shows in the first pass | faint leaks along a column | it never gets marked | one average for the scene |
 | the gas follows the fingerprint | very strong plumes | a few percent missing even at the end | the curve of [12.2](#ftm-target) |
 
@@ -247,7 +247,7 @@ Next, in [13.5](#ftm-sparse), we tell the filter that gas is rare and never nega
 |:--|:--|:--|:--|
 | $\mathbf{x}_i$ | the logarithm of pixel $i$'s light | $\mathbb{R}^{D_b}$ | — |
 | $\mathbf{t}$ | methane's fingerprint | $\mathbb{R}^{D_b}$ | (ppm·m)⁻¹ |
-| $\mathbf{w}$ | the filter's weights | $\mathbb{R}^{D_b}$ | ppm·m |
+| $\mathbf{w}$ | the filter's weights, $\boldsymbol{\Sigma}^{-1}\mathbf{t}$, before they're divided by $\mathbf{w}^\top\mathbf{t}$ | $\mathbb{R}^{D_b}$ | (ppm·m)⁻¹ |
 | $f$, $\bar\alpha$ | the share of pixels with gas, and the average gas in them | $[0, 1]$, $\mathbb{R}$ | —, ppm·m |
 | $v$ | the variance of the gas over the scene | $\mathbb{R}_{\geq 0}$ | (ppm·m)² |
 | $\boldsymbol{\Sigma}$, $\boldsymbol{\Sigma}_\text{seen}$ | the covariance of the ground, and of the ground with gas | $\mathbb{R}^{D_b \times D_b}$ | — |

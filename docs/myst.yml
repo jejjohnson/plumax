@@ -164,6 +164,28 @@ project:
                   title: "13.7 Several gases"
                 - file: methane/ftm_many_scenes.md
                   title: "13.8 Many scenes"
+            - title: "14 · The background"
+              children:
+                - file: methane/ftm_four_backgrounds.md
+                  title: "14.1 Four backgrounds"
+                - file: methane/ftm_other_bands.md
+                  title: "14.2 The other bands"
+                - file: methane/ftm_simulated_ground.md
+                  title: "14.3 Simulate the ground"
+                - file: methane/ftm_learned_ground.md
+                  title: "14.4 Learn the ground"
+                - file: methane/ftm_pretrain.md
+                  title: "14.5 Simulate, then learn"
+                - file: methane/ftm_error_into_gas.md
+                  title: "14.6 The error in the gas"
+            - title: "15 · The full retrieval"
+              children:
+                - file: methane/ftm_optimal_estimation.md
+                  title: "15.1 Optimal estimation"
+                - file: methane/ftm_flat_prior.md
+                  title: "15.2 The flat prior"
+                - file: methane/ftm_together.md
+                  title: "15.3 All three at once"
         - title: V · Draw the plume, then doubt it
           children:
             - title: "18 · Plume vetting"

@@ -2,7 +2,7 @@
 title: "13.7 · Several gases at once"
 subtitle: "Follow the methane · find the gas"
 short_title: "13.7 Several gases"
-description: "A flare sends up carbon dioxide and water vapour with its methane. Does that fool a methane filter? We fit five gases together over a real desert, find that carbon monoxide is the one to watch, and meet a puzzle in twelve real plumes that we can't solve."
+description: "A flare sends up carbon dioxide and water vapour with its methane. Does that fool a methane filter? We fit several gases together over a real desert, find that carbon monoxide is the one to watch, and meet a puzzle in twelve real plumes that we can't solve."
 label: "ftm-several-gases"
 date: "2027-01-01"
 keywords: ["methane", "carbon dioxide", "carbon monoxide", "water vapour", "flare", "matched filter", "multi-gas", "Tanager-1", "radtrax"]
@@ -12,7 +12,7 @@ abbreviations:
 
 +++ {"part": "abstract"}
 
-Five gases leave marks between 2,045 and 2,390 nm. A filter that knows only methane takes 1,000 ppm·m of carbon monoxide for −103 ppm·m of methane. All the carbon dioxide of a big flare fakes only −43, and its water vapour +2. Fitting five gases together removes all of it, and costs 6 % more noise. That's the good news. The bad news is the noise of the others: 18,000 ppm·m for carbon dioxide, so one pixel can hardly see a flare's. And in the joint fit, all twelve published plumes read *negative* carbon monoxide. Something in them takes light that our five gases don't explain.
+Five gases leave marks between 2,045 and 2,390 nm. A filter that knows only methane takes 1,000 ppm·m of carbon monoxide for −103 ppm·m of methane. All the carbon dioxide of a big flare fakes only −43, and its water vapour +2. Fitting five gases together removes all of it, and costs 6 % more noise. That's the good news. The bad news is the noise of the others: 18,000 ppm·m for carbon dioxide, so one pixel can hardly see a flare's. And in the joint fit, all twelve published plumes read *negative* carbon monoxide. Something in them takes light that our gases don't explain.
 
 +++
 
@@ -61,7 +61,7 @@ The scene near Deir ez-Zor again, with its wells and twelve published plumes. We
 
 {
   "figure": "prints",
-  "alt": "The change of the light by 1,000 ppm m of methane between 2,045 and 2,390 nanometres, up to 2 percent near 2,370, next to the change by a second gas. Carbon monoxide takes up to half a percent between 2,310 and 2,380. Carbon dioxide, at 50,000 ppm m, takes up to 1.2 percent, all below 2,090"
+  "alt": "The change of the light by 1,000 ppm m of methane between 2,045 and 2,390 nanometres, up to 2 percent near 2,370, next to the change by a second gas. Carbon monoxide takes up to half a percent between 2,310 and 2,380. Carbon dioxide, at 50,000 ppm m, takes up to 1.2 percent, nearly all below 2,090"
 }
 :::
 
@@ -134,7 +134,7 @@ The joint fit holds at 1,000, for 6 % more noise. Nearly all of that price is fo
 (ftm-several-gases-step-4)=
 ### Step 4: A test, and a puzzle
 
-Now read the published plumes with methane, CO₂ and CO together. For comparison we put 35 plumes of *pure methane* into clean desert nearby and read them in the same way. If our light model is right, real plumes of pure methane should look like the made ones.
+Now read the published plumes with methane, CO₂ and CO together. For comparison we put 35 plumes of *pure methane* into clean places all over the scene and read them in the same way. If our light model is right, real plumes of pure methane should look like the made ones.
 
 ::::{figure}
 :label: fig-ftm-several-gases-real
@@ -153,17 +153,17 @@ Point at a plume. Then switch to CO₂.
 
 They don't. All twelve read **less than no** CO, from −149 to −1,280 ppm·m. The made plumes scatter between −364 and +417. Eleven of the twelve real ones lie below every made one.
 
-Negative CO is nonsense, so this is a message about our model: **in the real plumes, something takes light in a pattern that the five gases don't make.** [12.4](#ftm-smallest-plume) had seen the same from another side, real plumes about 3 % darker beyond 2,230 nm than methane explains.
+Negative CO is nonsense, so this is a message about our model: **in the real plumes, something takes light in a pattern that these gases don't make.** Fitting all five gases doesn't help much: one plume, D, comes up to +14, and the other eleven stay between −360 and −1,270. [12.2](#ftm-target) had seen the same from another side, real plumes about 3 % darker beyond 2,230 nm than methane explains.
 
 What is it? We don't know. Here's what we can say:
 
-- It isn't the ground. The made plumes lie on the same kind of ground and don't show it.
-- It isn't a smooth slope across the window. We let the fit have one, and it changed little.
+- It probably isn't the ground. In [12.2](#ftm-target) clean pixels right next to the plumes were off by 0.3 % at most.
+- It isn't a smooth slope across the window. With one in the fit, all twelve read even less, −450 to −1,650.
 - Gas that comes up with oil holds ethane, propane and heavier molecules, and they absorb here too. That would fit, and it's only a **guess**. We have no fingerprints for them, and testing it needs some.
 
-**The CO₂ is a hint, no more.** Plume D reads +18,000 ppm·m and plume L +13,000. The made ones lie between −13,700 and +5,600. D could be a flare. But the map of CO₂ has patches of ground just as strong, so we wouldn't put it in a report.
+**The CO₂ is a hint, no more.** Plume D reads +18,000 ppm·m, L +13,000 and J +6,900. The made ones lie between −13,700 and +5,600. D could be a flare. But one in a hundred clean patches of 9 by 9 pixels reads above 13,600, and the highest 37,500, all without a plume. So we wouldn't put it in a report.
 
-**How does this change the methane?** The joint fit reads the real plumes' methane lower than the single filter does, for A 1,015 against 1,150 ppm·m. When a model lacks a gas, the joint fit spreads the error over the gases it has. More gases in the fit don't make it safe. They make it *testable*: a gas that reads impossible values tells you that something's missing. That alone is worth 6 %.
+**How does this change the methane?** The joint fit reads the methane of eleven of the twelve real plumes lower than the single filter does, for A 1,015 against 1,150 ppm·m. When a model lacks a gas, the joint fit spreads the error over the gases it has. More gases in the fit don't make it safe. They make it *testable*: a gas that reads impossible values tells you that something's missing. That alone is worth 6 %.
 
 (ftm-several-gases-code)=
 ## The code

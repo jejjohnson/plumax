@@ -125,7 +125,7 @@ Point at a kind. The dashed line is what the one filter promises.
 | dark | 18,083 | 506 | 457 | 428 |
 | darkest | 1,998 | 1,780 | 1,540 | 496 |
 
-All numbers are the noise of one clean pixel in ppm·m. Read the third column first. **The one filter promises 441 and delivers anything from 294 to 1,780.** On dark ground less light comes back, so the instrument's noise is larger next to it. No filter can repair that. But a filter can *know* it.
+All numbers are the noise of one clean pixel in ppm·m. Read the third column first. **The one filter promises 441 and delivers anything from 294 to 1,780.** On dark ground less light comes back, so the instrument's noise is larger next to it, and no filter can repair that. On the darkest ground the instrument explains only a third of the noise. The rest is the ground itself. We think it's a mix of surfaces that one bell curve doesn't fit: water, asphalt, shadow. But a filter can *know* its noise, whatever the cause.
 
 A filter of its own does help, by 10 to 14 %. That's less than you might have hoped, and on the darkest ground part of it is flattery: with only 1,998 pixels the filter has partly learned them by heart. Learn it on one half of the rows and test it on the other, and it has 1,840 there, against 1,940 for the one filter.
 
@@ -155,7 +155,7 @@ There's no known leak in this piece. Every strong colour is a mistake.
 (ftm-clusters-step-4)=
 ### Step 4: Put leaks in and look
 
-A lower noise is nice, but the question is about leaks. So we do what [12.4](#ftm-smallest-plume) did. Put 96 leaks into clean ground, as smooth plumes in a wind of 3 m/s, and run the **whole** method again, clusters and all, so that the leaks can spoil the background. A *find* is five touching pixels above a line. To be fair, each method gets its own line: the one that leaves ten false finds in the 104 km² of clean city.
+A lower noise is nice, but the question is about leaks. So we do what [12.4](#ftm-smallest-plume) did. Put 96 leaks into clean ground, as smooth plumes in a wind of 3 m/s, sort the pixels again, and learn every zero and every filter again, so that the leaks can spoil them. Only the mixture's fit stays as it was. A *find* is five touching pixels above a line. To be fair, each method gets its own line: the one that leaves ten false finds in the 104 km² of clean city.
 
 ::::{figure}
 :label: fig-ftm-clusters-chance
@@ -180,7 +180,9 @@ All three methods make ten mistakes. They differ in the leaks they find.
 
 The middle row is the surprise. It uses the **same weights** everywhere. It only subtracts the mean of each kind's readings, and divides by their spread. That's four means and four spreads, in place of four covariances with 1,653 numbers each. And it gets nearly the whole gain.
 
-Why? The ten false finds sit on the noisy ground. With one noise for all, the line has to be at 3.2 noises to keep them out, and then the quiet ground, two thirds of the city, pays for it. Honest noise lets every ground have its own line.
+The mixture was fitted without the leaks. We also fitted it again with each size of leak in the scene, and the last row stays @@REFIT.
+
+Why does the noise alone do so much? The ten false finds sit on the noisy ground. With one noise for all, the line has to be at 3.2 noises to keep them out, and then the quiet ground, two thirds of the city, pays for it. Honest noise lets every ground have its own line.
 
 So if somebody gives you a map of scores and no radiance, you can still do most of this. Sort the pixels, and divide each kind by its own spread.
 
@@ -234,8 +236,8 @@ for k, cov in enumerate(ground.cov_operators):
 | We assumed | Fails when | What you see | Then |
 |---|---|---|---|
 | a kind has thousands of pixels | many kinds, or a rare one | the plume is subtracted from itself | [13.2](#ftm-how-many-clusters) |
-| a pixel is of one kind | 30 m hold a roof and a tree | jumps along the edges | let it belong to both, [13.2](#ftm-how-many-clusters) |
-| the gas doesn't change the kind | very strong plumes | the plume becomes a kind of its own | sort by the channels where methane is silent, or go twice, [13.4](#ftm-two-passes) |
+| we know which kind a pixel is | 30 m hold a roof and a tree | jumps along the edges | weigh both answers, [13.2](#ftm-how-many-clusters) |
+| the gas doesn't change the kind | very strong plumes | the plume may become a kind of its own (we didn't test any above 3,000 kg/h) | sort by the channels where methane is silent, or go twice, [13.4](#ftm-two-passes) |
 | each kind is a bell curve | long tails inside a kind | too many false finds | [13.6](#ftm-heavy-tails) |
 | real plumes are smooth cones | turbulence | leaks that are harder to find than here | compare methods, don't quote the kg/h |
 

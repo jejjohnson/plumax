@@ -157,7 +157,7 @@ The middle leak of 40 in each cell. Only the first row is honest at every size. 
 **Cutting at zero isn't harmless.** The noise goes up and down, and only the downs are cut. So every clean pixel now reads +74 ppm·m on average. A plume's outline holds many nearly clean pixels, and they all add up. It's like averaging rain forecasts after you've set every negative anomaly to zero.
 
 :::{tip} When to use which
-Use the sparse map to **look** and to draw the outline. Add up the mass from the plain readings inside that outline.
+Use the sparse map to **look**. Add up the mass from the plain readings, inside an outline that's drawn generously. Our 89 to 95 % use the true outline of each leak. An outline from the same noisy map adds an error of its own, which we didn't measure here.
 :::
 
 (ftm-sparse-bright)=
