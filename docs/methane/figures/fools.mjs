@@ -162,7 +162,7 @@ function points(box, alt, o) {
 function bars(box, alt, o) {
   let i = o.first || 0, f; const high = (r) => 20 + 15 * r.bars.length, tops = () => { let y = 6; return o.rows().map((r) => { const t = y; y += high(r); return t; }); };
   const p = plot(box, alt, (W) => { const R = o.rows(), t = tops(), H = t.at(-1) + high(R.at(-1)) + 40; f = frame(W, H, [0, o.top || 1.05], [0, 1], { yticks: [], left: 8, top: 6, xticks: o.ticks || [0, 0.25, 0.5, 0.75, 1].map((v) => [v, v === 0 ? "0" : pc(v, 0)]), x: o.xlab, y: " " }); return [H, f.s + R.map((r, k) => (k === i ? `<rect x="0" width="${W}" y="${t[k] - 2}" height="${high(r) - 2}" fill="var(--panel)" opacity="0.8"/>` : "") + text(8, t[k] + 11, r.words, "start", "ink") + r.bars.map(([v, c], j) => `<rect x="${f.L}" width="${Math.max(1.5, f.X(v) - f.L)}" y="${t[k] + 17 + 14 * j}" height="11" fill="var(--${c})"/>`).join("")).join("") + (o.mark != null ? upright(f, H, f.X(o.mark), "muted") : "")]; });
-  if (o.keys) key(box, o.keys); const out = quiet(box), go = () => { p.redraw(); say(out, ...o.tell(o.rows()[i], i)); };
+  if (o.keys) key(box, o.keys); const out = quiet(box), go = () => { i = Math.min(i, o.rows().length - 1); p.redraw(); say(out, ...o.tell(o.rows()[i], i)); };
   p.svg.style.touchAction = "pan-y"; const on = (e) => { const y = at(p.svg, e)[1], t = tops(); i = Math.max(0, t.findLastIndex((v) => y >= v)); go(); }; p.svg.addEventListener("pointermove", on); p.svg.addEventListener("pointerdown", on); arrows(p.svg, (d) => { i = clamp(i + d, 0, o.rows().length - 1); go(); }); go(); return go;
 }
 const SCENES = [["desert", "desert"], ["city", "city"], ["farmland", "fields"]];
