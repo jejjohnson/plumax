@@ -107,7 +107,7 @@ Our leak of 1,500 kg/h. The mask is the group of pixels above the line that touc
 
 Two things happen as you move the line up. The mask gets thinner, so it loses the faint edges. And at some point it snaps: a faint stretch falls under the line, and everything behind it is gone at once.
 
-At two noises the mask reads 384 kg. The true gas under it is 355 kg, so 29 kg are desert. And the picture holds 703 kg in all. The cloud on the right, 4 km from the leak, is ours too, but it has come loose.
+At two noises the mask reads 384 kg. The true gas under it is 355 kg, so 29 kg are desert. And the picture holds 678 kg in all. The cloud on the right, 4 km from the leak, is ours too, but it has come loose.
 
 Do we need that cloud? No! That's the good news of this chapter. You don't need *all* the gas. You need the gas **and the time it took to get there**, and [19.2](#ftm-mass-enhancement) shows that they go together. What hurts is gas that's missing *in the middle* of the part that you do use. So from here on we count the gas within 2.5 km of the leak.
 
