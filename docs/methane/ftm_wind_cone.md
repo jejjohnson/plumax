@@ -252,6 +252,6 @@ Next, in [17.9](#ftm-network-masks), the chapter goes back to the network, and t
 - **Look-elsewhere effect**: the more places you look at, the stranger the strangest one is, even if nothing is there.
 :::
 
-`WindAdvectionCone` is in `plumax.geo`. The fits use a small copy of it that works on thousands of windows, and we checked that the two differ by one pixel at most.
+`WindAdvectionCone` is in `plumax.geo`. The fits call the function inside it, `wind_advection_cone`, for thousands of small windows.
 
 The fits and the drawing code are in GeoBench, in [`reports/ftm-segmentation/`](https://github.com/jejjohnson/geobench/tree/main/reports/ftm-segmentation). The scenes are © Planet Labs PBC, CC BY 4.0, and we cut them. The published plumes, which we leave out of the clean ground, are by Carbon Mapper and come with Planet's scenes.
