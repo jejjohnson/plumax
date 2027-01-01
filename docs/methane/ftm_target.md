@@ -98,7 +98,7 @@ Move the Sun.
 What was seen against what we computed. Then take the smooth part out.
 ::::
 
-The dips are where they should be, and about as deep. The best fit is 3,030 ppm·m, and the filter reads 3,340 on average in the same pixels. But the match isn't perfect. Without the smooth part the correlation is 0.77. The pixels are also darker than methane makes them, over the whole range beyond 2,230 nm. We don't know why. It isn't the ground: we did the same with 2,801 clean pixels right next to the plumes, and they're off by 0.2 % at most. So it's something in the plume. These are oil wells, so heavier gases are possible, and they absorb near 2.3 µm, too. A methane-only target doesn't know them.
+The dips are where they should be, and about as deep. The best fit is 3,030 ppm·m, and the filter reads 3,340 on average in the same pixels. But the match isn't perfect. Without the smooth part the correlation is 0.77. The pixels are also darker than methane makes them, over the whole range beyond 2,230 nm. We don't know why. It isn't the ground: we did the same with 2,801 clean pixels right next to the plumes, and they're off by 0.3 % at most. So it's something in the plume. These are oil wells, so heavier gases are possible, and they absorb near 2.3 µm, too. A methane-only target doesn't know them.
 
 (ftm-target-step-2)=
 ### Step 2: What do you have to know?
