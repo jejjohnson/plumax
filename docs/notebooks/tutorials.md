@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 20 are written, and their numbers come from the lines of methane in HITRAN. Those of chapters 12 to 20 also come from real scenes that Tanager-1 saw: deserts, cities and farmland.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 21 are written, and their numbers come from the lines of methane in HITRAN. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -196,10 +196,10 @@ L3  ✓ adverb       algorithm  │   ├──   20.3 Sample it: rate, source, 
 L3  ✓ noun         algorithm  │   ├──   20.4 Two leaks in one plume  [gas field]
 L3  ✓ adverb                  │   └──   20.5 Amortised: a posterior in milliseconds  ⚒  [compressor station]
 L2    adverb                  └── 21 From radiance to rate, in one model
-L3  ○ adverb       algorithm      ├── ★ 21.1 The plume inside the light model  [desert scene]
-L3  ○ noun         algorithm      ├──   21.2 A leak that changes: 4D-Var on the grid model  [gas well]
-L3  ○ noun         primitive      ├──   21.3 Two satellites, one rate  [compressor station]
-L3  ○ adverb                      └──   21.4 No gradient? Ensemble inversion  ⚒  [compressor station]
+L3  ✓ adverb       algorithm      ├── ★ 21.1 The plume inside the light model  [desert scene]
+L3  ✓ noun         algorithm      ├──   21.2 A leak that changes: 4D-Var on the grid model  [gas well]
+L3  ✓ noun         primitive      ├──   21.3 Two satellites, one rate  [compressor station]
+L3  ✓ adverb                      └──   21.4 No gradient? Ensemble inversion  ⚒  [compressor station]
 
                               VII · What is on the ground? (10)
 L2    noun                    ├── 22 Find the infrastructure
@@ -1330,10 +1330,10 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 21.1 ★ | The plume inside the light model | adverb | `solve_coupled` (algorithm) | desert scene | no separate retrieval, radiance residuals | new |
-| 21.2 | A leak that changes: 4D-Var on the grid model | noun | `solve_4dvar` (algorithm) | gas well | adjoint, window, background gas | new |
-| 21.3 | Two satellites, one rate | noun | `fuse_observations` (primitive) | compressor station | offsets, quality flags, shared error | new |
-| 21.4 | No gradient? Ensemble inversion | adverb | — | compressor station | ensembles in place of slopes, spread | new ⚒ |
+| 21.1 ★ | The plume inside the light model | adverb | `solve_coupled` (algorithm) | desert scene | no separate retrieval, radiance residuals | [written](#ftm-one-fit) |
+| 21.2 | A leak that changes: 4D-Var on the grid model | noun | `solve_4dvar` (algorithm) | gas well | adjoint, window, background gas | [written](#ftm-changing-leak) |
+| 21.3 | Two satellites, one rate | noun | `fuse_observations` (primitive) | compressor station | offsets, quality flags, shared error | [written](#ftm-two-satellites) |
+| 21.4 | No gradient? Ensemble inversion | adverb | — | compressor station | ensembles in place of slopes, spread | [written](#ftm-no-slopes) |
 
 (ftm-part-7)=
 ## Part VII · What is on the ground?
@@ -2084,7 +2084,7 @@ These subjects touch methane and are taught elsewhere, on purpose.
 | 18.9 | a decision rule, and a noise model for the vetting fit; the notebook brings its own | [plumax#158](https://github.com/jejjohnson/plumax/issues/158), [plumax#161](https://github.com/jejjohnson/plumax/issues/161) |
 | 19.5 | short, broken and overlapping plumes; the notebook brings its own | [plumax#495](https://github.com/jejjohnson/plumax/issues/495), [plumax#499](https://github.com/jejjohnson/plumax/issues/499) |
 | 20.5 | a posterior in one pass; the notebook brings its own | [plumax#87](https://github.com/jejjohnson/plumax/issues/87) |
-| 21.4 | ensemble inversions of a source | [plumax#164](https://github.com/jejjohnson/plumax/issues/164) |
+| 21.4 | ensemble inversions of a source; the notebook brings its own | [plumax#164](https://github.com/jejjohnson/plumax/issues/164) |
 | 22.4 | a head that finds boxes | none yet |
 | 26.5 | a rate of false alarms for each site | [plumax#497](https://github.com/jejjohnson/plumax/issues/497) |
 | 27.5 | a rate that drifts at random | [plumax#115](https://github.com/jejjohnson/plumax/issues/115) |
