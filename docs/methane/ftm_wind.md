@@ -51,7 +51,7 @@ In `plumax.geo` that's `WindAdvectionCone`. Two traps before you use it:
 - **Weather people say where the wind comes *from*.** A wind of 297° comes from the north-west, and the gas goes to 117°.
 - **The rows of a raw satellite picture don't run north to south.** In the desert scene one row is 39 m to the south and 8 m to the west. If you skip this step, you're 12° off before you start. In Siberia it's 22°.
 
-(ftm-wind-cone)=
+(ftm-wind-one-plume)=
 ## One plume, one cone
 
 ::::{figure}
