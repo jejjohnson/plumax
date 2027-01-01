@@ -1,7 +1,7 @@
 ---
 title: "MARS Satellite Constellation: Technical Characteristics"
 short_title: Satellite catalog
-subject: plumax: observation side
+subject: "plumax: observation side"
 authors:
   - name: J. Emmanuel Johnson
     affiliations: [UNEP, IMEO, MARS]
@@ -19,7 +19,7 @@ The Methane Alert and Response System (MARS) combines data from over 35 satellit
 
 :::{note} Detection categories
 
-- **Point Source Imagers (PSI):** high spatial resolution (20-60 m), tasked or systematic imaging, sensitivity to individual facility plumes (~100-1{,}000 kg/h detection floor).
+- **Point Source Imagers (PSI):** high spatial resolution (20-60 m), tasked or systematic imaging, sensitivity to individual facility plumes (detection floor from ~100 kg/h for GHGSat and Tanager-1 to several t/h for Sentinel-2).
 - **Area Flux Mappers (AFM):** wide-swath column retrievals of XCH₄ (in ppb), which allow regional and national budget attribution.
 :::
 
@@ -51,9 +51,27 @@ Nearly all instruments use either the 1.60-1.68 µm window (lower absorption dep
 - SNR figures are scene- and band-dependent; many instruments publish full spectrally-resolved SNR curves.
 - Revisit times for tasked instruments (GHGSat {cite:p}`ghgsat`, PRISMA {cite:p}`prisma`, Carbon Mapper {cite:p}`carbon_mapper`) depend on operator scheduling.
 - Future-mission specs (SBG {cite:p}`sbg`, CHIME {cite:p}`chime`, CO2M {cite:p}`co2m`, MERLIN {cite:p}`merlin`, TANGO {cite:p}`tango`) are from pre-launch design documents and subject to revision.
-- GOSAT-GW ({cite:p}`gosat_gw`) launched December 2023 but was still in commissioning as of early 2024; some specs are pre-launch.
+- GOSAT-GW ({cite:p}`gosat_gw`) launched in June 2025; its precision is a pre-launch figure.
 - EMIT ({cite:p}`emit`) revisit is irregular because of ISS precession drift, and coverage varies from 1-4 passes/month depending on latitude.
 :::
+
+## Sources of the detection limits
+
+The satellites of [10.3 Who sees what](#ftm-who-sees-what) have the same numbers here as there. A limit depends on the wind, the ground, and on whether someone knows where to look, so each one is a range.
+
+| Satellite | Numbers | Source |
+|---|---|---|
+| Sentinel-2 | plumes above 1 to 25 t/h | {cite:p}`sherwin2024,jacob2022` |
+| GHGSat | half seen at 99 kg/h (targeted) and 460 kg/h (survey) | {cite:p}`ramier2026` |
+| GHGSat | spectral resolution | {cite:p}`jacob2022` |
+| Carbon Mapper (Tanager-1) | swath, spectral resolution, 64 to 126 kg/h | {cite:p}`duren2025` |
+| EnMAP, PRISMA | about 1,000 kg/h; 414 to 2,000 kg/h | {cite:p}`sherwin2024,jacob2022` |
+| EMIT | swath of 80 km | [Thorpe et al. (2023)](https://doi.org/10.1126/sciadv.adh2391) |
+| EMIT | half seen at 700 kg/h (targeted) and 2,220 kg/h (survey) | [Jervis (2025), slides](https://ceos.org/document_management/Virtual_Constellations/AC-VC/Meetings/AC-VC-21/Presentations/IWGGGMS-21%20ACVC%20Joint%20Meeting/1.05_Jervis.pdf) |
+| MethaneSAT | pixel, swath, resolution, precision, 500 kg/h in low wind | {cite:p}`guanter2025,chanmiller2026` |
+| GOSAT | spacing, precision | {cite:p}`jacob2022` |
+| TROPOMI | pixel, precision, 8 to 25 t/h | {cite:p}`schuit2023,jacob2022` |
+| GOSAT-GW | launch, instrument, bands, pixels, swaths | {cite:p}`gosat_gw` |
 
 ## References
 
