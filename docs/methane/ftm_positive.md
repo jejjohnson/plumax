@@ -160,9 +160,9 @@ So we draw a new line at each new answer, and let no logarithm move by more than
 The same picture as in Step 1.
 ::::
 
-It climbs for six steps, overshoots a bit, and after eight it stands still. It's the same solve as before, just called a few times. `solve_coupled` in `plumax.coupled` looks for the same kind of answer, but it doesn't return the steps. So we wrote the loop out in the code below.
+It climbs for six steps, overshoots a bit, and after eight it stands still. It's the same solve as before, just called a few times. We wrote that loop ourselves to show you the steps. You don't have to: with `method="map"`, `lognormal_inversion` repeats until the answer stands still, and the code below uses that.
 
-(That's this picture. In 9 of the 60 it still moved a little after 40 steps, which is where we stop.)
+(That's this picture. In 9 of the 60 our loop still moved a little after 40 steps, which is where we stop. `method="map"` checks that each step really fits better before it takes it, and it settles in all 60.)
 
 It settles at 10,900 kg/h, though, and the truth is 8,180. Not enough steps? No, it has converged. That's the next step.
 
@@ -242,23 +242,15 @@ print(f"set to zero: all together {np.maximum(bell, 0).sum():.0f} kg/h, and the 
 once = lognormal_inversion(H, y, prior_mean=jnp.full(60, GUESS), prior_log_cov=jnp.eye(60) * SPREAD**2, obs_variance=R)
 print("log-normal, one step, the three leaks:", np.asarray(once.mean)[:3].round())
 
-# the same again and again, with the slopes taken at the newest answer: q = GUESS exp(d)
-d = jnp.zeros(60)
-for step in range(40):
-    q = GUESS * jnp.exp(d)
-    J = H * q
-    new = linear_gaussian_inversion(J, y - H @ q + J @ d, prior_mean=jnp.zeros(60), prior_cov=jnp.eye(60) * SPREAD**2,
-                                    obs_variance=R)
-    move = jnp.clip(new.mean - d, -1, 1)                       # no logarithm moves by more than one
-    d = d + move
-    if jnp.abs(move).max() < 1e-3:
-        break
-q = np.asarray(GUESS * jnp.exp(d))
-print(f"after {step + 1} steps: {q[:3].round()}, the other 57 get {q[3:].sum():.0f} kg/h, all together {q.sum():.0f}")
+# the same, repeated until the answer stands still
+many = lognormal_inversion(H, y, prior_mean=jnp.full(60, GUESS), prior_log_cov=jnp.eye(60) * SPREAD**2, obs_variance=R,
+                           method="map")
+q = np.asarray(many.mean)
+print(f"repeated: {q[:3].round()}, the other 57 get {q[3:].sum():.0f} kg/h, all together {q.sum():.0f}")
 ```
 :::
 
-Three of sixty sites leak 4,400 kg/h. The bell curve puts 31 sites below zero and finds 4,038 in total. Set those to zero and it's 7,962. One log-normal step says 700 million kg/h for the first leak. After 27 steps we have 2,884, 748 and 319 kg/h, for 3,000, 1,000 and 400, and 1,250 kg/h spread over the quiet ones.
+Three of sixty sites leak 4,400 kg/h. The bell curve puts 31 sites below zero and finds 4,038 in total. Set those to zero and it's 7,962. One log-normal step says 700 million kg/h for the first leak. Repeated, we have 2,884, 748 and 318 kg/h, for 3,000, 1,000 and 400, and 1,251 kg/h spread over the quiet ones.
 
 (ftm-positive-breaks)=
 ## When the assumptions break
@@ -267,7 +259,7 @@ Three of sixty sites leak 4,400 kg/h. The bell curve puts 31 sites below zero an
 |---|---|---|---|
 | a quiet site leaks about $q_a$ | most sites leak nothing | a total that grows with the number of sites on your list | switches: [24.3](#ftm-prior-step-5) |
 | the same guess for each | pads and gas plants | small sites that get too much | a guess for each kind, from [24.3](#ftm-prior-step-1) |
-| enough steps | one call of `lognormal_inversion` | a leak larger than the whole country's | repeat it until it stands still |
+| enough steps | `lognormal_inversion` with one step, its default | a leak larger than the whole country's | `method="map"` |
 | the wind is right | always a bit wrong | the gas that doesn't fit goes to quiet neighbours | [24.6](#ftm-winds) |
 
 If you remember one thing: **never set the negatives to zero.** Keep them and add up, or solve for something that can't be negative.

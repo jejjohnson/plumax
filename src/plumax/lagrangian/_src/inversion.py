@@ -24,7 +24,9 @@ Two estimators, both following the Tier II design note
 - :func:`lognormal_inversion` — the sign-constrained ``log q ~ N(log q_a,
   B_log)`` variant, linearised about ``log q_a`` (the design's recommended v1
   prior). With the tangent-linear Jacobian ``F̃ = F · diag(q_a)`` the log-space
-  increment is the same BLUE update and ``q* = q_a · exp(δ*) ≥ 0``.
+  increment is the same BLUE update and ``q* = q_a · exp(δ*) ≥ 0``. That is one
+  step; for a source well above its prior, ``method="map"`` iterates to the
+  maximum a posteriori estimate (MAP).
 
 The spatial prior is built with :func:`matern32_covariance` — a Matérn-3/2
 kernel with a real correlation length, as the design note insists (a diagonal
@@ -45,7 +47,7 @@ under ``jit`` / ``vmap`` and are differentiable through the posterior mean
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import einx
 import gaussx_linalg
@@ -53,6 +55,7 @@ import jax
 import jax.core
 import jax.numpy as jnp
 import lineax as lx
+import optimistix as optx
 from jax.typing import ArrayLike
 from jaxtyping import Float
 from kernellib.functional import matern_kernel
@@ -373,6 +376,8 @@ class LognormalPosterior:
             when built by hand).
         prior_log_covariance: Log-space prior covariance ``B_log``, shape
             ``(n_grid, n_grid)`` (``None`` when built by hand).
+        converged: Whether the iteration of ``method="map"`` met its tolerance,
+            a scalar boolean (``None`` for the closed-form single step).
     """
 
     mean: jax.Array
@@ -380,6 +385,7 @@ class LognormalPosterior:
     log_covariance: jax.Array
     prior_mean: jax.Array | None = None
     prior_log_covariance: jax.Array | None = None
+    converged: jax.Array | None = None
 
     @property
     def emission_rate(self) -> jax.Array:
@@ -422,6 +428,9 @@ def lognormal_inversion(
     prior_mean: ArrayLike,
     prior_log_cov: ArrayLike,
     obs_variance: ArrayLike,
+    method: Literal["one_step", "map"] = "one_step",
+    tol: float = 1e-4,
+    max_steps: int = 200,
 ) -> LognormalPosterior:
     """Sign-constrained inversion via a lognormal prior linearised in log-space.
 
@@ -437,6 +446,17 @@ def lognormal_inversion(
     NNLS inner loop). The innovation ``y − F q_a`` is the observation minus the
     forward evaluated at the prior mean (``δ = 0 ⇒ q = q_a``).
 
+    The single step holds for moderate enhancements. For a source several times
+    its prior, the line drawn at ``q_a`` is too flat and ``exp(δ*)`` overshoots
+    by orders of magnitude. ``method="map"`` minimises the full cost instead::
+
+        𝒥(δ) = ½ ‖y − F q_a exp(δ)‖²_{R⁻¹} + ½ δᵀ B_log⁻¹ δ
+
+    with Levenberg–Marquardt from ``δ = 0``, in the whitened control
+    ``δ = L χ``, ``B_log = L Lᵀ``. The covariance is then the same update
+    linearised at the answer, ``F̃ = F · diag(q*)``. 𝒥 is not convex, so the
+    answer is the minimum reached from the prior.
+
     Args:
         footprint: Source–receptor matrix ``F``, shape ``(n_obs, n_grid)``.
         observation: Observed values ``y``, shape ``(n_obs,)``.
@@ -445,14 +465,26 @@ def lognormal_inversion(
         prior_log_cov: Log-space prior covariance ``B_log``, shape
             ``(n_grid, n_grid)``.
         obs_variance: Diagonal of ``R``, shape ``(n_obs,)``.
+        method: ``"one_step"`` for the closed form, ``"map"`` to iterate.
+        tol: Relative and absolute tolerance of the iteration, on ``χ`` and on
+            the residuals. ``"map"`` only.
+        max_steps: Iteration cap. ``"map"`` only; a solve that reaches it
+            returns its last iterate with ``converged`` false.
 
     Returns:
         The :class:`LognormalPosterior` over ``q``.
 
     Raises:
+        ParameterError: If a concrete ``prior_mean`` is not positive, or for an
+            unknown ``method``.
         ImportError: Without the ``assim`` extra: the log-space update is a
             ``vardax.OptimalInterpolation`` analysis over ``δ ↦ F̃ δ``.
     """
+    if method not in ("one_step", "map"):
+        raise ParameterError(
+            f"lognormal_inversion: `method` must be 'one_step' or 'map', "
+            f"got {method!r}."
+        )
     footprint_matrix = jnp.asarray(footprint, dtype=float)
     obs = jnp.asarray(observation, dtype=float)
     prior_emission_rate = jnp.asarray(prior_mean, dtype=float)
@@ -469,6 +501,35 @@ def lognormal_inversion(
     # host-bool conversion would raise). The lognormal form q = q_a·exp(δ)
     # implicitly assumes q_a > 0; a non-positive concrete q_a is a usage error.
     check_positive(prior_emission_rate, "prior_mean", error=ParameterError)
+
+    if method == "map":
+        map_increment, converged = _lognormal_map(
+            footprint_matrix,
+            obs,
+            prior_emission_rate,
+            prior_log_covariance,
+            obs_noise_variance,
+            tol=tol,
+            max_steps=max_steps,
+        )
+        # q* = q_a exp(δ*)
+        map_mean = prior_emission_rate * jnp.exp(map_increment)
+        # P*_log at F̃ = F diag(q*); the increment of this update is not used
+        _, map_log_cov = _blue_update(
+            einx.multiply("obs grid, grid -> obs grid", footprint_matrix, map_mean),
+            jnp.zeros_like(obs),
+            prior_log_covariance,
+            obs_noise_variance,
+            caller="lognormal_inversion",
+        )
+        return LognormalPosterior(
+            mean=map_mean,
+            log_increment=map_increment,
+            log_covariance=map_log_cov,
+            prior_mean=prior_emission_rate,
+            prior_log_covariance=prior_log_covariance,
+            converged=converged,
+        )
 
     # F̃ = F diag(q_a)
     log_jacobian = einx.multiply(
@@ -492,6 +553,36 @@ def lognormal_inversion(
         prior_mean=prior_emission_rate,
         prior_log_covariance=prior_log_covariance,
     )
+
+
+def _lognormal_map(
+    footprint: jax.Array,
+    observation: jax.Array,
+    prior_mean: jax.Array,
+    prior_log_cov: jax.Array,
+    obs_variance: jax.Array,
+    *,
+    tol: float,
+    max_steps: int,
+) -> tuple[jax.Array, jax.Array]:
+    """The minimiser δ* of the lognormal cost, and whether it converged."""
+    # B_log = L Lᵀ
+    cholesky = jnp.linalg.cholesky(prior_log_cov)
+    noise_std = jnp.sqrt(obs_variance)
+
+    def residuals(whitened: jax.Array, args: None) -> tuple[jax.Array, jax.Array]:
+        # 𝒥 = ½ ‖R^{−1/2} (y − F q_a exp(L χ))‖² + ½ ‖χ‖²
+        predicted = footprint @ (prior_mean * jnp.exp(cholesky @ whitened))
+        return (observation - predicted) / noise_std, whitened
+
+    solution = optx.least_squares(
+        residuals,
+        optx.LevenbergMarquardt(rtol=tol, atol=tol),
+        jnp.zeros_like(prior_mean),
+        max_steps=max_steps,
+        throw=False,
+    )
+    return cholesky @ solution.value, solution.result == optx.RESULTS.successful
 
 
 def _check_inversion_shapes(
