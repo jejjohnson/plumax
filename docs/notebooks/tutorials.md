@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 25 are written. The numbers of chapters 7 to 21 and 24 come from the lines of methane in HITRAN, those of 22 and 23 from real pictures of oil fields, and those of 25 from real releases with a meter on them. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 2 and 7 to 25 are written. The numbers of chapters 7 to 21 and 24 come from the lines of methane in HITRAN, those of 22 and 23 from real pictures of oil fields, and those of 25 from real releases with a meter on them. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites. Chapter 2 has a year of measured weather from Oklahoma, Texas and New Mexico.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -75,9 +75,9 @@ L2  ○ noun         primitive      └── ★ 1.2 ppb, ppm·m, kg/m², kg/h:
 
                               II · The gas in the wind (19)
 L2    noun                    ├── 2 The weather near the ground
-L3  ○ noun         structure  │   ├── ★ 2.1 Wind profile, friction velocity, heat: Monin–Obukhov  [open plain]
-L3  ○ noun         primitive  │   ├──   2.2 Stability classes and the mixing height  [open plain]
-L3  ○ noun         structure  │   └── ★ 2.3 Which wind? ERA5, WRF, and how wrong they are  [compressor station]
+L3  ✓ noun         structure  │   ├── ★ 2.1 Wind profile, friction velocity, heat: Monin–Obukhov  [open plain]
+L3  ✓ noun         primitive  │   ├──   2.2 Stability classes and the mixing height  [open plain]
+L3  ✓ noun         structure  │   └── ★ 2.3 Which wind? ERA5, WRF, and how wrong they are  [compressor station]
 L2    noun                    ├── 3 The Gaussian plume
 L3  ◐ noun         primitive  │   ├── ★ 3.1 From advection–diffusion to the plume formula  [compressor station]
 L3  ◐ noun         primitive  │   ├── ★ 3.2 Ground, lid and dispersion curves  [compressor station]
@@ -487,9 +487,9 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2.1 ★ | Wind profile, friction velocity, heat: Monin–Obukhov | noun | `SurfaceLayer` (structure) | open plain | log wind, friction velocity, Obukhov length, day against night | new |
-| 2.2 | Stability classes and the mixing height | noun | `golder_stability_class` (primitive) | open plain | classes A to F, Golder's curves, bulk Richardson number | new |
-| 2.3 ★ | Which wind? ERA5, WRF, and how wrong they are | noun | `MetField` (structure) | compressor station | wind at 10 m and at the plume, time gaps, an error bar for the wind | new |
+| 2.1 ★ | Wind profile, friction velocity, heat: Monin–Obukhov | noun | `SurfaceLayer` (structure) | open plain | log wind, friction velocity, Obukhov length, day against night | [written](#ftm-wind-profile) |
+| 2.2 | Stability classes and the mixing height | noun | `golder_stability_class` (primitive) | open plain | classes A to F, Golder's curves, bulk Richardson number | [written](#ftm-six-letters) |
+| 2.3 ★ | Which wind? ERA5, WRF, and how wrong they are | noun | `MetField` (structure) | compressor station | wind at 10 m and at the plume, time gaps, an error bar for the wind | [written](#ftm-which-wind) |
 
 (ftm-ch3)=
 ### 3 · The Gaussian plume
