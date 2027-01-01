@@ -182,9 +182,9 @@ where $n_1$ of the neighbours are plume and $n_0$ ground. Go over the map many t
 One is too sure that there is gas, the other too sure that there is none.
 ::::
 
-No. (The first has β = 0.5 and no price, the second β = 1 and the price of 1.85 that keeps the promise.) Without a price, where the samples say 50 to 60 %, 10 % of the pixels have gas. With the high price it's the other way round. And the mass is worse. We took the middle 90 % of the draws for each leak, from 311 to 1,700 kg/h. The true gas lies in there for **15 % of the leaks at best**, and for none of 1,700 kg/h.
+No. (The first has β = 0.5 and no price, the second β = 1 and the price of 1.85 that keeps the promise.) Without a price, where the samples say 50 to 60 %, 10 % of the pixels have gas. With the high price it's the other way round. And the mass is worse. We took the middle 90 % of the draws for each leak, from 311 to 1,700 kg/h. The true gas lies in there for **17 % of the leaks at best**, and for none of 1,700 kg/h.
 
-The draws don't differ enough. Their masses spread by 3 to 12 %, while they're 10 to 14 % off. Several things are wrong:
+The draws don't differ enough. Their masses spread by 2 to 12 %, while they're 10 to 14 % off. Several things are wrong:
 
 - **The price.** With $\lambda = 0$ the model believes, before it looks, that plume is as common as ground. In truth about 2 % of the pixels are plume. With the high price it believes that plume is rarer than it is. One number can't say how rare gas is *here*.
 - **The map.** It reads 7 to 10 % low in these plumes, even under the true mask. No choice of mask can repair that, and the model knows nothing of it.
