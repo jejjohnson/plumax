@@ -12,7 +12,7 @@ abbreviations:
 
 +++ {"part": "abstract"}
 
-We train the U-Net of 16.2 eight times, from other starting weights and on other simulated leaks, and ask all eight. The mean of their probabilities finds half of the leaks of 155 kg/h, where the single networks need 167 to 190. Two networks already bring most of that, and the drawing hardly improves. Their disagreement is a good warning: where the eight masks of a faint leak differ most in size, they're also worst. But it isn't an error bar. At 965 kg/h the eight readings of a plume's gas span 2 % of it, and the truth lies between them for 6 % of the leaks. They agree with each other, and all of them trust the same map, which reads 7 % low.
+We train the U-Net of 16.2 eight times, from other starting weights and on other simulated leaks, and ask all eight. The mean of their probabilities finds half of the leaks of 155 kg/h, where the single networks need 167 to 190. Two networks already bring most of that, and the drawing hardly improves. Their disagreement is a good warning: where the eight masks differ most in size, they also tend to be worst. But it isn't an error bar. At 965 kg/h the eight readings of a plume's gas span 2 % of it, and the truth lies between them for 6 % of the leaks. They agree with each other, and all of them trust the same map, which reads 7 % low.
 
 +++
 
@@ -134,7 +134,7 @@ For this we left out the places that any of them marks without a leak of ours, s
 
 You can also count votes. Where all eight say plume, 88 % of the pixels have our gas. Where seven do, it's 48 %, and with four of them 33 %. **If even one of eight disagrees, be careful.**
 
-And the sizes of the eight masks? We took the spread of the sizes over their mean, leak by leak. For faint leaks it goes with a poor overlap: among leaks of 100, 176 and 311 kg/h the rank correlation is −0.62, −0.74 and −0.49. So if the eight differ a lot, expect a poor mask, without knowing the truth. That's the best use of a team that we've found. From 548 kg/h on all masks are decent, and it's −0.19 or weaker.
+And the sizes of the eight masks? We took the spread of the sizes over their mean, leak by leak. It goes with a poor overlap: among leaks of 176, 311, 548 and 965 kg/h the rank correlation is −0.66, −0.53, −0.44 and −0.41. So if the eight differ a lot, expect a poor mask, without knowing the truth. That's the best use of a team that we've found. At the two ends it says less: −0.29 among the few leaks of 100 kg/h that are found, and −0.11 at 3 t/h, where all masks are good.
 
 (ftm-ensemble-step-4)=
 ### Step 4: Is it an error bar for the gas?
