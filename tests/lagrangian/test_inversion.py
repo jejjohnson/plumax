@@ -14,6 +14,7 @@ from plumax.lagrangian.inversion import (
     matern32_covariance,
     observation_covariance,
 )
+from tests._type_check import raises_checked
 
 
 # ── Matérn-3/2 prior ─────────────────────────────────────────────────────────
@@ -350,3 +351,102 @@ def test_matern32_covariance_matches_the_closed_form_and_has_finite_gradients() 
         ).sum()
     )(150.0)
     assert bool(jnp.isfinite(gradient))
+
+
+# ── Lognormal MAP (method="map") ─────────────────────────────────────────────
+
+
+def _strong_source_problem():
+    # Two cells, one 30 times and one 0.5 times its prior, seen almost without noise.
+    f = np.array([[1.0, 0.2], [0.3, 1.0], [0.5, 0.5]])
+    q_true = np.array([30.0, 0.5])
+    return f, f @ q_true, q_true
+
+
+def test_lognormal_map_recovers_a_source_far_above_its_prior():
+    f, y, q_true = _strong_source_problem()
+    inputs = dict(
+        prior_mean=np.ones(2),
+        prior_log_cov=4.0 * np.eye(2),
+        obs_variance=np.full(3, 1e-4),
+    )
+    once = lognormal_inversion(f, y, **inputs)
+    post = lognormal_inversion(f, y, **inputs, method="map")
+    # one line drawn at the prior overshoots by e^29 / 30
+    assert float(once.mean[0]) > 1e10
+    assert once.converged is None
+    assert bool(post.converged)
+    np.testing.assert_allclose(np.asarray(post.mean), q_true, rtol=0.02)
+
+
+def test_lognormal_map_is_stationary_and_its_covariance_is_the_laplace_one():
+    f, y, _ = _strong_source_problem()
+    b_log = np.array([[1.0, 0.3], [0.3, 0.5]])
+    r = np.array([0.5, 1.0, 2.0])
+    qa = np.array([2.0, 1.0])
+    post = lognormal_inversion(
+        f, y, prior_mean=qa, prior_log_cov=b_log, obs_variance=r, method="map"
+    )
+    q, delta = np.asarray(post.mean), np.asarray(post.log_increment)
+    jacobian = f * q
+    precision = np.linalg.inv(b_log)
+    # ∇𝒥 = B_log⁻¹ δ − F̃ᵀ R⁻¹ (y − F q) = 0, against the size of its two terms
+    pull = precision @ delta
+    np.testing.assert_allclose(jacobian.T @ ((y - f @ q) / r), pull, rtol=1e-2)
+    np.testing.assert_allclose(q, qa * np.exp(delta), rtol=1e-5)
+    # P*_log = (B_log⁻¹ + F̃ᵀ R⁻¹ F̃)⁻¹
+    expected = np.linalg.inv(precision + jacobian.T @ (jacobian / r[:, None]))
+    np.testing.assert_allclose(np.asarray(post.log_covariance), expected, rtol=1e-3)
+
+
+def test_lognormal_map_reports_an_iteration_that_stopped_early():
+    f, y, _ = _strong_source_problem()
+    post = lognormal_inversion(
+        f,
+        y,
+        prior_mean=np.ones(2),
+        prior_log_cov=4.0 * np.eye(2),
+        obs_variance=np.full(3, 1e-4),
+        method="map",
+        max_steps=2,
+    )
+    assert not bool(post.converged)
+
+
+def test_lognormal_inversion_rejects_an_unknown_method():
+    f, y, _ = _strong_source_problem()
+    with raises_checked(ValueError, "must be 'one_step' or 'map'", parameter="method"):
+        lognormal_inversion(
+            f,
+            y,
+            prior_mean=np.ones(2),
+            prior_log_cov=np.eye(2),
+            obs_variance=np.ones(3),
+            method="newton",
+        )
+
+
+def test_lognormal_map_gradient_and_batches():
+    import jax
+
+    f, y, _ = _strong_source_problem()
+
+    def total(scale, obs):
+        return lognormal_inversion(
+            f,
+            obs,
+            prior_mean=scale * jnp.ones(2),
+            prior_log_cov=np.eye(2),
+            obs_variance=np.ones(3),
+            method="map",
+            tol=1e-5,
+        ).emission_rate
+
+    # the implicit gradient in the prior median, against a central difference
+    step = 0.05
+    slope = (total(1.0 + step, y) - total(1.0 - step, y)) / (2 * step)
+    np.testing.assert_allclose(jax.grad(total)(1.0, y), slope, rtol=0.05)
+    # a batch of observations gives the single solves
+    batch = jnp.stack([jnp.asarray(y), 2.0 * jnp.asarray(y)])
+    totals = jax.jit(jax.vmap(total, in_axes=(None, 0)))(1.0, batch)
+    np.testing.assert_allclose(totals, [total(1.0, obs) for obs in batch], rtol=1e-3)
