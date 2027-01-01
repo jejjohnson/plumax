@@ -128,6 +128,18 @@ project:
                   title: "10.2 Blur, pixels and noise"
                 - file: methane/ftm_who_sees_what.md
                   title: "10.3 Who sees what"
+        - title: IV · Find the gas
+          children:
+            - title: "12 · The matched filter"
+              children:
+                - file: methane/ftm_matched_filter.md
+                  title: "12.1 The matched filter"
+                - file: methane/ftm_target.md
+                  title: "12.2 The target"
+                - file: methane/ftm_covariance.md
+                  title: "12.3 The covariance"
+                - file: methane/ftm_smallest_plume.md
+                  title: "12.4 The smallest plume"
         - title: V · Draw the plume, then doubt it
           children:
             - title: "18 · Plume vetting"
