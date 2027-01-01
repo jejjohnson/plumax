@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 24 are written. The numbers of chapters 7 to 21 and 24 come from the lines of methane in HITRAN, and those of 22 and 23 from real pictures of oil fields. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 25 are written. The numbers of chapters 7 to 21 and 24 come from the lines of methane in HITRAN, those of 22 and 23 from real pictures of oil fields, and those of 25 from real releases with a meter on them. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -227,10 +227,10 @@ L3  ✓ adverb       model          └──   24.7 A footprint emulator  [gas 
 
                               IX · What can we see? (4)
 L2    noun                    └── 25 Probability of detection
-L3  ◐ noun         model          ├── ★ 25.1 Detection curves: logistic, log-logistic, probit  [controlled release]
-L3  ◐ noun         model          ├── ★ 25.2 Wind, surface, Sun and clouds as covariates  [controlled release]
-L3  ○ verb                        ├──   25.3 Fit it from releases and implanted plumes  [controlled release]
-L3  ○ noun         primitive      └──   25.4 Several satellites: seen by at least one  [compressor station]
+L3  ✓ noun         model          ├── ★ 25.1 Detection curves: logistic, log-logistic, probit  [controlled release]
+L3  ✓ noun         model          ├── ★ 25.2 Wind, surface, Sun and clouds as covariates  [controlled release]
+L3  ✓ verb                        ├──   25.3 Fit it from releases and implanted plumes  [controlled release]
+L3  ✓ noun         primitive      └──   25.4 Several satellites: seen by at least one  [compressor station]
 
                               X · How often? (18)
 L2    noun                    ├── 26 Persistency
@@ -1542,10 +1542,10 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 25.1 ★ | Detection curves: logistic, log-logistic, probit | noun | `LogisticPOD` (model) | controlled release | half-point, slope, choice of link | rework, [detection curves](population/03_pod_gallery.ipynb) |
-| 25.2 ★ | Wind, surface, Sun and clouds as covariates | noun | `FullVaryingCoefficientPOD` (model) | controlled release | rate over wind, brightness, angle | rework, [detection curves](population/03_pod_gallery.ipynb) |
-| 25.3 | Fit it from releases and implanted plumes | verb | — | controlled release | misses are data, simulated against metered | new |
-| 25.4 | Several satellites: seen by at least one | noun | `pod_union` (primitive) | compressor station | union, coverage, uncertain curves | new |
+| 25.1 ★ | Detection curves: logistic, log-logistic, probit | noun | `LogisticPOD` (model) | controlled release | half-point, slope, choice of link | [written](#ftm-detection-curve) |
+| 25.2 ★ | Wind, surface, Sun and clouds as covariates | noun | `FullVaryingCoefficientPOD` (model) | controlled release | rate over wind, brightness, angle | [written](#ftm-conditions) |
+| 25.3 | Fit it from releases and implanted plumes | verb | — | controlled release | misses are data, simulated against metered | [written](#ftm-metered) |
+| 25.4 | Several satellites: seen by at least one | noun | `pod_union` (primitive) | compressor station | union, coverage, uncertain curves | [written](#ftm-at-least-one) |
 
 (ftm-part-10)=
 ## Part X · How often?
