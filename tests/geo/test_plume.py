@@ -927,8 +927,8 @@ def test_plume_shape_filter_keeps_long_thin_features() -> None:
     labels = _make_long_thin_plume()
     # skimage's PCA-based major-axis length slightly overshoots the
     # geodesic fiber length for axis-aligned thin strips (the paper used
-    # cv2.minAreaRect which is exact), so soften the default lower ratio
-    # bound for this faithfulness test.
+    # cv2.minAreaRect which is exact), so the ratio of a straight strip is
+    # below 1 and a lower bound has to leave room for that.
     out = geo.PlumeShapeFilter(min_area_px=10, min_fiber_to_major_ratio=0.5)(
         _gt(labels)
     )
@@ -940,10 +940,32 @@ def test_plume_shape_filter_rejects_compact_blob_with_min_ratio() -> None:
     labels = _make_blob()
     # min_fiber_to_major_ratio=2.0 forces elongated shapes only; a square
     # blob has skeleton/major <~ 1 so it is dropped.
-    out = geo.PlumeShapeFilter(min_area_px=10, min_fiber_to_major_ratio=2.0)(
-        _gt(labels)
-    )
+    out = geo.PlumeShapeFilter(
+        min_area_px=10, min_fiber_to_major_ratio=2.0, max_fiber_to_major_ratio=10.0
+    )(_gt(labels))
     assert (np.asarray(out) == 0).all()
+
+
+def test_plume_shape_filter_defaults_are_the_rule_of_the_paper() -> None:
+    """By default only a skeleton over 1.25 major axes long is dropped.
+
+    The first defaults asked for a ratio of at least 1 and 50 pixels, which
+    dropped the straight plume and the small one here.
+    """
+    labels = np.zeros((60, 80), dtype=np.int32)
+    labels[5:8, 5:65] = 1  # straight, 3 px wide: ratio 0.85
+    labels[12:14, 5:15] = 2  # small: 20 px
+    # A bracket ⊐ of 30 x 41 px, 3 px thick: 95 px of skeleton, ratio > 1.25
+    labels[20:23, 5:35] = 3
+    labels[20:61, 32:35] = 3
+    labels[57:60, 5:35] = 3
+
+    out = np.asarray(geo.PlumeShapeFilter()(_gt(labels)))
+
+    assert set(np.unique(out)) == {0, 1, 2}
+    np.testing.assert_array_equal(out == 1, labels == 1)
+    loose = geo.PlumeShapeFilter(max_fiber_to_major_ratio=10.0)(_gt(labels))
+    assert set(np.unique(np.asarray(loose))) == {0, 1, 2, 3}
 
 
 def test_plume_shape_filter_drops_tiny_instances_by_area() -> None:
@@ -954,9 +976,7 @@ def test_plume_shape_filter_drops_tiny_instances_by_area() -> None:
     out = geo.PlumeShapeFilter(min_area_px=10)(_gt(labels))
     out_arr = np.asarray(out)
     assert 1 not in out_arr  # tiny single-pixel instance filtered
-    # The 4x4 blob survives the area gate but may still be dropped by the
-    # default fiber/major ratio of >=1.0 — only check the area filter here.
-    assert set(np.unique(out_arr)) <= {0, 2}
+    assert set(np.unique(out_arr)) == {0, 2}
 
 
 def test_plume_column_stats_in_out_contrast_matches_xch4_metrics() -> None:
