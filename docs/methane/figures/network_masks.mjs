@@ -191,9 +191,9 @@ function says(box, alt) {
 }
 
 function trust(box, alt) {
-  const A = D.trust.before, B = D.trust.after; let i = 7, f; const curve = (S, c) => line(path(S.map((t) => f.X(t.said)), S.map((t) => f.Y(t.was))), c, 2.3) + S.map((t) => dot(f.X(t.said), f.Y(t.was), c, 4)).join("");
+  const A = D.trust.before, B = D.trust.after; const match = () => B[nearest(B.map((t) => t.said), A[i].said)]; let i = 7, f; const curve = (S, c) => line(path(S.map((t) => f.X(t.said)), S.map((t) => f.Y(t.was))), c, 2.3) + S.map((t) => dot(f.X(t.said), f.Y(t.was), c, 4)).join("");
   const p = plot(box, alt, (W) => { const H = 300; f = frame(W, H, [0, 1.02], [0, 1.02], { yticks: [], left: 48, xticks: [0, 0.25, 0.5, 0.75, 1].map((v) => [v, pc(v, 0)]), x: "what the network says", y: "share of these pixels with our gas" }); return [H, f.s + rules(f, W, shareRows) + upright(f, H, f.X(A[i].said), "muted") + line(path([f.X(0), f.X(1)], [f.Y(0), f.Y(1)]), "muted", 1.5, 'stroke-dasharray="5 4"') + curve(A, "f4") + curve(B, "f1")]; });
-  key(box, [["f4", "as it comes"], ["f1", "cooled"], ["muted", "an honest forecast"]]); const out = quiet(box), go = () => { p.redraw(); say(out, `Where it says about ${pc(A[i].said, 0)}, `, [pc(A[i].was, 0)], " of the pixels have our gas. Cooled, it says ", [pc(B[i].said, 0)], ` where ${pc(B[i].was, 0)} have it.`); };
+  key(box, [["f4", "as it comes"], ["f1", "cooled"], ["muted", "an honest forecast"]]); const out = quiet(box), go = () => { p.redraw(); say(out, `Where it says about ${pc(A[i].said, 0)}, `, [pc(A[i].was, 0)], " of the pixels have our gas. Cooled, it says ", [pc(match().said, 0)], ` where ${pc(match().was, 0)} have it.`); };
   hover(p.svg, (x) => { i = nearest(A.map((t) => t.said), f.back(x)); go(); }, () => {}); arrows(p.svg, (d) => { i = clamp(i + d, 0, A.length - 1); go(); }); go();
 }
 
