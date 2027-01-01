@@ -206,7 +206,7 @@ const GAS = DATA.field && (() => { const g = DATA.field.gas; return { ...g, v: s
 const SITES = DATA.field ? DATA.field.sites : [], rad = (d) => (d * Math.PI) / 180;
 // mg/m2 in a cell from 1 kg/h so far upwind and aside [m], for a wind [m/s]
 function gasAt(up, aside, wind) {
-  const q = up / STEP_M - 0.25, c = Math.abs(aside) / STEP_M - 0.5; if (q < -1 || q > GAS.along - 1 || c > GAS.aside - 1) return 0;
+  const q = up / GAS.cell - 0.25, c = Math.abs(aside) / GAS.cell - 0.5; if (q < -1 || q > GAS.along - 1 || c > GAS.aside - 1) return 0;
   const l = clamp(between(GAS.logs, range(0, GAS.logs.length - 1, 1), Math.log(wind)), 0, GAS.logs.length - 1), l0 = Math.min(Math.floor(l), GAS.logs.length - 2), r0 = Math.floor(q), c0 = Math.max(Math.floor(c), 0), fl = l - l0, fr = q - r0, fc = Math.max(c - c0, 0);
   const one = (k, i, j) => (i < 0 || i >= GAS.along || j >= GAS.aside ? 0 : GAS.v[(k * GAS.along + i) * GAS.aside + j]), flat = (k) => (1 - fr) * ((1 - fc) * one(k, r0, c0) + fc * one(k, r0, c0 + 1)) + fr * ((1 - fc) * one(k, r0 + 1, c0) + fc * one(k, r0 + 1, c0 + 1));
   return (1 - fl) * flat(l0) + fl * flat(l0 + 1);
