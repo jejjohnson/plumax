@@ -198,6 +198,36 @@ project:
                   title: "16.4 Filter or network?"
         - title: V · Draw the plume, then doubt it
           children:
+            - title: "17 · Plume segmentation"
+              children:
+                - file: methane/ftm_smooth.md
+                  title: "17.1 Smooth first"
+                - file: methane/ftm_one_threshold.md
+                  title: "17.2 One threshold"
+                - file: methane/ftm_two_thresholds.md
+                  title: "17.3 Two thresholds"
+                - file: methane/ftm_pieces.md
+                  title: "17.4 Connected pieces"
+                - file: methane/ftm_morphology.md
+                  title: "17.5 Open, close, skeleton"
+                - file: methane/ftm_touching.md
+                  title: "17.6 Plumes that touch"
+                - file: methane/ftm_level_sets.md
+                  title: "17.7 Level sets"
+                - file: methane/ftm_wind_cone.md
+                  title: "17.8 A wind cone"
+                - file: methane/ftm_network_masks.md
+                  title: "17.9 A network's masks"
+                - file: methane/ftm_one_each.md
+                  title: "17.10 A mask for each plume"
+                - file: methane/ftm_score_masks.md
+                  title: "17.11 Scoring masks"
+                - file: methane/ftm_neighbours.md
+                  title: "17.12 Graph cuts"
+                - file: methane/ftm_ensemble.md
+                  title: "17.13 Ask eight networks"
+                - file: methane/ftm_excursion.md
+                  title: "17.14 Excursion sets"
             - title: "18 · Plume vetting"
               children:
                 - file: methane/ftm_fools.md
