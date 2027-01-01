@@ -136,6 +136,16 @@ project:
                   title: "11.1 One pass, two bands"
                 - file: methane/ftm_reference_day.md
                   title: "11.2 The reference day"
+            - title: "12 · The matched filter"
+              children:
+                - file: methane/ftm_matched_filter.md
+                  title: "12.1 The matched filter"
+                - file: methane/ftm_target.md
+                  title: "12.2 The target"
+                - file: methane/ftm_covariance.md
+                  title: "12.3 The covariance"
+                - file: methane/ftm_smallest_plume.md
+                  title: "12.4 The smallest plume"
         - title: V · Draw the plume, then doubt it
           children:
             - title: "18 · Plume vetting"
