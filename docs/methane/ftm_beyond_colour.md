@@ -238,6 +238,21 @@ This is desert. Hardly anybody lives between these towns, and it's still full of
 
 Does light lead us to pads? Only roughly. Cells with no pad within 600 m have a middle brightness of 0.95 nW/cm²/sr. With one or two it's 1.3, with three to five it's 2.0, with six to nine 3.0. With ten and more it falls again to 2.1. So light says "here's an industry", and not "here's a well". With pixels of 750 m we shouldn't expect more.
 
+::::{figure}
+:label: fig-ftm-beyond-colour-glow
+
+:::{anywidget} figures/beyond_colour.mjs
+:css: figures/start.css
+
+{
+  "figure": "glow",
+  "alt": "Light at night against the number of pads near the cell. The middle brightness climbs from 0.95 with no pad to 3.0 with six to nine, and falls to 2.1 with ten or more. In every group the cells spread over a factor of three to more than twenty"
+}
+:::
+
+The bars hold eight in ten cells. They overlap nearly everywhere, and that's why one cell tells you little.
+::::
+
 (ftm-beyond-colour-code)=
 ## The code
 
