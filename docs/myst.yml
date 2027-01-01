@@ -204,6 +204,18 @@ project:
                   title: "18.3 Vetting one scene"
         - title: VI · How much?
           children:
+            - title: "19 · Mass balance"
+              children:
+                - file: methane/ftm_mask_cost.md
+                  title: "19.1 What the mask costs"
+                - file: methane/ftm_mass_enhancement.md
+                  title: "19.2 Mass over time (IME)"
+                - file: methane/ftm_flux_lines.md
+                  title: "19.3 Cross-sectional flux"
+                - file: methane/ftm_effective_wind.md
+                  title: "19.4 Effective wind, errors"
+                - file: methane/ftm_broken_plumes.md
+                  title: "19.5 Cut, torn and shared plumes"
             - title: "20 · Fit the image"
               children:
                 - file: notebooks/gauss_plume/02_plume_emission_rate_estimation.ipynb
