@@ -136,7 +136,7 @@ To see which mistakes we make, we count two things. A pad is *split* if its find
 
 {
   "figure": "mistakes",
-  "alt": "Share of 606 pads that are split or lumped, against the radius from 10 metres to 1 kilometre, for both ways of joining, and the number of sites that come out. Both mistakes are near zero from 30 to 100 metres. At 300 metres chains lump 377 pads, and strongest first lumps 68"
+  "alt": "Share of 606 pads that are split or lumped, against the radius from 10 metres to 1 kilometre, for both ways of joining, and the number of sites that come out. Both mistakes are near zero from 30 to 100 metres. At 300 metres chains lump 369 pads, and strongest first lumps 68"
 }
 :::
 
@@ -150,8 +150,8 @@ Each cell has *strongest first* and then *chains*:
 | 10 m | 1,502 / 992 | 315 / 38 | 0 / 0 |
 | 50 m | 927 / 926 | 3 / 3 | 0 / 0 |
 | 100 m | 923 / 920 | 2 / 2 | 0 / 0 |
-| 150 m | 923 / 877 | 4 / 1 | 2 / 41 |
-| 300 m | 926 / 509 | 79 / 0 | 68 / 377 |
+| 150 m | 923 / 877 | 4 / 1 | 2 / 39 |
+| 300 m | 926 / 509 | 79 / 0 | 68 / 369 |
 
 All of that is for the 606 pads that were found at least twice. From 30 to 100 m nothing changes. We take 50 m.
 
