@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 16 and 19 are written, and their numbers come from the lines of methane in HITRAN. Those of chapters 12 to 16 and 19 also come from real scenes that Tanager-1 saw: deserts, cities and farmland.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 17 and 19 are written, and their numbers come from the lines of methane in HITRAN. Those of chapters 12 to 17 and 19 also come from real scenes that Tanager-1 saw: deserts, cities and farmland.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -156,20 +156,20 @@ L3  ✓ verb                        └──   16.4 Matched filter or network? 
 
                               V · Draw the plume, then doubt it (24)
 L2    verb                    ├── 17 Plume segmentation
-L3  ○ verb                    │   ├── ★ 17.1 Smooth first: Gaussian, median and total variation  [desert scene]
-L3  ○ adverb       strategy   │   ├── ★ 17.2 One threshold: fixed, percentile, Otsu  [desert scene]
-L3  ○ adverb                  │   ├──   17.3 Two thresholds: hysteresis and growing regions  [compressor station]
-L3  ○ verb         strategy   │   ├── ★ 17.4 Connected components: area, merging and suppression  [compressor station]
-L3  ○ verb                    │   ├──   17.5 Morphology: open, close, fill holes, skeleton  [pipeline blowout]
-L3  ○ adverb       strategy   │   ├──   17.6 Watershed: plumes that touch  [gas field]
-L3  ○ adverb       strategy   │   ├──   17.7 Level sets and active contours  [compressor station]
-L3  ○ noun         structure  │   ├──   17.8 A wind cone and a source as priors  [compressor station]
-L3  ○ adverb                  │   ├── ★ 17.9 From a U-Net's probabilities to masks  [desert scene]
-L3  ○ noun                    │   ├──   17.10 One mask for each plume: instance segmentation  ⚒  [gas field]
-L3  ○ verb                    │   ├──   17.11 Score masks: overlap, matching and size  [city scene]
-L3  ○ adverb                  │   ├──   17.12 Markov random fields: graph cut and Gibbs sampling  ⚒  [compressor station]
-L3  ○ noun phrase             │   ├── ★ 17.13 Ensembles: a probability for each pixel  [desert scene]
-L3  ○ noun phrase             │   └──   17.14 A latent Gaussian field and its excursion set  ⚒  [compressor station]
+L3  ✓ verb                    │   ├── ★ 17.1 Smooth first: Gaussian, median and total variation  [desert scene]
+L3  ✓ adverb       strategy   │   ├── ★ 17.2 One threshold: fixed, percentile, Otsu  [desert scene]
+L3  ✓ adverb                  │   ├──   17.3 Two thresholds: hysteresis and growing regions  [compressor station]
+L3  ✓ verb         strategy   │   ├── ★ 17.4 Connected components: area, merging and suppression  [compressor station]
+L3  ✓ verb                    │   ├──   17.5 Morphology: open, close, fill holes, skeleton  [pipeline blowout]
+L3  ✓ adverb       strategy   │   ├──   17.6 Watershed: plumes that touch  [gas field]
+L3  ✓ adverb       strategy   │   ├──   17.7 Level sets and active contours  [compressor station]
+L3  ✓ noun         structure  │   ├──   17.8 A wind cone and a source as priors  [compressor station]
+L3  ✓ adverb                  │   ├── ★ 17.9 From a U-Net's probabilities to masks  [desert scene]
+L3  ✓ noun                    │   ├──   17.10 One mask for each plume: instance segmentation  ⚒  [gas field]
+L3  ✓ verb                    │   ├──   17.11 Score masks: overlap, matching and size  [city scene]
+L3  ✓ adverb                  │   ├──   17.12 Markov random fields: graph cut and Gibbs sampling  ⚒  [compressor station]
+L3  ✓ noun phrase             │   ├── ★ 17.13 Ensembles: a probability for each pixel  [desert scene]
+L3  ✓ noun phrase             │   └──   17.14 A latent Gaussian field and its excursion set  ⚒  [compressor station]
 L2    verb                    └── 18 Plume vetting
 L3  ○ noun                        ├── ★ 18.1 What fools a filter: carbonates, roofs, water, shadows, flares  [city scene]
 L3  ◐ noun         primitive      ├── ★ 18.2 From a candidate to seeds and a background pool  [coal-mine vent]
@@ -1128,7 +1128,7 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 - An ensemble: $P(m_i = 1 \mid \mathbf{s}) \approx \frac{1}{K} \sum_{k=1}^{K} \hat{m}^{(k)}_i$
 - An excursion set: $P(z_i > u \text{ for every } i \in \mathcal{R} \mid \mathbf{s})$
 
-**Under the hood.** `PlumeMask` in `plumax.geo` cuts a map at a fixed, percentile or Otsu threshold and keeps the connected pieces above an area. `PlumeContours` and `PlumeFootprint` draw their outlines, and `WindAdvectionCone` makes the cone. In geotoolz, `geoops.segment` has `threshold_mask`, `otsu_threshold`, `merge_nearby_instances` and `mask_nms`, and wraps `Watershed`, `ChanVese` level sets, `RandomWalker` and three kinds of superpixels as operators. `geoops.mask` has `DilateMask`, `ErodeMask`, `remove_small_objects` and `remove_small_holes`, `geoops.restore` has `GaussianDenoise`, `MedianDenoise` and `BilateralDenoise`, and `geoops.measure` has `label_components` and `skeleton_length`. xrops has `gaussian_smooth` and, in `xrops.metrics`, `mask_iou_matrix` and `match_instances`. Hysteresis and total variation come from scikit-image. geonnax has the `UNet` and BatchEnsemble layers, and pyrox fits ensembles. A network with one mask per plume, Markov random fields on masks and excursion sets are open, and are in [the list at the end](#ftm-build-list).
+**Under the hood.** `PlumeMask` in `plumax.geo` cuts a map at a fixed, percentile or Otsu threshold and keeps the connected pieces above an area. `PlumeContours` and `PlumeFootprint` draw their outlines, and `WindAdvectionCone` makes the cone. In geotoolz, `geoops.segment` has `threshold_mask`, `otsu_threshold`, `merge_nearby_instances` and `mask_nms`, and wraps `Watershed`, `ChanVese` level sets, `RandomWalker` and three kinds of superpixels as operators. `geoops.mask` has `DilateMask`, `ErodeMask`, `remove_small_objects` and `remove_small_holes`, `geoops.restore` has `GaussianDenoise`, `MedianDenoise` and `BilateralDenoise`, and `geoops.measure` has `label_components` and `skeleton_length`. xrops has `gaussian_smooth` and, in `xrops.metrics`, `mask_iou_matrix` and `match_instances`. Hysteresis and total variation come from scikit-image. geonnax has the `UNet` and BatchEnsemble layers, and pyrox fits ensembles. A network with one mask per plume, Markov random fields on masks and excursion sets aren't in the libraries yet. Their notebooks bring their own code, and they're in [the list at the end](#ftm-build-list).
 
 **Derivations.** No page of this site derives them yet. `PlumeMask` follows the conventions of Frankenberg et al. (2016) and Varon et al. (2018), as its docstring says, and Otsu's threshold is from Otsu (1979).
 
@@ -1136,20 +1136,20 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 17.1 ★ | Smooth first: Gaussian, median and total variation | verb | — | desert scene | noise, edges kept or lost, how much to blur | new |
-| 17.2 ★ | One threshold: fixed, percentile, Otsu | adverb | `PlumeMask` (strategy) | desert scene | histograms, false alarms, small plumes | new |
-| 17.3 | Two thresholds: hysteresis and growing regions | adverb | — | compressor station | seeds, faint tails, regions that leak | new |
-| 17.4 ★ | Connected components: area, merging and suppression | verb | `PlumeMask` (strategy) | compressor station | 4 or 8 neighbours, a smallest area, overlapping pieces | new |
-| 17.5 | Morphology: open, close, fill holes, skeleton | verb | — | pipeline blowout | structuring elements, gaps, the centreline | new |
-| 17.6 | Watershed: plumes that touch | adverb | `geoops.segment.Watershed` (strategy) | gas field | markers, basins, two plumes in one mask | new |
-| 17.7 | Level sets and active contours | adverb | `geoops.segment.ChanVese` (strategy) | compressor station | a smooth edge, Chan–Vese, a moving front | new |
-| 17.8 | A wind cone and a source as priors | noun | `WindAdvectionCone` (structure) | compressor station | a downwind sector, the origin, masks that start at a source | new |
-| 17.9 ★ | From a U-Net's probabilities to masks | adverb | — | desert scene | calibration, a threshold from false alarms, pieces | new |
-| 17.10 | One mask for each plume: instance segmentation | noun | — | gas field | boxes and masks, plumes that overlap, shape gates | new ⚒ |
-| 17.11 | Score masks: overlap, matching and size | verb | — | city scene | IoU, matched plumes, scores by size of plume | new |
-| 17.12 | Markov random fields: graph cut and Gibbs sampling | adverb | — | compressor station | neighbours that agree, the best mask, samples of masks | new ⚒ |
-| 17.13 ★ | Ensembles: a probability for each pixel | noun phrase | — | desert scene | members, their spread, a calibrated probability | new |
-| 17.14 | A latent Gaussian field and its excursion set | noun phrase | — | compressor station | a field under the map, a level, a region above it | new ⚒ |
+| 17.1 ★ | Smooth first: Gaussian, median and total variation | verb | — | desert scene | noise, edges kept or lost, how much to blur | [written](#ftm-smooth) |
+| 17.2 ★ | One threshold: fixed, percentile, Otsu | adverb | `PlumeMask` (strategy) | desert scene | histograms, false alarms, small plumes | [written](#ftm-one-threshold) |
+| 17.3 | Two thresholds: hysteresis and growing regions | adverb | — | compressor station | seeds, faint tails, regions that leak | [written](#ftm-two-thresholds) |
+| 17.4 ★ | Connected components: area, merging and suppression | verb | `PlumeMask` (strategy) | compressor station | 4 or 8 neighbours, a smallest area, overlapping pieces | [written](#ftm-pieces) |
+| 17.5 | Morphology: open, close, fill holes, skeleton | verb | — | pipeline blowout | structuring elements, gaps, the centreline | [written](#ftm-morphology) |
+| 17.6 | Watershed: plumes that touch | adverb | `geoops.segment.Watershed` (strategy) | gas field | markers, basins, two plumes in one mask | [written](#ftm-touching) |
+| 17.7 | Level sets and active contours | adverb | `geoops.segment.ChanVese` (strategy) | compressor station | a smooth edge, Chan–Vese, a moving front | [written](#ftm-level-sets) |
+| 17.8 | A wind cone and a source as priors | noun | `WindAdvectionCone` (structure) | compressor station | a downwind sector, the origin, masks that start at a source | [written](#ftm-wind-cone) |
+| 17.9 ★ | From a U-Net's probabilities to masks | adverb | — | desert scene | calibration, a threshold from false alarms, pieces | [written](#ftm-network-masks) |
+| 17.10 | One mask for each plume: instance segmentation | noun | — | gas field | boxes and masks, plumes that overlap, shape gates | [written](#ftm-one-each) |
+| 17.11 | Score masks: overlap, matching and size | verb | — | city scene | IoU, matched plumes, scores by size of plume | [written](#ftm-score-masks) |
+| 17.12 | Markov random fields: graph cut and Gibbs sampling | adverb | — | compressor station | neighbours that agree, the best mask, samples of masks | [written](#ftm-neighbours) |
+| 17.13 ★ | Ensembles: a probability for each pixel | noun phrase | — | desert scene | members, their spread, a calibrated probability | [written](#ftm-ensemble) |
+| 17.14 | A latent Gaussian field and its excursion set | noun phrase | — | compressor station | a field under the map, a level, a region above it | [written](#ftm-excursion) |
 
 (ftm-ch18)=
 ### 18 · Plume vetting
@@ -2077,9 +2077,9 @@ These subjects touch methane and are taught elsewhere, on purpose.
 | 13.6, 13.7 | filters for long tails and for several gases | none yet |
 | 14.2 | a background predicted from the other bands; the notebook brings its own | [plumax#162](https://github.com/jejjohnson/plumax/issues/162) |
 | 15.3 | the ground and water vapour in the retrieval of `radtrax`; the notebook brings its own | [radtrax#110](https://github.com/jejjohnson/radtrax/issues/110), [radtrax#243](https://github.com/jejjohnson/radtrax/issues/243), [radtrax#244](https://github.com/jejjohnson/radtrax/issues/244) |
-| 17.10 | a network that gives one mask for each plume | none yet |
-| 17.12 | Markov random fields on masks, with their best mask and their samples | none yet |
-| 17.14 | the excursion sets of a latent Gaussian field | none yet |
+| 17.10 | a network that gives one mask for each plume; the notebook brings its own | none yet |
+| 17.12 | Markov random fields on masks, with their best mask and their samples; the notebook brings its own | none yet |
+| 17.14 | the excursion sets of a latent Gaussian field; the notebook brings its own | none yet |
 | 18.7 | the connected-area score | [plumax#496](https://github.com/jejjohnson/plumax/issues/496) |
 | 18.9 | a decision rule, and a noise model for the vetting fit | [plumax#158](https://github.com/jejjohnson/plumax/issues/158), [plumax#161](https://github.com/jejjohnson/plumax/issues/161) |
 | 19.5 | short, broken and overlapping plumes; the notebook brings its own | [plumax#495](https://github.com/jejjohnson/plumax/issues/495), [plumax#499](https://github.com/jejjohnson/plumax/issues/499) |
