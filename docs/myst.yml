@@ -186,6 +186,16 @@ project:
                   title: "15.2 The flat prior"
                 - file: methane/ftm_together.md
                   title: "15.3 All three at once"
+            - title: "16 · Learned detectors"
+              children:
+                - file: methane/ftm_implant.md
+                  title: "16.1 Implant a plume"
+                - file: methane/ftm_unet.md
+                  title: "16.2 Train a U-Net"
+                - file: methane/ftm_labels.md
+                  title: "16.3 Simulated or real labels"
+                - file: methane/ftm_fair.md
+                  title: "16.4 Filter or network?"
         - title: V · Draw the plume, then doubt it
           children:
             - title: "18 · Plume vetting"

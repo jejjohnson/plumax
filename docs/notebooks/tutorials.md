@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 15 are written, and their numbers come from the lines of methane in HITRAN. Those of chapters 12 to 15 also come from real scenes that Tanager-1 saw: deserts, a city and farmland.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 16 are written, and their numbers come from the lines of methane in HITRAN. Those of chapters 12 to 16 also come from real scenes that Tanager-1 saw: deserts, cities and farmland.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -149,10 +149,10 @@ L3  ✓ verb         algorithm  │   ├── ★ 15.1 Optimal estimation: pri
 L3  ✓ adjective    primitive  │   ├──   15.2 The matched filter as its flat-prior limit  [desert scene]
 L3  ✓ noun                    │   └──   15.3 Methane, water and surface, fitted together  ⚒  [farmland scene]
 L2    adverb                  └── 16 Learned detectors
-L3  ○ verb         primitive      ├── ★ 16.1 Implant a plume, and see if you find it  [desert scene]
-L3  ○ verb         model          ├── ★ 16.2 Train a U-Net on simulated plumes in real scenes  [desert scene]
-L3  ○ noun                        ├──   16.3 Simulated or real labels: mixing and domain shift  [city scene]
-L3  ○ verb                        └──   16.4 Matched filter or network? Score them fairly  [city scene]
+L3  ✓ verb         primitive      ├── ★ 16.1 Implant a plume, and see if you find it  [desert scene]
+L3  ✓ verb         model          ├── ★ 16.2 Train a U-Net on simulated plumes in real scenes  [desert scene]
+L3  ✓ noun                        ├──   16.3 Simulated or real labels: mixing and domain shift  [city scene]
+L3  ✓ verb                        └──   16.4 Matched filter or network? Score them fairly  [city scene]
 
                               V · Draw the plume, then doubt it (24)
 L2    verb                    ├── 17 Plume segmentation
@@ -1069,7 +1069,7 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 - A loss for rare pixels: $\mathcal{L} = 1 - \frac{2 \sum \hat{\mathbf{m}} \mathbf{m}}{\sum \hat{\mathbf{m}} + \sum \mathbf{m}}$ plus a cross-entropy
 - A fair comparison: the share of plumes found as a function of $Q$, at one fixed number of false alarms per 1,000 km²
 
-**Under the hood.** `inject_plume` in `radtrax.slab` puts gas into any scene. plumax makes the plumes, geonnax has the `UNet`, pipekit-train the loop, and geotoolz-patcher cuts the tiles and puts them back together.
+**Under the hood.** `inject_plume` in `radtrax.slab` puts gas into any scene. geonnax has the `UNet`. The notebooks write the training loop and the tiles out themselves; pipekit-train and geotoolz-patcher have both for larger jobs.
 
 **Derivations.** The worked plan for such a detector is in [the methane campaign](https://jejjohnson.github.io/geoknowledge/campaign-methane-training/) on geoknowledge.
 
@@ -1077,10 +1077,10 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 16.1 ★ | Implant a plume, and see if you find it | verb | `radtrax.slab.inject_plume` (primitive) | desert scene | injection, recovery curves, real backgrounds | new |
-| 16.2 ★ | Train a U-Net on simulated plumes in real scenes | verb | `geonnax.UNet` (model) | desert scene | simulated gas, real ground, a probability for each pixel | new |
-| 16.3 | Simulated or real labels: mixing and domain shift | noun | — | city scene | domain gap, label noise, mixtures | new |
-| 16.4 | Matched filter or network? Score them fairly | verb | — | city scene | same false alarms, hard cases, plumes by size | new |
+| 16.1 ★ | Implant a plume, and see if you find it | verb | `radtrax.slab.inject_plume` (primitive) | desert scene | injection, recovery curves, real backgrounds | [written](#ftm-implant) |
+| 16.2 ★ | Train a U-Net on simulated plumes in real scenes | verb | `geonnax.UNet` (model) | desert scene | simulated gas, real ground, a probability for each pixel | [written](#ftm-unet) |
+| 16.3 | Simulated or real labels: mixing and domain shift | noun | — | city scene | domain gap, label noise, mixtures | [written](#ftm-labels) |
+| 16.4 | Matched filter or network? Score them fairly | verb | — | city scene | same false alarms, hard cases, plumes by size | [written](#ftm-fair) |
 
 (ftm-part-5)=
 ## Part V · Draw the plume, then doubt it
