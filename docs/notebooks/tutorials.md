@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 10 and 12 are written, and their numbers come from the lines of methane in HITRAN. Those of chapter 12 also come from a real desert, seen by Tanager-1.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 12 are written, and their numbers come from the lines of methane in HITRAN. Those of chapter 12 also come from a real desert, seen by Tanager-1.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -121,8 +121,8 @@ L3  ✓ adjective                   └── ★ 10.3 Who sees what: point, are
 
                               IV · Find the gas (27)
 L2    verb                    ├── 11 Band ratios
-L3  ○ verb         primitive  │   ├── ★ 11.1 One pass, two bands: MBSP, SBMP and MBMP  [desert scene]
-L3  ○ noun         primitive  │   └──   11.2 Reference day, scale factor, and what fools them  [farmland scene]
+L3  ✓ verb         primitive  │   ├── ★ 11.1 One pass, two bands: MBSP, SBMP and MBMP  [desert scene]
+L3  ✓ noun         primitive  │   └──   11.2 Reference day, scale factor, and what fools them  [farmland scene]
 L2    verb                    ├── 12 The matched filter
 L3  ✓ verb         primitive  │   ├── ★ 12.1 Derive it: whitening, target, best linear score  [desert scene]
 L3  ✓ noun         primitive  │   ├── ★ 12.2 The target: unit absorption, linear or finite plume  [desert scene]
@@ -866,12 +866,12 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Derivations.** plumax: [the radiative-transfer stack](../design/04_rtm_stack.md).
 
-**Where it breaks.** Let a field be 1% brighter in one band than the method expects. In our synthetic band that reads as 3,800 ppm·m of methane. A real leak of 1,000 kg/h in a wind of 3 m s⁻¹, spread over 100 m, has about 1,400.
+**Where it breaks.** Let a field be 1% darker in band 12 than the method expects. Under a high Sun that reads as about 4,000 ppm·m of methane. A real leak of 1,000 kg/h in a wind of 3 m s⁻¹, spread over 100 m, has about 1,400.
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 11.1 ★ | One pass, two bands: MBSP, SBMP and MBMP | verb | `radtrax.retrieval.mbmp.mbmp_signal` (primitive) | desert scene | two bands, two days, both at once | new |
-| 11.2 | Reference day, scale factor, and what fools them | noun | `radtrax.retrieval.mbmp.scale_factor` (primitive) | farmland scene | choice of reference, calibration, surfaces that change | new |
+| 11.1 ★ | One pass, two bands: MBSP, SBMP and MBMP | verb | `radtrax.retrieval.mbmp.mbmp_signal` (primitive) | desert scene | two bands, two days, both at once | [written](#ftm-two-bands) |
+| 11.2 | Reference day, scale factor, and what fools them | noun | `radtrax.retrieval.mbmp.scale_factor` (primitive) | farmland scene | choice of reference, calibration, surfaces that change | [written](#ftm-reference-day) |
 
 (ftm-ch12)=
 ### 12 · The matched filter

@@ -130,6 +130,12 @@ project:
                   title: "10.3 Who sees what"
         - title: IV · Find the gas
           children:
+            - title: "11 · Band ratios"
+              children:
+                - file: methane/ftm_two_bands.md
+                  title: "11.1 One pass, two bands"
+                - file: methane/ftm_reference_day.md
+                  title: "11.2 The reference day"
             - title: "12 · The matched filter"
               children:
                 - file: methane/ftm_matched_filter.md
