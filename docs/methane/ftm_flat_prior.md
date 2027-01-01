@@ -163,7 +163,7 @@ Move the guess all the way to the right, then back. Point at a pixel.
 
 The guess dims the whole map, and that's all it does. A pixel that stood 8 noises above the ground still does, because the ground's noise shrinks by the same factor. So with one gas a guess for it **doesn't find a single plume more or less**. It only makes them smaller: with $s_a = 1.5\,\sigma_\alpha$, plume H goes from 125 kg to 86.
 
-That's why the filter does without. If you want kilograms in the end, don't shrink. A guess starts to pay when it knows something that differs from pixel to pixel: gas can't be negative, few pixels have any, a neighbour has some. That's [chapter 13](#ftm-ch13).
+That's why the filter does without. If you want kilograms in the end, don't shrink. A guess starts to pay when it knows something that differs from pixel to pixel: gas can't be negative, few pixels have any, a neighbour has some. The first two are [13.5](#ftm-sparse).
 
 (ftm-flat-prior-step-3)=
 ### Step 3: More than one step
@@ -337,8 +337,8 @@ for name, m in (("no guess", x[..., 0]), ("a guess", shrunk[..., 0])):
 | We assumed | Fails when | What you see | Then |
 |---|---|---|---|
 | a straight line, for moving the ground into the noise | strong plumes, or much more water | the two ways differ a little | keep it in the state, and take steps |
-| the ground's amounts are Gaussian | a scene of fields and roofs | long tails, false finds | several grounds, [chapter 13](#ftm-ch13) |
-| clean pixels teach us the noise | the plume is in them | the filter learns to ignore gas | mask it, [chapter 13](#ftm-ch13) |
+| the ground's amounts are Gaussian | a scene of fields and roofs | long tails, false finds | several grounds, [13.1](#ftm-clusters) |
+| clean pixels teach us the noise | the plume is in them | the filter learns to ignore gas | mask it, [13.4](#ftm-two-passes) |
 | the model's errors are the same everywhere | new kinds of ground, haze | a filter that worked here fails there | a retrieval that knows the cause |
 | zero is the clean ground | gas lies over the whole scene | nothing at all | a retrieval, as above |
 

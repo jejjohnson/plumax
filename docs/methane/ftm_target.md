@@ -271,7 +271,7 @@ print("and 10,000 with its own target:", round(float(shift(10_000.0) @ strong / 
 | We assumed | Fails when | What you see | Then |
 |---|---|---|---|
 | the plume is at the ground's pressure | it rose a kilometre or two | a few percent off | a target for that layer, as in [9.3](#ftm-slab-or-layers) |
-| only methane is in the plume | flares, oil, soot | a poor fit, as above | several gases at once, [chapter 13](#ftm-ch13) |
+| only methane is in the plume | flares, oil, soot | a poor fit, as above | several gases at once, [13.7](#ftm-several-gases) |
 | the channels are where the file says | the instrument warms up or bends | noise, and 1 to 10 % less gas | fit the shift on the air's own lines |
 | no haze | dust, smoke | too much or too little gas, by the ground's brightness | [9.4](#ftm-haze) |
 | there's light | water, shadow, night | wild scores | leave those pixels out |
