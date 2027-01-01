@@ -218,6 +218,16 @@ project:
                   title: "19.5 Cut, torn and shared plumes"
             - title: "20 · Fit the image"
               children:
+                - file: methane/ftm_fit_plume.md
+                  title: "20.1 A plume that predicts the picture"
+                - file: methane/ftm_rate_or_wind.md
+                  title: "20.2 Leak or wind?"
+                - file: methane/ftm_posterior.md
+                  title: "20.3 Every leak that fits"
+                - file: methane/ftm_two_leaks.md
+                  title: "20.4 One leak or two?"
+                - file: methane/ftm_amortised.md
+                  title: "20.5 Train once, answer at once"
                 - file: notebooks/gauss_plume/02_plume_emission_rate_estimation.ipynb
                   title: "20.1 A plume's emission rate"
                 - file: notebooks/gauss_puff/02_puff_emission_rate_estimation.ipynb

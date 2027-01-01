@@ -18,6 +18,7 @@ pytestmark = pytest.mark.docs
 METHANE = Path(__file__).resolve().parents[1] / "docs/methane"
 # the pages `ftm_<name>.md`, each with its module `figures/<name>.mjs`, made in geobench
 TUTORIALS = (
+    "amortised",
     "blur_pixels_noise",
     "broken_plumes",
     "clusters",
@@ -25,6 +26,7 @@ TUTORIALS = (
     "effective_wind",
     "error_into_gas",
     "fair",
+    "fit_plume",
     "flat_prior",
     "flux_lines",
     "four_backgrounds",
@@ -46,7 +48,9 @@ TUTORIALS = (
     "one_slab",
     "optimal_estimation",
     "other_bands",
+    "posterior",
     "pretrain",
+    "rate_or_wind",
     "reference_day",
     "several_gases",
     "simulated_ground",
@@ -59,6 +63,7 @@ TUTORIALS = (
     "target",
     "together",
     "two_bands",
+    "two_leaks",
     "two_passes",
     "unet",
     "voigt_tables",
