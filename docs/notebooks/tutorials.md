@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 10 are written, and their numbers come from the lines of methane in HITRAN.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 10 and 12 are written, and their numbers come from the lines of methane in HITRAN. Those of chapter 12 also come from a real desert, seen by Tanager-1.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -124,10 +124,10 @@ L2    verb                    ├── 11 Band ratios
 L3  ○ verb         primitive  │   ├── ★ 11.1 One pass, two bands: MBSP, SBMP and MBMP  [desert scene]
 L3  ○ noun         primitive  │   └──   11.2 Reference day, scale factor, and what fools them  [farmland scene]
 L2    verb                    ├── 12 The matched filter
-L3  ◐ verb         primitive  │   ├── ★ 12.1 Derive it: whitening, target, best linear score  [desert scene]
-L3  ○ noun         primitive  │   ├── ★ 12.2 The target: unit absorption, linear or finite plume  [desert scene]
-L3  ◐ noun         setup      │   ├── ★ 12.3 The covariance: shrinkage and low rank  [desert scene]
-L3  ○ noun         primitive  │   └── ★ 12.4 Noise, threshold, and the smallest plume you can see  [desert scene]
+L3  ✓ verb         primitive  │   ├── ★ 12.1 Derive it: whitening, target, best linear score  [desert scene]
+L3  ✓ noun         primitive  │   ├── ★ 12.2 The target: unit absorption, linear or finite plume  [desert scene]
+L3  ✓ noun         setup      │   ├── ★ 12.3 The covariance: shrinkage and low rank  [desert scene]
+L3  ✓ noun         primitive  │   └── ★ 12.4 Noise, threshold, and the smallest plume you can see  [desert scene]
 L2    adjective               ├── 13 Advanced matched filters
 L3  ◐ adjective    setup      │   ├── ★ 13.1 Clusters: a Gaussian mixture of backgrounds  [city scene]
 L3  ○ noun         primitive  │   ├── ★ 13.2 How many clusters? Size, shrinkage, soft or hard  [city scene]
@@ -906,14 +906,14 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Derivations.** radtrax: [the matched filter](https://jejjohnson.github.io/radtrax/matched-filter/) and [detecting an absorber](https://jejjohnson.github.io/radtrax/absorptive-detection/).
 
-**Where it breaks.** Take 100 bands and estimate the covariance from 120 pixels. The scores come out 2.4 times noisier than the best filter could make them. Shrinkage brings that down to 1.4, and with 2,000 pixels the plain estimate is within 2% of the best.
+**Where it breaks.** Take 56 channels over a real desert and estimate the covariance from 80 pixels. The scores come out 1.8 times noisier than the best filter could make them, and the filter believes they are twice as good. Shrinkage with the textbook formula makes that 2.3. Ten patterns and a floor bring it down to 1.12, and with 1,000 pixels the plain estimate is within 3% of the best.
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 12.1 ★ | Derive it: whitening, target, best linear score | verb | `radtrax.retrieval.matched_filter.apply_image` (primitive) | desert scene | unmixing the background, unit response, signal to noise | rework, [radtrax, covariances](https://jejjohnson.github.io/radtrax/mf-covariance-flavours/) |
-| 12.2 ★ | The target: unit absorption, linear or finite plume | noun | `radtrax.retrieval.matched_filter.unit_absorption_target` (primitive) | desert scene | a fingerprint from the light model, strong plumes | new |
-| 12.3 ★ | The covariance: shrinkage and low rank | noun | `radtrax.retrieval.matched_filter.estimate_cov_lowrank` (setup) | desert scene | too few pixels, shrinkage, low-rank plus noise | rework, [radtrax, covariances](https://jejjohnson.github.io/radtrax/mf-covariance-flavours/) |
-| 12.4 ★ | Noise, threshold, and the smallest plume you can see | noun | `radtrax.retrieval.matched_filter.detection_threshold` (primitive) | desert scene | score noise, sensitivity, false alarms against misses | new |
+| 12.1 ★ | Derive it: whitening, target, best linear score | verb | `radtrax.retrieval.matched_filter.apply_image` (primitive) | desert scene | unmixing the background, unit response, signal to noise | [written](#ftm-matched-filter) |
+| 12.2 ★ | The target: unit absorption, linear or finite plume | noun | `radtrax.retrieval.matched_filter.unit_absorption_target` (primitive) | desert scene | a fingerprint from the light model, strong plumes | [written](#ftm-target) |
+| 12.3 ★ | The covariance: shrinkage and low rank | noun | `radtrax.retrieval.matched_filter.estimate_cov_lowrank` (setup) | desert scene | too few pixels, shrinkage, low-rank plus noise | [written](#ftm-covariance) |
+| 12.4 ★ | Noise, threshold, and the smallest plume you can see | noun | `radtrax.retrieval.matched_filter.detection_threshold` (primitive) | desert scene | score noise, sensitivity, false alarms against misses | [written](#ftm-smallest-plume) |
 
 (ftm-ch13)=
 ### 13 · Advanced matched filters
