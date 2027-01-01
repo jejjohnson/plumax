@@ -10,7 +10,7 @@ keywords: ["methane", "stability class", "Pasquill", "Golder", "boundary layer h
 
 +++ {"part": "abstract"}
 
-The same leak in the same wind smells of 1 ppm a kilometre away on a sunny afternoon, and of 95 ppm on a still night. What differs is how well the air mixes. Since 1961 people have written that down as a letter, from A (soup) to F (syrup). There are two ways to find the letter: from the Sun and the wind, or from the heat flux. Over 8,639 hours at a plain in Oklahoma they give the same one in 47 % of the hours, and one that's at most a step away in 86 %. Measured winds say that both know something real. The mixing also has a ceiling. In ERA5 it lies within a factor of two of the balloons on 86 % of the afternoons and on 66 % of the mornings. For a plume of 3 km at noon, the ceiling matters in one hour out of four.
+The same leak in the same wind smells of 1 ppm a kilometre away in the best-mixed air, and of 95 ppm in the stillest. What differs is how well the air mixes. Since 1961 people have written that down as a letter, from A (soup) to F (syrup). There are two ways to find the letter: from the Sun and the wind, or from the heat flux. Over 8,639 hours at a plain in Oklahoma they give the same one in 47 % of the hours, and one that's at most a step away in 86 %. Measured winds say that both know something real. The mixing also has a ceiling. In ERA5 it lies within a factor of two of the balloons on 86 % of the afternoons and on 66 % of the mornings. For a plume of 3 km at noon, the ceiling matters in one hour out of four.
 
 +++
 
@@ -71,9 +71,9 @@ Before we look for the letter, let's see what hangs on it. A leak of 1,000 kg/h 
 Six letters, one leak, one wind. The widths are Briggs' curves for open country, as plumax has them, and [chapter 3](#ftm-ch3) explains the formula.
 ::::
 
-At 1 km the nose smells 1.1 ppm with A and 95 ppm with F. That's a **factor of 89** for the same leak in the same wind. Each step in the alphabet costs a factor of 2.2 to 2.8.
+At 1 km the nose smells 1.1 ppm with A and 95 ppm with F. That's a **factor of 89** for the same leak in the same wind. Each step in the alphabet costs a factor of 2.2 to 2.8. (A and F are the ends of the scale, and you'd mostly meet them in less wind. At 3 m/s the table in Step 2 goes from B to E, and between those two it's still a factor of 14.)
 
-Turn that around. You drive past a well with a sensor, read 10 ppm, and want the leak. If you take the letter one step off, your leak is off by more than a factor of two. No error of the sensor is ever that bad.
+Turn that around. You drive past a well with a sensor, read 10 ppm, and want the leak. If you take the letter one step off, your leak is off by more than a factor of two. That's far more than the error of a decent methane sensor.
 
 The second button shows why: at 1 km the plume is 200 m tall with A and 12 m with F. Same gas, spread over a lot more air.
 
@@ -171,7 +171,9 @@ The measured ratio of two winds in the hours of each letter, with the range of 8
 
 Both curves climb from A to F. So a letter is more than a habit. It knows something about the air that neither way was told. From A to E the two curves lie on top of each other.
 
-Then comes F, and the old table wins. Its F hours have a ratio of 3.4, and those of the heat flux only 2.6. A clear sky and no wind pick the truly still nights better than ERA5's heat flux does. That flux is the mean of a cell of 30 km, in a model. The clouds were seen by the airport itself.
+Then comes F. The hours that the old table calls F have a ratio of 3.4, and those of the heat flux only 2.6. Careful, though: the table is pickier. It has 1,629 hours of F, and the heat flux 2,647. So take the 1,629 hours in which ERA5's ground is coldest for its wind. That gives 2.8, still below 3.4.
+
+What does the table know? The clouds. Take the nights when ERA5 has less than 3 m/s. Under a clear sky, which is F, the ratio is 3.4. With clouds, seen by the airport itself, it's 1.8. And ERA5's heat flux is the mean of a cell of 30 km, in a model.
 
 So don't throw out the simple table because it's from 1961. **One fact from the right place can beat a better formula with a worse input.** If you've ever tuned a neural network on reanalysis and lost to a regression on local data, you know the feeling.
 
@@ -197,14 +199,14 @@ On top is what it costs to lift the air, and below what the wind can pay. $\thet
 
 {
   "figure": "balloon",
-  "alt": "The potential temperature from a balloon before sunset on 15 July. It is constant up to about 1,200 metres and then rises. The mixing stops at 1,441 metres by the balloon and at 1,556 metres in ERA5"
+  "alt": "The potential temperature from a balloon before sunset on 15 July. It is constant up to about 1,200 metres and then rises. The mixing stops at 1,440 metres by the balloon and at 1,556 metres in ERA5"
 }
 :::
 
 One balloon at a time. A straight line upwards means well mixed, a line that leans to the right means layers.
 ::::
 
-On 15 July, before sunset, it's a picture from a textbook. The potential temperature hardly changes up to 1,200 m, then it climbs. The lid is at 1,441 m by the balloon and 1,556 m in ERA5.
+On 15 July, before sunset, it's a picture from a textbook. The potential temperature hardly changes up to 1,200 m, then it climbs. The lid is at 1,440 m by the balloon and 1,556 m in ERA5.
 
 Press **sunrise**. Now it leans right from the grass upwards. There are layers everywhere and no clear edge. The number still gives you a height, 340 m, but there's nothing to see there. If you've ever had to choose a threshold for a mixed-layer depth from a CTD cast in summer, that's the same trouble.
 
@@ -233,9 +235,9 @@ Nobody lets a balloon go at your well. So how good is the height from ERA5?
 | middle height, balloons | 1,081 m | 200 m |
 | middle height, ERA5 | 1,038 m | 331 m |
 | within a factor of two | 86 % | 66 % |
-| the critical number at 0.1 or at 0.5 instead of 0.25 | 975 or 1,171 m | 61 or 361 m |
+| the critical number at 0.1 or at 0.5 instead of 0.25 | 974 or 1,171 m | 61 or 361 m |
 
-Before sunset it's a good height. At sunrise ERA5 is mostly too high, and a third of the mornings are off by more than a factor of two. But look at the last row. Choose another critical number, and the afternoon moves by 10 %, and the morning by a **factor of six**. So on a still morning there's no "true" height to be wrong about. The height is made by the definition.
+Before sunset it's a good height. At sunrise ERA5 is mostly too high, and a third of the mornings are off by more than a factor of two. But look at the last row. Go from 0.1 to 0.5, and the afternoon moves by 20 %, and the morning by a **factor of six**. So on a typical morning there's no "true" height to be wrong about. The definition makes the height.
 
 Two warnings. ERA5 reads balloons like these when it's made, so this is a friendly test. And satellites pass around noon. We have no balloons at that time.
 
@@ -261,7 +263,7 @@ For each hour from 10 to 14 we have a letter and a height from ERA5. So how far 
 All hours from 10 to 14 by the Sun in 2024, with the letter from the Obukhov length.
 ::::
 
-In the middle hour it takes 5.6 km. At 1 km the lid matters in 4 % of the hours, and at 3 km in 27 %. So for most of the plumes that we've seen in this series, a kilometre or two long, you can leave the lid out. For a pixel of TROPOMI, which is 5.5 km across, you can't.
+In the middle hour it takes 5.6 km. At 1 km the lid matters in 4 % of the hours, and at 3 km in 27 %. So for most of the plumes that we've seen in this series, a kilometre or two long, you can leave the lid out. For a tower or a car 5 km away you can't: there it matters in nearly half of the hours.
 
 And again: a picture from above doesn't care how the gas is spread upwards. For pictures the lid is only worth the wind that the gas feels.
 

@@ -10,7 +10,7 @@ keywords: ["methane", "wind profile", "friction velocity", "Obukhov length", "Mo
 
 +++ {"part": "abstract"}
 
-Every leak rate in this series has a wind in it, and nobody measures the wind inside the plume. We have a wind at 10 m, from an airport or from a weather model, and need it at 2 m or at 60. Near the ground there's a law for that. It has the roughness of the ground in it, and the heat that the ground gives to the air. We test it on a year of wind from a plain in Oklahoma. At 10 m the wind is 1.7 times that at 1.5 m by day and 2.3 times at night, and the law gets both right within 0.3, with one number fitted. At a second mast, 2 km further, it fails at night. At 100 m it works as long as the ground is warm. On the stillest nights it says 4.4 times the wind at 10 m, and ERA5 has 2.2.
+Every leak rate in this series has a wind in it, and nobody measures the wind inside the plume. We have a wind at 10 m, from an airport or from a weather model, and need it at 2 m or at 60. Near the ground there's a law for that. It has the roughness of the ground in it, and the heat that the ground gives to the air. We test it on a year of wind from a plain in Oklahoma. At 10 m the wind is 1.7 times that at 1.5 m by day and 2.3 times at night, and the law gets both right within 0.3, with one number fitted. At a second mast, 2 km further, it's off in strong sun and, much more, at night. At 100 m it agrees with ERA5 as long as the ground is warm. In the coldest quarter of the hours it says 4.4 times the wind at 10 m, and ERA5 has 2.2.
 
 +++
 
@@ -73,7 +73,7 @@ The mean wind of 2024 at each hour, and the heat that the ground gives to the ai
 
 Near the ground the day is windy and the night is calm. Everybody knows that from a camping trip.
 
-But look at 100 m. There it's the **other way round**: 5.5 m/s by day and nearly 7 at night. So the night doesn't take the wind away. It cuts the ground off from it. By day the three curves move together, and at night they drift apart.
+But look at 100 m. There it's the **other way round**: 5.5 m/s by day and nearly 7 at night. So the night doesn't take the wind away. It cuts the ground off from it. By day the three curves come close together, and at night they drift apart. (A warning: the 100 m are from ERA5, whose own wind at 10 m is too slow here at noon, 4.0 m/s against 5.2 at the airport. So by day the real gap between 10 and 100 m is probably larger than it looks.)
 
 The second button shows why. At noon the ground gives the air 160 W/m² on average, and at night it takes 30 back.
 
@@ -159,18 +159,18 @@ The law has one number that we fitted, $z_0$, on hours without heat. Does it get
 Twelve groups of hours, from the warmest ground to the coldest. The band holds 8 of 10 redraws of the days.
 ::::
 
-For mast 1 the law has the right shape. The ratio goes from 1.4 in the sun to 2.7 on the stillest nights, and the law says 1.6 to 2.5. It's a bit too tame on both sides. That's not bad for one fitted number, and for an $L$ that comes from a weather model with cells of 30 km.
+For mast 1 the law has the right shape. The ratio goes from 1.4 in the sun to 2.7 in the coldest quarter of the hours, and the law says 1.6 to 2.5. It's a bit too tame on both sides. That's not bad for one fitted number, and for an $L$ that comes from a weather model with cells of 30 km.
 
-Now press **mast 2**. It stands 2 km from the first one. We give it its own roughness, 0.51 m, and around "no heat" it fits. In strong sun the law says 2.3, and we measure 1.7. On still nights it's much worse: the airport has 6.7 times the wind of the mast, and the law says 3.8. Why? We don't know this site well enough to say. Cold air that collects in a hollow would look like this, and so would trees around the mast. The law assumes a flat field that's the same in every direction, and no single roughness can turn another place into one.
+Now press **mast 2**. It stands 2 km from the first one. We give it its own roughness, 0.51 m, and around "no heat" it fits. In strong sun the law says 2.3, and we measure 1.7. In the coldest hours it's much worse: the airport has 6.7 times the wind of the mast, and the law says 3.8. Why? We don't know this site well enough to say. Cold air that collects in a hollow would look like this, and so would trees around the mast. The law assumes a flat field that's the same in every direction, and no single roughness can turn another place into one.
 
-**Two masts, 2 km apart, same law, same weather. One fits and the other doesn't.** Remember that when somebody hands you "the" wind of a site.
+**Two masts, 2 km apart, same law, same weather. One fits roughly and the other doesn't.** Remember that when somebody hands you "the" wind of a site.
 
 (ftm-wind-profile-step-5)=
 ### Step 5: Where the law stops
 
 Press **up to 100 m**. We have no mast that tall, so here it's the law against ERA5. As long as the ground is warm they agree within 4 %: about 1.3 to 1.5 times the wind at 10 m. ERA5 uses such a law itself near the ground, so that's less of a test than it looks.
 
-On cold nights the law runs away, to 4.4 times. ERA5 says 2.2. Who's right? For that we need the balloons:
+On cold nights the law runs away, to 4.4 times. ERA5 says 2.2. Who's right? By its own rule the law has no say there: in those hours $L$ is about 24 m, and 100 m is four times that. For the real wind up there we need the balloons:
 
 ::::{figure}
 :label: fig-ftm-wind-profile-balloons
@@ -189,9 +189,9 @@ Balloons from Norman, let go at about 5:15 and 17:00 by the Sun. First the middl
 
 Before sunset the air is well mixed, and from 10 to 300 m the wind doesn't even double. At sunrise there's a **stream at 300 to 500 m**, 11 m/s in the middle, over 2 m/s at the ground. On 93 % of the mornings the wind at 300 m was more than twice that at 10 m, and before sunset on 42 % of the days.
 
-The Great Plains are famous for it. After sunset the air above loses its brake, which was the mixing with the slow air near the ground. So it speeds up, and turns with the Earth's rotation. Oceanographers know that one too: switch off the wind, and a current goes round in inertial circles.
+The Great Plains are famous for it. After sunset the air above loses its brake, which was the mixing with the slow air near the ground. So it speeds up, and turns with the Earth's rotation. Oceanographers know that one too: switch off the wind, and a current goes round in inertial circles. That's half of the usual explanation. The other half is the slope of the plains, which warms by day and cools by night. We haven't tested either one here.
 
-The dashed line is the law, drawn up to 100 m. Its middle value is 0.7 to 1.2 m/s below the balloons there. So at 100 m it's not that far off in the middle. It just doesn't know about the stream, and above 100 m nothing in the law tells it to stop growing.
+The dashed line is the law at sunrise, drawn up to 100 m. Its middle value is 0.7 to 1.2 m/s below the balloons: 5.5 against 6.7 at 100 m. That's all mornings together, the windy ones too. Before sunset, which we didn't draw, it's too high: 7.2 m/s against 5.1. Our guess is that ERA5's ground is already cooling in that hour, while the air above is still well mixed from the afternoon. So at 100 m the law is good to a metre or two per second. And it knows nothing about the stream: above 100 m nothing tells it to stop growing.
 
 (ftm-wind-profile-plume)=
 ## The wind of a plume
@@ -213,7 +213,7 @@ $$
 
 {
   "figure": "plume",
-  "alt": "The wind that a plume feels over the wind at 10 metres, against the height of the plume. It is 0.5 to 0.6 for a plume of 2 metres, about 1 at 15 to 20 metres, and 1.2 to 1.4 at 100 metres"
+  "alt": "The wind that a plume feels over the wind at 10 metres, against the height of the plume. It is 0.5 to 0.6 for a plume of 2 metres, about 1 at 15 to 20 metres, and 1.2 to 1.4 at 100 metres. The curve for the clear night ends at 30 metres"
 }
 :::
 
@@ -222,7 +222,7 @@ With 3 m/s at 10 m over shrubs ($z_0$ = 0.1 m), for three kinds of air.
 
 Close to the leak the plume is 2 m tall, and it feels half to 60 % of the wind at 10 m. At 15 to 20 m it feels just about the wind at 10 m. Later, at 100 m, 1.2 to 1.4 times as much. That's the shape we met in [19.3](#ftm-flux-lines-step-3), where the gas was too slow near the leak and too fast further out.
 
-Two things are nice here. The heat makes less of a difference than you'd fear, because all three curves start from the same wind at 10 m. And a plume that's 15 to 20 m tall is one where you can use the wind at 10 m as it is. But how soon a plume gets that tall depends on the heat, and a lot. That's [2.2](#ftm-six-letters).
+Two things are nice here. Up to 20 m the heat makes less of a difference than you'd fear, because all three curves start from the same wind at 10 m. (Our night is a mild one, with $L$ near 95 m, and its curve ends at 30 m, where it's already 18 % above the sunny one. In the coldest hours, trust none of this.) And a plume that's 15 to 20 m tall is one where you can use the wind at 10 m as it is. But how soon a plume gets that tall depends on the heat, and a lot. That's [2.2](#ftm-six-letters).
 
 What does a mistake cost? The leak goes with the wind, so the error goes straight through. Over rough ground ($z_0$ = 0.5 m), 3 m/s at 10 m is 4.6 m/s at 50 m. If the gas is up there and you multiply by 3, your leak comes out 35 % too small.
 
@@ -276,7 +276,7 @@ for k, name in enumerate(["sun", "clouds", "night"]):
 
 | We assumed | Fails when | What you see | Then |
 |---|---|---|---|
-| the ground is flat and the same all round | a forest edge, a valley, a pad with tanks | a mast that fits by day and not at night, like our second one | measure there, or don't trust the third digit |
+| the ground is flat and the same all round | a forest edge, a valley, a pad with tanks | a mast that's off in the sun and far off at night, like our second one | measure there, or don't trust the third digit |
 | we're in the lowest 100 m | tall stacks, plumes far downwind | the law goes on growing | ERA5 at 100 m, or the levels of the model above it |
 | some wind | calm nights | $L$ of a few metres, and no answer above it | don't use one number for the wind at all |
 | the heat is known | no model and no station | – | the letters of [2.2](#ftm-six-letters), from the Sun and the clouds |
