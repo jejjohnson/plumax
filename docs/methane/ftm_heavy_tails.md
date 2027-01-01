@@ -132,14 +132,14 @@ Look at the middle line again. For $\nu \to \infty$ the root is the same for all
 
 {
   "figure": "border",
-  "alt": "1,500 clean pixels of the city and the same with 1,000 ppm m of methane, by their distance and their score. The gas lifts them by a little more than two noises. The filter's border is a flat line at 3.2 and 12 percent lie above it. The border of the t law starts at 1 and climbs with the distance, and 59 percent lie above it. The border of the angle is a straight line from zero, with 51 percent"
+  "alt": "1,500 clean pixels of the city and the same with 1,000 ppm m of methane, by their distance and their score. The gas lifts them by a little more than two noises. The filter's border is a flat line at 3.2 and 12 percent lie above it. The border of the t law starts at 1 and climbs with the distance, and 54 percent lie above it. The border of the angle is a straight line from zero, with 51 percent"
 }
 :::
 
 Switch the border. Each one lets ten false finds through in the whole city.
 ::::
 
-This picture is the whole page. Most pixels sit on the left, where the cloud is thin. 1,000 ppm·m lift them by about 2.3 noises, clear of the cloud, and **below** the filter's flat line. That line has to be at 3.2 because of the strange pixels on the right. A border that climbs asks 1.5 of the dull pixels and 7 of the strange ones. With 1,000 ppm·m, 59 % of the pixels are above it, against 12 %.
+This picture is the whole page. Most pixels sit on the left, where the cloud is thin. 1,000 ppm·m lift them by about 2.3 noises, clear of the cloud, and **below** the filter's flat line. That line has to be at 3.2 because of the strange pixels on the right. A border that climbs asks 1.5 of the dull pixels and 7 of the strange ones. With 1,000 ppm·m, 54 % of the pixels are above it, against 12 %.
 
 (ftm-heavy-tails-step-4)=
 ### Step 4: Ask the leaks
@@ -152,7 +152,7 @@ This picture is the whole page. Most pixels sit on the left, where the cloud is 
 
 {
   "figure": "found",
-  "alt": "The leak that each detector finds half of the time at ten false finds. The filter on the light needs 786 kilograms an hour and on the logarithm 449. Two kinds of ground need 341, the angle 339, and the t law between 292 and 339, with its best at 10 to 100 degrees of freedom"
+  "alt": "The leak that each detector finds half of the time at ten false finds. The filter on the light needs 786 kilograms an hour and on the logarithm 449. Two kinds of ground need 341, the angle 339, and the t law between 292 and 339, with its best at 30 degrees of freedom"
 }
 :::
 
@@ -165,14 +165,14 @@ Then allow only three false finds. That's where tails matter most.
 | filter on the logarithm | 746 | 449 | 308 |
 | two clusters, a filter for each ([13.1](#ftm-clusters)) | 409 | 341 | 279 |
 | the angle, ACE | 373 | 339 | 259 |
-| $t$ law, $\nu = 10$ | 357 | 298 | 242 |
+| $t$ law, $\nu = 10$ | 357 | 319 | 242 |
 | $t$ law, $\nu = 30$ | 353 | **292** | 247 |
 
 These are the leaks in kg/h that are found half of the time, with 96 leaks of each size in clean ground. Redraws of the leaks move each number by about 20 kg/h.
 
 **The stricter you are, the more the law matters.** With 30 false finds allowed, the filter is about a quarter behind. With three, it needs a leak twice as large.
 
-**You don't have to choose $\nu$ well.** The $t$ law that fits the distances best has $\nu = 3.7$. With $\nu = 3$ it finds 339 kg/h, like ACE, with 5 it's 321, and from 10 to 100 it's 292 to 306. We chose 30 on the same leaks that score it, so don't read much into 292 against 298. Fitting the ground and finding the gas are two questions, as we saw with BIC in [13.2](#ftm-how-many-clusters). Take 10 or 30, and go on.
+**You don't have to choose $\nu$ well.** The $t$ law that fits the distances best has $\nu = 3.7$. With $\nu = 3$ it finds 339 kg/h, like ACE, with 5 and 10 about 320, with 30 it's 292, with 100 it's 306. We chose 30 on the same leaks that score it, so don't read much into 292 against 319. Fitting the ground and finding the gas are two questions, as we saw with BIC in [13.2](#ftm-how-many-clusters). Take something between 10 and 100, and go on.
 
 **It does what clusters do.** A filter for each of four kinds got 313 kg/h in [13.1](#ftm-clusters). The $t$ law gets 292 with one background. Both let dark ground have its own line. Clusters say *which* ground is noisy, the $t$ law sees it pixel by pixel. We haven't tried both together.
 
