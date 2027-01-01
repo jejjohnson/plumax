@@ -210,7 +210,7 @@ function hand(box, alt) {
   const third = sheet(make("div", box), "What is left when the prediction is taken from the picture", rows, columns, (i) => READ[i] - m[i], FULL, () => label(columns - 4, 8, "what is left", "end"));
   gasKey(box); const out = quiet(box), show = (q) => { m = chainOf(q, rows, columns, AT, D.rule); second(); third(); say(out, "A typical pixel is off by ", [`${count(rmsOf(m))} ppm m`], `. The best plume of this kind leaves ${count(S.left)}.`); };
   const go = () => { for (const s of [rate, turn, width]) s.put(); show({ ...t, line: rate.value / D.wind / kgHour, turn: turn.value, width: width.value }); };
-  button(make("div", tools, "group"), "Let the computer fit it", () => { rate.value = S.rate; turn.value = S.turn; width.value = S.width; show(S); });
+  button(make("div", tools, "group"), "Let the computer fit it", () => { rate.value = S.rate; turn.value = S.turn; width.value = S.width; Object.assign(t, { place: S.place, growth: S.growth }); show(S); });
   for (const s of [rate, turn, width]) s.input.oninput = go; first(); go();
 }
 
