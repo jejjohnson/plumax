@@ -182,7 +182,7 @@ How do you choose? Let each one forecast passes that it hasn't seen. We take out
 | cloglog | −0.155 |
 | logistic in the rate | −0.160 |
 | a hard limit that admits its mistakes | −0.314 |
-| always the same chance | −0.596 |
+| always the same chance | −0.612 |
 
 The curves beat the hard limit by far. Among themselves you can't tell them apart. So does it matter which one you take? In the middle it doesn't:
 
