@@ -120,7 +120,7 @@ $$
 L = -10.5,\ -30,\ -104,\ 112,\ 27 \ \text{m}
 $$
 
-from A to F. Between $L = -104$ and $112$ m it's D: there's wind, and the heat doesn't matter much. The lines shift with the roughness, since rough ground stirs more.
+from A to F. Careful with the order: the heat matters most when $L$ is *short*. So $L = -20$ m is B, and $L = 50$ m is E. D is what's left when $L$ is longer than about 100 m on either side: there's wind, and the heat doesn't matter much. (That's why the code sorts by $1/L$, which is zero without heat.) The lines shift with the roughness, since rough ground stirs more.
 
 So now every hour has two letters. Do they agree?
 
