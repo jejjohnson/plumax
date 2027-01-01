@@ -183,8 +183,8 @@ The best corner is at the top right. A pale bar shows what 9 of 10 redraws of ou
 | way to find new pads | of its calls, right | of the new pads, found |
 |---|---|---|
 | compare two lists | 36 % (27–45) | 77 % (65–88) |
-| same place, its score crosses 0.29 | 35 % (26–45) | 74 % (62–85) |
-| same place, its score crosses 0.10 | 83 % (72–92) | 97 % (92–100) |
+| same place, its score crosses 0.29 | 35 % (27–45) | 74 % (63–86) |
+| same place, its score crosses 0.10 | 83 % (72–93) | 97 % (93–100) |
 | the score jumps by more than 2 | 92 % (84–98) | 92 % (85–100) |
 | the brightness jumps by more than 0.4 | 92 % (85–98) | 95 % (88–100) |
 | the model with two states | 86 % (77–94) | 95 % (88–100) |
