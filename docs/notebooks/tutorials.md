@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 16 and 19 are written, and their numbers come from the lines of methane in HITRAN. Those of chapters 12 to 16 and 19 also come from real scenes that Tanager-1 saw: deserts, cities and farmland.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 7 to 16, 18 and 19 are written, and their numbers come from the lines of methane in HITRAN. Those of chapters 12 to 16, 18 and 19 also come from real scenes that Tanager-1 saw: deserts, cities and farmland.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -171,16 +171,16 @@ L3  ○ adverb                  │   ├──   17.12 Markov random fields: gr
 L3  ○ noun phrase             │   ├── ★ 17.13 Ensembles: a probability for each pixel  [desert scene]
 L3  ○ noun phrase             │   └──   17.14 A latent Gaussian field and its excursion set  ⚒  [compressor station]
 L2    verb                    └── 18 Plume vetting
-L3  ○ noun                        ├── ★ 18.1 What fools a filter: carbonates, roofs, water, shadows, flares  [city scene]
-L3  ◐ noun         primitive      ├── ★ 18.2 From a candidate to seeds and a background pool  [coal-mine vent]
-L3  ◐ verb         algorithm      ├── ★ 18.3 The absorption-shape test: pairs, a ratio and its misfit  [coal-mine vent]
-L3  ◐ verb         primitive      ├── ★ 18.4 The scene null: copies of the shape, and an honest p-value  [coal-mine vent]
-L3  ○ adjective    strategy       ├──   18.5 Is it shaped like a plume? Length, width and skeleton  [gas field]
-L3  ○ adjective    structure      ├──   18.6 Does it follow the wind? A cone and an origin  [compressor station]
-L3  ○ noun                        ├──   18.7 The connected-area score  ⚒  [desert scene]
-L3  ○ adverb       structure      ├──   18.8 A false-plume classifier: features and a random forest  [city scene]
-L3  ○ verb                        ├──   18.9 The decision: a cut, a p-value or a likelihood ratio  ⚒  [coal-mine vent]
-L3  ○ verb         strategy       └── ★ 18.10 Vet a whole scene with one operator  [desert scene]
+L3  ✓ noun                        ├── ★ 18.1 What fools a filter: carbonates, roofs, water, shadows, flares  [city scene]
+L3  ✓ noun         primitive      ├── ★ 18.2 From a candidate to seeds and a background pool  [coal-mine vent]
+L3  ✓ verb         algorithm      ├── ★ 18.3 The absorption-shape test: pairs, a ratio and its misfit  [coal-mine vent]
+L3  ✓ verb         primitive      ├── ★ 18.4 The scene null: copies of the shape, and an honest p-value  [coal-mine vent]
+L3  ✓ adjective    strategy       ├──   18.5 Is it shaped like a plume? Length, width and skeleton  [gas field]
+L3  ✓ adjective    structure      ├──   18.6 Does it follow the wind? A cone and an origin  [compressor station]
+L3  ✓ noun                        ├──   18.7 The connected-area score  ⚒  [desert scene]
+L3  ✓ adverb       structure      ├──   18.8 A false-plume classifier: features and a random forest  [city scene]
+L3  ✓ verb                        ├──   18.9 The decision: a cut, a p-value or a likelihood ratio  ⚒  [coal-mine vent]
+L3  ✓ verb         strategy       └── ★ 18.10 Vet a whole scene with one operator  [desert scene]
 
                               VI · How much? (14)
 L2    verb                    ├── 19 Mass balance
@@ -1187,16 +1187,16 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 18.1 ★ | What fools a filter: carbonates, roofs, water, shadows, flares | noun | — | city scene | surfaces that look like methane, heat, dark pixels | new |
-| 18.2 ★ | From a candidate to seeds and a background pool | noun | `select_seeds` (primitive) | coal-mine vent | the top pixels, growth, similar ground outside | rework, [vetting](vetting/01_vetting_one_scene.ipynb) |
-| 18.3 ★ | The absorption-shape test: pairs, a ratio and its misfit | verb | `vet_candidate` (algorithm) | coal-mine vent | pixel pairs, a ratio spectrum, shape against size | rework, [vetting](vetting/01_vetting_one_scene.ipynb) |
-| 18.4 ★ | The scene null: copies of the shape, and an honest p-value | verb | `null_pvalue` (primitive) | coal-mine vent | copies turned and moved, scores where there is no gas | rework, [vetting](vetting/01_vetting_one_scene.ipynb) |
-| 18.5 | Is it shaped like a plume? Length, width and skeleton | adjective | `PlumeShapeFilter` (strategy) | gas field | fibre length, major axis, compact impostors | new |
-| 18.6 | Does it follow the wind? A cone and an origin | adjective | `WindAdvectionCone` (structure) | compressor station | a downwind sector, the source at the tip, the direction | new |
-| 18.7 | The connected-area score | noun | — | desert scene | the highest threshold that keeps an area, scenes ranked by extent | new ⚒ |
-| 18.8 | A false-plume classifier: features and a random forest | adverb | `PlumeQNDFeatures` (structure) | city scene | contrast, z-score, quantile features, labels | new |
-| 18.9 | The decision: a cut, a p-value or a likelihood ratio | verb | — | coal-mine vent | thresholds that depend on the sensor, the fit's noise | new ⚒ |
-| 18.10 ★ | Vet a whole scene with one operator | verb | `PlumeVetting` (strategy) | desert scene | every candidate, its null, a table of scores | new |
+| 18.1 ★ | What fools a filter: carbonates, roofs, water, shadows, flares | noun | — | city scene | surfaces that look like methane, heat, dark pixels | [written](#ftm-fools) |
+| 18.2 ★ | From a candidate to seeds and a background pool | noun | `select_seeds` (primitive) | coal-mine vent | the top pixels, growth, similar ground outside | [written](#ftm-seeds) |
+| 18.3 ★ | The absorption-shape test: pairs, a ratio and its misfit | verb | `vet_candidate` (algorithm) | coal-mine vent | pixel pairs, a ratio spectrum, shape against size | [written](#ftm-ratio) |
+| 18.4 ★ | The scene null: copies of the shape, and an honest p-value | verb | `null_pvalue` (primitive) | coal-mine vent | copies turned and moved, scores where there is no gas | [written](#ftm-null) |
+| 18.5 | Is it shaped like a plume? Length, width and skeleton | adjective | `PlumeShapeFilter` (strategy) | gas field | fibre length, major axis, compact impostors | [written](#ftm-shape) |
+| 18.6 | Does it follow the wind? A cone and an origin | adjective | `WindAdvectionCone` (structure) | compressor station | a downwind sector, the source at the tip, the direction | [written](#ftm-wind) |
+| 18.7 | The connected-area score | noun | — | desert scene | the highest threshold that keeps an area, scenes ranked by extent | [written](#ftm-area) |
+| 18.8 | A false-plume classifier: features and a random forest | adverb | `PlumeQNDFeatures` (structure) | city scene | contrast, z-score, quantile features, labels | [written](#ftm-forest) |
+| 18.9 | The decision: a cut, a p-value or a likelihood ratio | verb | — | coal-mine vent | thresholds that depend on the sensor, the fit's noise | [written](#ftm-decide) |
+| 18.10 ★ | Vet a whole scene with one operator | verb | `PlumeVetting` (strategy) | desert scene | every candidate, its null, a table of scores | [written](#ftm-whole) |
 
 (ftm-part-6)=
 ## Part VI · How much?
@@ -2080,8 +2080,8 @@ These subjects touch methane and are taught elsewhere, on purpose.
 | 17.10 | a network that gives one mask for each plume | none yet |
 | 17.12 | Markov random fields on masks, with their best mask and their samples | none yet |
 | 17.14 | the excursion sets of a latent Gaussian field | none yet |
-| 18.7 | the connected-area score | [plumax#496](https://github.com/jejjohnson/plumax/issues/496) |
-| 18.9 | a decision rule, and a noise model for the vetting fit | [plumax#158](https://github.com/jejjohnson/plumax/issues/158), [plumax#161](https://github.com/jejjohnson/plumax/issues/161) |
+| 18.7 | the connected-area score; the notebook brings its own | [plumax#496](https://github.com/jejjohnson/plumax/issues/496) |
+| 18.9 | a decision rule, and a noise model for the vetting fit; the notebook brings its own | [plumax#158](https://github.com/jejjohnson/plumax/issues/158), [plumax#161](https://github.com/jejjohnson/plumax/issues/161) |
 | 19.5 | short, broken and overlapping plumes; the notebook brings its own | [plumax#495](https://github.com/jejjohnson/plumax/issues/495), [plumax#499](https://github.com/jejjohnson/plumax/issues/499) |
 | 20.5 | a posterior in one pass | [plumax#87](https://github.com/jejjohnson/plumax/issues/87) |
 | 21.4 | ensemble inversions of a source | [plumax#164](https://github.com/jejjohnson/plumax/issues/164) |
