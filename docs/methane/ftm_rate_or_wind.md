@@ -98,7 +98,7 @@ So draw *all* pairs of leak and wind that fit. They form a long, thin line. To g
 The orange band is what fits the picture. The blue band is the wind that somebody told you.
 ::::
 
-Play with the second slider. The orange band never gets wider or thinner, since it belongs to the picture. But your *answer* does. With a wind that may be off by 30 %, the leak lies between 1,400 and 2,900 kg/h. With 60 %, between 980 and 4,200.
+Play with the second slider. The orange band never gets wider or thinner, since it belongs to the picture. But your *answer* does. With a wind that may be off by 30 %, 8 of 10 answers lie between 1,400 and 2,900 kg/h. With 60 %, between 980 and 4,200.
 
 That's from the wind alone. The plume's own 20 % comes on top, and the picture doesn't know about it. That's why the black dot, the truth, lies beside the orange band and not on it.
 
@@ -126,7 +126,7 @@ The leak and the wind are stuck together. What about the rest? For each unknown,
 A full bar means: we know as much as before. An empty one: the picture settled it.
 ::::
 
-There are two groups:
+There are two groups. (We left out a seventh number, the growth of the width. It sits at the limit that we allow, and there this sum can't judge it.)
 
 - **Settled by the picture:** the direction, the place, the width. Hardly any doubt left. (That's what the fit *claims*. It thinks that the real plume is as smooth as the drawing. Here it's sure of the direction to 0.2°, and off by 2.6°.)
 - **Stuck together:** the leak and the wind. The wind keeps 98 % of its doubt, so the picture taught us nothing about it. The leak seems fine, with 20 % left. But careful. Without a wind from elsewhere, the picture alone leaves it *completely* open. Those 20 % are the wind's 30 %, in disguise. We started with "anything from a few hundred to ten thousand kg/h", and compared to that, 30 % is a lot of progress.
@@ -207,7 +207,7 @@ import plumax.coupled as cpl
 from plumax.gauss_plume import ColumnPlume, ColumnPlumeSource, PlumeGeometry
 
 jax.config.update("jax_enable_x64", True)
-SIZE, NOISE, WIND, ERROR = 39.2, 2.2e-6, 3.0, 0.3         # m, kg m-2, m/s, and the wind's error
+SIZE, NOISE, WIND, ERROR = 39.2, 1.3e-4, 3.0, 0.3         # m, kg m-2, m/s, and the wind's error
 
 
 class WithWind(ColumnPlumeSource):

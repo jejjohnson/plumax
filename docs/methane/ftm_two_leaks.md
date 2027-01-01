@@ -10,7 +10,7 @@ keywords: ["methane", "source attribution", "model selection", "evidence", "Occa
 
 +++ {"part": "abstract"}
 
-A gas field has four wells, and one plume crosses it. Which wells leak? Give each well a switch, fit a plume for each way to set them, and score the fits so that an extra leak has to earn its place. That works on paper. On ragged plumes the score is far too easy to please: on 60 pictures with *one* leak, it finds two or more in 55 % of them. The reason is a wrong idea of the error. A plume that bends is wrong over whole patches, not pixel by pixel. Tell the score so, and false leaks drop to 15 %, while a second leak as large as the first is still found in 93 %.
+A gas field has four wells, and one plume crosses it. Which wells leak? Give each well a switch, fit a plume for each way to set them, and score the fits so that an extra leak has to earn its place. That works on paper. On ragged plumes the score is far too easy to please: on 60 pictures with *one* leak, it finds two or more in 52 % of them. The reason is a wrong idea of the error. A plume that bends is wrong over whole patches, not pixel by pixel. Tell the score so, and false leaks drop to 13 %, while a second leak as large as the first is still found in 93 %.
 
 +++
 
@@ -70,21 +70,21 @@ A is always on, so three switches are left, and $2^3 = 8$ ways to set them. For 
 
 {
   "figure": "switches",
-  "alt": "Four wells, A to D, over a picture of gas, the plume that the open wells predict, and what is left. With A alone the leak is 5,200 kg/h and much gas is left over"
+  "alt": "Four wells, A to D, over a picture of gas, the plume that the open wells predict, and what is left. With A alone the leak is 5,300 kg/h and much gas is left over"
 }
 :::
 
 Press B, and look at the score below the maps. Then try the picture of one leak.
 ::::
 
-On the picture of two leaks, A alone takes 5,200 kg/h and leaves a lot of gas unexplained. Switch B on, and the score goes up by 96. Good, B does leak. But go on! Add D, and it's 122. D never leaks. And D *without* B gets 62 points too. The fit isn't telling us who leaks. It's filling holes.
+On the picture of two leaks, A alone takes 5,300 kg/h and leaves a lot of gas unexplained. Switch B on, and the score goes up by 96. Good, B does leak. But go on! Add D, and it's 120. D never leaks. And D *without* B gets 51 points too. The fit isn't telling us who leaks. It's filling holes.
 
 (ftm-two-leaks-step-2)=
 ### Step 2: A price for each leak
 
 What's that score? More leaks always fit better, so the misfit alone can't decide. The **evidence** can. It asks: how likely is this picture if the switches are set like this, *averaged* over all the rates and winds you'd have believed before?
 
-An extra well brings an extra rate, and most of the rates it could have don't fit. They pull the average down. So each leak has to pay for its freedom, and no one had to invent the price. That's **Occam's razor**, and it comes out of the sum by itself.
+An extra well brings an extra rate, and most of the rates it could have don't fit. They pull the average down. So each leak has to pay for its freedom. That's **Occam's razor**, and it comes out of the sum by itself. How high the price is depends on how wide a range of rates you allowed before you looked. That's your choice, so say what it was. (Ours: a factor of 4.5 up or down.)
 
 For a fit near its best point $\hat{\mathbf{z}}$ with bars $\hat{\mathbf{S}}$, and up to a constant:
 
@@ -109,14 +109,14 @@ Before you trust a detector, show it nothing. So here are the 60 test pictures i
 
 {
   "figure": "alone",
-  "alt": "How many leaks are found in pictures with one leak. With errors that jump from cell to cell, one leak in 45 percent, two in 48, three in 7. With errors in clumps, one in 85 percent, two in 13"
+  "alt": "How many leaks are found in pictures with one leak. With errors that jump from cell to cell, one leak in 48 percent, two in 45, three in 7. With errors in clumps, one in 87 percent, two in 12"
 }
 :::
 
 Look at the orange bars first. All of these pictures hold one leak.
 ::::
 
-Orange: in 55 % of the pictures it finds a second leak, or even a third. And it isn't shy about it. See how sure it is:
+Orange: in 52 % of the pictures it finds a second leak, or even a third. And it isn't shy about it. See how sure it is:
 
 ::::{figure}
 :label: fig-ftm-two-leaks-belief
@@ -155,14 +155,16 @@ $$
 
 $\sigma_k^2$ is the noise of the desert in wave $k$, $c_k$ the share of the plume's error, large for long waves, and $\tau$ is found anew for each picture.
 
-Nothing else changes. Same drawing, same eight settings, same price. Now look at the green bars in the two figures above. One leak is found in 85 % of the pictures, instead of 45. The picture of one leak is now read as one leak with 95 %, and the picture of two as two, with 95 % as well.
+Nothing else changes. Same drawing, same eight settings, same price. Now look at the green bars in the two figures above. One leak is found in 87 % of the pictures, instead of 48. The picture of one leak is now read as one leak with 95 %, and the picture of two as two, with 95 % as well.
 
 (ftm-two-leaks-step-5)=
 ### Step 5: Does it still find real ones?
 
 Anyone can avoid false leaks by never finding any. So turn B on.
 
-To be fair, give both scores the same number of false leaks. For each, we take the learning pictures with one leak and set the bar where 1 in 10 would pass. In clumps, a leak has to gain 4.6 points. With errors that jump, 41!
+To be fair, give both scores the same number of false leaks. For each, we take the learning pictures with one leak and set the bar where 1 in 10 would pass. In clumps, a leak has to gain 6.6 points. With errors that jump, 40!
+
+(On the test pictures with one leak, a false leak passes that bar in 8 % with clumps, and in 15 % with errors that jump. So the comparison is even kind to the second.)
 
 ::::{figure}
 :label: fig-ftm-two-leaks-found
@@ -172,14 +174,14 @@ To be fair, give both scores the same number of false leaks. For each, we take t
 
 {
   "figure": "found",
-  "alt": "How often the second leak is found against its size. At one in ten false leaks, errors in clumps find a leak of a quarter in 42 percent, half in 75, equal in 93, double in all. Errors that jump find 13, 40, 77 and 95"
+  "alt": "How often the second leak is found against its size. At one in ten false leaks, errors in clumps find a leak of a quarter in 42 percent, half in 72, equal in 93, double in 98. Errors that jump find 15, 35, 82 and 95"
 }
 :::
 
 Press the other button to see what the evidence itself says, with no bar.
 ::::
 
-At the same number of false leaks, the clumps find more at every size. A leak half as large as A is found in 75 % of the pictures instead of 40 %. A quarter of A (1,000 kg/h) in 42 % instead of 13 %.
+The clumps find more at every size. A leak half as large as A is found in 72 % of the pictures instead of 35 %. A quarter of A (1,000 kg/h) in 42 % instead of 15 %. For leaks twice as large as A, there's hardly a difference.
 
 So the honest error isn't just more careful. It's *better*. It knows that a patch means little, and so it can listen to the things that do mean something.
 
@@ -194,20 +196,22 @@ So the honest error isn't just more careful. It's *better*. It knows that a patc
 
 {
   "figure": "size",
-  "alt": "Estimates of both leaks when they're equal. Second leak: lines 0.76 with 8 of 10 between 0.13 and 1.66, fit with errors that jump 0.89, 0.43 to 1.29, in clumps 1.05, 0.47 to 1.48. The first leak is less certain in clumps than with lines"
+  "alt": "Estimates of both leaks when they're equal. Second leak: lines 0.76 with 8 of 10 between 0.13 and 1.66, fit with errors that jump 0.88, 0.43 to 1.29, in clumps 1.05, 0.46 to 1.49. The first leak is less certain in clumps than with lines"
 }
 :::
 
 Each bar holds 8 of 10 pictures. Press a button for another size of B.
 ::::
 
-For two equal leaks, the step between the lines of [19.5](#ftm-broken-plumes-step-3) gave the second one as 0.76 in the middle, with 8 of 10 between 0.13 and 1.66. The fit says 1.05, and 0.47 to 1.48. Better, since it uses the shape and not just a step.
+For two equal leaks, the step between the lines of [19.5](#ftm-broken-plumes-step-3) gave the second one as 0.76 in the middle, with 8 of 10 between 0.13 and 1.66. (Those were other pictures of the same kind.) The fit says 1.05, and 0.46 to 1.49. Better, since it uses the shape and not just a step.
 
 But don't be too happy:
 
-- The **first** leak gets worse. With clumps, 8 of 10 lie between 0.11 and 1.41, and the lines did better. In 6 of the 60 pictures the fit gives A almost nothing, and the others take its gas.
+- The **first** leak gets worse. With clumps, 8 of 10 lie between 0.10 and 1.41, and the lines did better. In 7 of the 60 pictures the fit gives A less than 15 % of its gas, and B gets only some of it. When B is twice as large, that happens in 17 of 60.
 - A small second leak reads low. A quarter reads as 0.16.
-- The **sum** of the two is safer: 0.62 to 1.27 of the truth, 1.02 in the middle.
+- The **sum** of the two is safer: 0.63 to 1.28 of the truth, 1.02 in the middle.
+
+And this is a kind test. All pictures have the same weather, each of the two plumes has eddies of its own, and we use the true speed of the wind.
 
 So use the switches to say *which* wells, and the sum to say *how much*. For the share of each well, go back another day, when the wind blows from the side.
 
@@ -224,7 +228,7 @@ import numpy as np
 from scipy.fft import dctn
 
 SIZE, WIND, NOISE, CHANCE = 118.0, 3.0, 300.0, 0.1        # m, m/s, ppm m in a cell, of a leak
-UNIT = 1.1e-8                                             # kg m-2 in 1 ppm m
+UNIT = 6.6e-7                                             # kg m-2 in 1 ppm m
 WELLS = np.array([[0, 0], [1600, 400], [900, -500], [2600, -300]])
 x, y = (np.arange(48) - 2.5) * SIZE, (np.arange(40)[:, None] - 20) * SIZE
 
@@ -268,7 +272,7 @@ for name, shape in (("errors jump  ", np.ones_like(size)), ("errors clump ", clu
 
 The same picture, and two answers. Only one line differs: how the error is shared out over the waves.
 
-In plumax, `infer_multi_source` has the same switches, and samples them together with the rates. That works for 30 wells too, where you can't try all settings. But you have to tell it the wind, and all its error models jump from point to point. So do the test of Step 3 before you count leaks with it. The eight fits of this page, with a wind that is found too, are in the report.
+In plumax, `infer_multi_source` has the same switches, and samples them together with the rates. That works for 30 wells too, where you can't try all settings. But you have to tell it the wind, and all its error models jump from point to point. So do the test of Step 3 before you count leaks with it. The eight fits of this page, with a wind direction that is found too, are in the report.
 
 (ftm-two-leaks-breaks)=
 ## When the assumptions break

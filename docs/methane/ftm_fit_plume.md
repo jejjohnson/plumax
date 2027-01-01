@@ -58,7 +58,7 @@ $$
 \Omega(\mathbf{x}) = \sum_{k=1}^{110} \frac{Q}{U}\, \Delta \; \mathcal{N}(\mathbf{x};\, \mathbf{x}_k,\, w_k^2)
 $$
 
-Read it piece by piece. $Q/U$ is the leak over the wind, and that's kg of gas in each metre of way. Our puffs sit $\Delta = 75$ m apart, so each holds $Q/U$ times 75 m. $\mathcal{N}$ spreads that over a round bump with its middle at $\mathbf{x}_k$ and the width $w_k$. Puffs further out are wider, $w_k = w \, (x_k / 1\,\text{km})^b$.
+Read it piece by piece. $Q/U$ is the leak over the wind, and that's kg of gas in each metre of way. Our puffs sit $\Delta = 75$ m apart, so each holds $Q/U$ times 75 m. $\mathcal{N}$ spreads that over a round bump with its middle at $\mathbf{x}_k$ and the width $w_k$. Puffs further out are wider: $w_k^2 = 25^2 + w^2 \, (x_k / 1\,\text{km})^{2b}$, where 25 m is the size of a new puff.
 
 That leaves six numbers to find: $Q/U$, the direction, the place of the leak (two numbers), the width $w$ at 1 km, and how fast it grows, $b$. Then the gas goes through the curve of [13.4](#ftm-two-passes), which says what the filter reads of it, and we have a picture in ppm m.
 
@@ -126,7 +126,7 @@ Move the slider. The short line is the start, the long one is the end.
 
 Start anywhere from −30° to 165° and you end on the plume. Start at −45° or further left, and you end at 97 kg/h and a direction of −52°. Why? Far from the gas the picture gives no slope. If the drawn plume doesn't touch the real one, moving it a little changes nothing. The only thing that still turns it is our belief that it points roughly downwind. From one side it gets there. From the other it's caught on a patch of desert that reads a little high, and there it stays. That one side is better is luck, and you can't build on it.
 
-Look closer and there's a second trap: most good starts end at 1,940 kg/h, some at 2,040. They're two end points right next to each other.
+Look closer and there's a second trap: most good starts end at 1,940 kg/h, some at 2,040. They're two end points right next to each other, and the rarer one even fits a bit better. Our fits below miss it. That's 5 % in the leak, more than the 3 % that the fit will claim.
 
 So do two things. Start near the truth: the mask of [19.1](#ftm-mask-cost) gives a direction, and its mass over its length a first $Q/U$. Then run five fits, from directions up to 20° to each side, and keep the best. Here the first guess was 1,400 kg/h, and the best fit 1,940.
 
@@ -192,7 +192,7 @@ That's a bit of a let-down, isn't it? All that work, and the leak is as uncertai
 
 Two small gains. For leaks above 4,000 kg/h the mask reads 13 % low, the straight plume 7 % and the one with bends 4 %. And bends help the typical plume. But some of those fits go astray, so the scatter stays where it was.
 
-Why isn't it better? Look at the station again. A smooth plume holds the same gas in each metre of way, and a torn one doesn't. Here gas has piled up in the first kilometre, and the fit matches that part, because it's the brightest. Then it draws the same amount all the way out, where the real plume has less. In the end the straight drawing holds 47 % more gas than the picture, and the one with bends 32 %. Smooth puffs can't pile up and can't thin out, so the error is in the *shape*.
+Why isn't it better? Probably because of what you see at the station. A smooth plume holds the same gas in each metre of way, and a torn one doesn't. Here gas has piled up in the first kilometre, and the fit matches that part, because it's the brightest. Then it draws the same amount all the way out, where the real plume has less. In the end the straight drawing holds 47 % more gas than the picture, and the one with bends 32 %. Smooth puffs can't pile up and can't thin out, so the error is in the *shape*.
 
 So what have we won? You get a direction, a place and a width, and a drawing that you can hold against the picture. The mask no longer decides which gas counts. We only use it to find a good start. And with the drawing we can ask questions that a mask can't answer, like "could there be *two* leaks?". That's what the rest of the chapter does.
 
@@ -209,7 +209,7 @@ import plumax.coupled as cpl
 from plumax.gauss_plume import ColumnPlume, ColumnPlumeSource, PlumeGeometry
 
 jax.config.update("jax_enable_x64", True)
-SIZE, UNIT, NOISE, WIND = 39.2, 1.1e-8, 2.2e-6, 3.0       # m, kg m-2 in 1 ppm m, kg m-2, m/s
+SIZE, UNIT, NOISE, WIND = 39.2, 6.6e-7, 1.3e-4, 3.0       # m, kg m-2 in 1 ppm m, kg m-2, m/s
 
 # the middle of each pixel, in m from where we think the leak is
 x, y = jnp.meshgrid((jnp.arange(150) - 8) * SIZE, (jnp.arange(70) - 30) * SIZE)
@@ -243,7 +243,7 @@ print("best:", round(float(jnp.exp(found.best.map_estimate["log_line_density"]) 
 ```
 :::
 
-Three starts find the plume and two end somewhere else, with a cost that is thousands of times higher. Always compare the costs.
+Four starts find the plume and one ends somewhere else, with a cost that is clearly higher. Always compare the costs.
 
 For a few receptors on the ground instead of a picture, there are [the plume notebook](../notebooks/gauss_plume/02_plume_emission_rate_estimation.ipynb) and [the puff notebook](../notebooks/gauss_puff/02_puff_emission_rate_estimation.ipynb), with `infer_emission_rate`.
 

@@ -82,7 +82,7 @@ Now press the other two buttons. Leak and direction have nothing to do with each
 
 Look at the top map too. All 800 plumes point the same way, 17° to the left, to within a degree. But the real plume *bends* back after the first kilometre. Not a single one of our 800 answers does that. They can't, since the drawing is straight. So the sampler explores every answer that the model knows. It can't tell you that the model is wrong.
 
-How do you know that the walkers are done? Start two, and compare. If they disagree, one of them is stuck on a side hill. The usual number for this is $\hat{R}$: 1.00 means that they agree, and above 1.05 you shouldn't use them. Here it's 1.01.
+How do you know that the walkers are done? Start two, and compare. If they disagree, one of them is stuck on a side hill. The usual number for this is $\hat{R}$: 1.00 means that they agree, and above 1.05 you shouldn't use them. Here it's 1.01. But if both miss the same hill, $\hat{R}$ is 1.00 all the same.
 
 (ftm-posterior-step-2)=
 ### Step 2: What is an error?
@@ -131,6 +131,8 @@ The heavy tail says 570 kg/h for a leak of 10,000, and it's sure that it isn't m
 
 What happened? Bright clumps of gas that don't sit on the drawn plume look exactly like bright roofs. So the model calls them outliers, one by one, until the plume itself is thrown out. What's left is a faint line that offends nobody. It's the same when you clean sea level data by removing everything beyond three sigma: there go the spikes, and there goes the storm surge.
 
+And it isn't this one picture. On 48 other leaks the heavy tail finds 0.30 of the truth in the middle, and its 80 % bars hold in 15 %. (Not all of that has to come from the tail. The bell curve also knows that the ground is wrong in patches, and our heavy tail doesn't.)
+
 (The third bar, in green, comes in Step 4.)
 
 (ftm-posterior-step-3)=
@@ -157,7 +159,7 @@ Blue: leftovers that the model makes up. Orange: the one of the real picture, fo
 
 The heavy tail fails, and not by a little. The real leftover swings 7.5 times as much as anything typical that the model makes up, and not one of 400 made-up pictures comes near. So you can throw that model out *without knowing the true leak*.
 
-The bell curve gets through. The real leftover is on the high side, but 1 in 8 of the made-up ones swings as much. Does that make it right? No. A check only finds what you look for. This one says that the swings are about as large as the model thinks. It says nothing about the total gas.
+The bell curve gets through. The real leftover is on the high side, but 1 in 8 of the made-up ones swings as much. Does that make it right? No. A check only finds what you look for. Average the leftover over patches of 4 × 4 cells instead, and the real one is more than twice as strong as the made-up ones. The clumps hang together, and the model thinks that they don't. (That's the check in [the code](#ftm-posterior-code) below.)
 
 (ftm-posterior-honest)=
 ## Bars that hold
@@ -165,7 +167,7 @@ The bell curve gets through. The real leftover is on the high side, but 1 in 8 o
 (ftm-posterior-step-4)=
 ### Step 4: What the model can't know
 
-So the bell curve passed, and still its bar missed the truth. There's a blind spot. The model thinks that the gas of a smooth chain of puffs is *the* gas, and that what's left is an error of the picture. But it's the other way round. The picture is fine, and the chain is wrong: real gas comes in clumps, and for a given leak there's sometimes more of it in the picture, sometimes less.
+There's one thing that no check of this kind can find. The model thinks that the gas of a smooth chain of puffs is *the* gas, and that what's left is an error of the picture. But it's the other way round. The picture is fine, and the chain is wrong: real gas comes in clumps, and for a given leak there's sometimes more of it in the picture, sometimes less.
 
 No amount of walking on the hill shows that. You have to learn it elsewhere, from leaks that you know. We did, in [20.1](#ftm-fit-plume-step-5): on 200 simulated leaks with the *true* wind, the fit was off by 20 % beyond its own bar. So we add that to each draw:
 
@@ -176,9 +178,9 @@ $$
 
 with $\tau = 0.20$.
 
-It's what you do with an altimeter when you add a "sea-state bias error" to the noise of the instrument. You know from buoys that it's there, whatever the noise says.
+It's like the error budget of an altimeter. On top of the noise of the instrument, you add what is still wrong after the sea-state correction. The noise doesn't tell you how much that is. You learn it by comparing.
 
-For the blowout, the green bar goes from 4,450 to 10,550 kg/h, and now it holds the truth.
+For the blowout, the green bar goes from 4,450 to 10,550 kg/h, and the truth is just inside. That's partly luck. This plume is off by almost twice our 20 %, and only the doubt about the wind makes the bar long enough. So don't judge by one picture.
 
 (ftm-posterior-step-5)=
 ### Step 5: Count
@@ -204,7 +206,7 @@ A bar that keeps its promise lies on the dashed line. Press the button for a kno
 
 With the true wind, the bar of the picture alone is a disaster: a bar that promises 80 % holds in 35 %. With a wind that's 30 % off, it looks much better, 72 %. But that's only because the wind's error is so large that it hides the other one. Get a better wind, and you're back at the disaster.
 
-With the plume's own error, 84 % and 82 %. Now the bar means what it says.
+With the plume's own error, 84 % and 82 %. With a wind that's off, the bars now hold at every level. With a known wind the short ones are too careful: the one that promises 50 % holds 66 %. A few plumes are very wrong, and they stretch the bar for all. And remember that it's all one simulation.
 
 ### And real plumes?
 
@@ -232,11 +234,11 @@ Left the picture, right the middle of our posterior. Press the letters.
 | D | 3,090 (2,320 to 4,160) | 3,189 ± 390 |
 | G | 619 (465 to 846) | 595 ± 78 |
 
-All in kg/h. The two never talked to each other (well, they share the wind and the satellite), and they agree within 13 %. Nice!
+All in kg/h. They use the same picture, the same wind and the same place of the leak, but count the gas in different ways. And they agree within 14 %. Nice!
 
 Too nice? Look at the curves under the maps before you celebrate. Our drawing has the same gas in each step along the plume. For D, the picture has gas for about 800 m, and then it *stops*. Beyond the first kilometre it holds 3 % of what our plume has there. For A it's 13 %, for B 39 %. And for G it's 121 %, since something bright lies at the far edge. Maybe the gas is too thin to see out there, maybe the leak had only just begun. We don't know.
 
-So the agreement rests on the first kilometre. That's where the gas is bright, and there both methods count the same gas. It doesn't say that our drawing is a good plume.
+So the agreement rests on the first kilometre, where the gas is bright. And even there, for A the picture has only about half of what we draw, so some of it may be luck. It doesn't say that our drawing is a good plume.
 
 And for G, $\hat{R}$ is 5.3! One walker puts the leak 90 m further downwind than the other, and gets 650 kg/h instead of 600. Here the difference is small next to the bar. But by our own rule of Step 1 you shouldn't use this one without a closer look.
 

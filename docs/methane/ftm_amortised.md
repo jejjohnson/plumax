@@ -2,7 +2,7 @@
 title: "20.5 · Train once, answer at once"
 subtitle: "Follow the methane · how much?"
 short_title: "20.5 Train once, answer at once"
-description: "A satellite sees thousands of plumes, and a sampler wants half a minute for each. Train a network on simulated plumes to give the whole posterior at once. It's faster and, in the simulation, better. Then we find out what it takes for granted."
+description: "A satellite sees thousands of plumes, and a sampler wants twenty seconds for each. Train a network on simulated plumes to give the whole posterior at once. It's faster and, in the simulation, better. Then we find out what it takes for granted."
 label: "ftm-amortised"
 date: "2027-01-01"
 keywords: ["methane", "amortised inference", "simulation-based inference", "mixture density network", "calibration", "distribution shift"]
@@ -10,14 +10,14 @@ keywords: ["methane", "amortised inference", "simulation-based inference", "mixt
 
 +++ {"part": "abstract"}
 
-We simulate thousands of leaks, and train a network to go from the picture straight to the posterior. It then needs {NETMS} ms for a picture where the sampler takes {SAMPS} s. It's also better: with a wind that's 30 % off it's off by 20 %, where the fit is off by 36 %, and its bars hold. That's because it learned two things that our drawing doesn't know: how plumes tear, and how the wind shows in that. But it learned them from *our simulation*. Train it on smooth plumes, and it's no better than the fit, with bars that are too short. Show it a leak larger than any it has seen, and it's sure of a wrong answer. And on four published plumes it says half to nine tenths of what everybody else says.
+We simulate thousands of leaks, and train a network to go from the picture straight to the posterior. It then needs 0.03 ms for a picture where the sampler takes 22 s. In the simulation it's also better: with a wind that's 30 % off it's off by 20 %, where the fit is off by 36 % (or 30 %, if it also knows which winds there are), and its bars hold. That's because it knows things that our fit doesn't: how plumes tear, and how the wind shows in that. But it learned them from *our simulation*. Train it on smooth plumes, and it's no better than the fit, with bars that are too short. Show it a leak larger than any it has seen, and it's sure of a wrong answer. And on four published plumes it says between a bit under a half and nine tenths of what the other methods say.
 
 +++
 
 (ftm-amortised-problem)=
 ## The problem
 
-The sampler of [20.3](#ftm-posterior) needs {SAMPS} seconds for one small picture. That's fine for one plume. But a satellite like Tanager-1 brings new scenes every day, each with many candidates, and next year somebody will want to run ten years of archive again.
+The sampler of [20.3](#ftm-posterior) needs 22 seconds for one small picture. That's fine for one plume. But a satellite like Tanager-1 brings new scenes every day, each with many candidates, and next year somebody will want to run ten years of archive again.
 
 You know this trade from weather and climate. Solving the equations each time is slow, so people run the slow model *many* times in advance, and train a fast one on it.
 
@@ -85,7 +85,7 @@ The network has four layers of small filters, like the U-Net's way down in [16.2
 Lower is better. Each network is judged on its own kind of plume here, so you can't compare the colours.
 ::::
 
-4,000 steps, half a million pictures. That takes about five minutes on one processor.
+4,000 steps, half a million pictures. That takes a few minutes on a laptop.
 
 (ftm-amortised-check)=
 ## Check it
@@ -98,14 +98,14 @@ Lower is better. Each network is judged on its own kind of plume here, so you ca
 
 {
   "figure": "clouds",
-  "alt": "The picture of the compressor station, and below the draws of leak and wind. The sampler: 1,990 kg/h in the middle, 8 of 10 between 1,400 and 2,770. The network: 1,730, between 1,290 and 2,260. True: 1,500"
+  "alt": "The picture of the compressor station, and below the draws of leak and wind. The sampler: 2,010 kg/h in the middle, 8 of 10 between 1,390 and 2,830. The network: 1,770, between 1,290 and 2,340. True: 1,500"
 }
 :::
 
 All three are told the right wind of 3 m/s, and that it may be 30 % off.
 ::::
 
-It looks like a posterior: the same ridge of leak against wind as in [20.2](#ftm-rate-or-wind-step-2). Only, it's shorter. The network seems to know something about the wind.
+It looks like a posterior: the same ridge of leak against wind as in [20.2](#ftm-rate-or-wind-step-2). Only, it's shorter. The network seems to know something about the wind. (Here it's led astray a bit: we told it the right wind of 3 m/s, and it says 3.4.)
 
 (ftm-amortised-step-3)=
 ### Step 3: Does it keep its promises?
@@ -142,7 +142,9 @@ The second check. Sort the draws of each picture, and see where the truth lands.
 
 The network that knows ragged plumes does well on both. Bars of 80 % hold in 81 % of the pictures, and the truth lands everywhere alike. (This second check has a name, **simulation-based calibration** [@talts2018].)
 
-The one that only knows smooth plumes promises 80 % and holds 76 %, and 95 % turn out to be 89 %. It has never seen a clump, so it's too sure.
+The one that only knows smooth plumes promises 95 % and holds 89 %. At 80 % it holds 76. It has never seen a clump, so it's too sure.
+
+One worry: the networks have trained on the same piece of desert that lies under the test plumes. Did they learn the ground by heart? So we turned the ground of the test pictures around, the left side to the right. They've never seen it like that. The error stays at 20 %.
 
 ::::{figure}
 :label: fig-ftm-amortised-race
@@ -152,14 +154,16 @@ The one that only knows smooth plumes promises 80 % and holds 76 %, and 95 % tur
 
 {
   "figure": "race",
-  "alt": "Time for a picture and how far off the leak is. Networks {NETMS} ms, off by 20 percent with ragged plumes and 37 with smooth ones. The fit {FITS} s and 36 percent. The sampler {SAMPS} s"
+  "alt": "Time for a picture and how far off the leak is. Networks 0.03 ms, off by 20 percent with ragged plumes and 37 with smooth ones. The fit 3.3 s and 36 percent, or 30 if it knows which winds exist. The sampler 22 s"
 }
 :::
 
-Times are on the same four processors. The axis goes up by factors of ten.
+Times are on the same four processors, and the networks get 2,000 pictures at once. One at a time they'd be slower. The axis goes up by factors of ten.
 ::::
 
 Now the surprise. With a wind that's 30 % off, the fit is off by 36 %. The smooth network by 37 %. And the ragged one by **20 %**, in all three trainings. It's better than the wind it was given!
+
+Is that fair? Not quite. The network knows one thing that we never told the fit: which winds there are in our simulation. If somebody tells it 12 m/s, it knows that there's no such day. So give the fit the same knowledge. It gets better, from 36 to 30 %. The rest of the way, from 30 to 20, the network must have from the pictures.
 
 (ftm-amortised-trust)=
 ## Where does the skill come from?
@@ -167,7 +171,7 @@ Now the surprise. With a wind that's 30 % off, the fit is off by 36 %. The smoot
 (ftm-amortised-step-4)=
 ### Step 4: It doesn't quite believe you
 
-In [20.2](#ftm-rate-or-wind-step-4) we saw that the look of a plume gives the wind away, a bit. We had to think up the features ourselves. The network found them on its own: it's told a wind that's 30 % off, and gives back one that's 20 % off.
+In [20.2](#ftm-rate-or-wind-step-4) we saw that the look of a plume gives the wind away, a bit. We had to think up the features ourselves. The network found them on its own: it's told a wind that's 30 % off, and gives back one that's 21 % off. (Just knowing which winds there are gives 25 %.)
 
 To see it happen, tell it the wrong wind on purpose, the same mistake in all 200 pictures.
 
@@ -186,12 +190,12 @@ To see it happen, tell it the wrong wind on purpose, the same mistake in all 200
 An answer that believed the wind would follow the dashed line.
 ::::
 
-Told *half* the wind, the fit would say half the leak. The network says 0.74. It looks at the plume, sees that it doesn't look like a calm day, and goes half of the way back.
+Told *half* the wind, the fit would say half the leak. The network says 0.74. It looks at the plume, sees that it doesn't look like a calm day, and goes half of the way back. (A small part of that is only knowing which winds there are. That alone would give 0.56. The rest comes from the picture.)
 
 Great, if the eddies of our simulation are the eddies of the world. If not, it corrects you towards *our* world. A weather forecaster who has worked in Norway for 30 years also has a feeling for the clouds. Don't send them to the Sahara.
 
 (ftm-amortised-step-5)=
-### Step 5: Larger than anything it knows
+### Step 5: A leak that's too large
 
 ::::{figure}
 :label: fig-ftm-amortised-beyond
@@ -201,16 +205,16 @@ Great, if the eddies of our simulation are the eddies of the world. If not, it c
 
 {
   "figure": "beyond",
-  "alt": "Estimated over true leak for the station. Correct at 1,500 and 5,000 kg/h, 0.91 at 15,000, then 0.49 at 40,000 and 0.24 at 100,000"
+  "alt": "Estimated over true leak for the station. About right at 1,500 and 5,000 kg/h, 0.95 at 15,000, then 0.49 at 40,000 and 0.24 at 100,000"
 }
 :::
 
 The orange line is the largest leak in the training.
 ::::
 
-Up to 15,000 kg/h it's right or nearly. At 40,000 it says half, and at 100,000 a quarter. It has never seen an answer above 20,000, so it doesn't give one. The worst part: it doesn't *say* that it's lost. Of its 80 % bars, none holds.
+Up to 15,000 kg/h it's right or nearly. At 40,000 it says half, and at 100,000 a quarter. It has never seen an answer above 20,000, so it doesn't give one. The worst part: it doesn't *say* that it's lost. Of its 80 % bars, none holds. (That's from 24 pictures and one network.)
 
-The fit of [20.1](#ftm-fit-plume) wouldn't care. Twice the gas, twice the leak. That's physics, and it holds beyond the data. A network only has what you showed it. (You can build that rule in: divide the picture by its total gas, and multiply the answer. But then you have to get the noise right.)
+The fit of [20.1](#ftm-fit-plume) has no such edge. In its drawing, twice the leak is twice the gas. That's physics, and it holds beyond the data. (We haven't tried it on leaks this large. There the filter itself begins to saturate, and that may be a part of what you see here, too.) A network only has what you showed it. (You can build that rule in: divide the picture by its total gas, and multiply the answer. But then you have to get the noise right.)
 
 (ftm-amortised-step-6)=
 ### Step 6: And real plumes?
@@ -225,14 +229,31 @@ The four published plumes of [20.3](#ftm-posterior-step-5) again.
 
 {
   "figure": "real",
-  "alt": "{REALALT}"
+  "alt": "The three networks with ragged plumes say 392 to 401 kg/h for plume A, where Carbon Mapper says 446 and our posterior 506. For plume D about 1,450 against 3,189 and 3,090. The smooth network lies above both"
 }
 :::
 
 Carbon Mapper, our posterior of 20.3, the three ragged networks and a smooth one. Press the letters.
 ::::
 
-{REALTEXT}
+| | Carbon Mapper | 20.3 | three ragged networks | three smooth networks |
+|---|---|---|---|---|
+| A | 446 | 506 | 392 to 401 | 577 to 597 |
+| B | 947 | 921 | 603 to 656 | 1,010 to 1,093 |
+| D | 3,189 | 3,090 | 1,413 to 1,525 | 3,567 to 3,840 |
+| G | 595 | 619 | 415 to 437 | 595 to 619 |
+
+All in kg/h. The best network of our simulation is the odd one out. It says less for each plume, and for D less than half. All three trainings agree on that, so it isn't the luck of one start. And its bars for D are short: 1,130 to 1,810.
+
+Is it right? Nobody measured these four leaks at the ground, so we can't say. But we can ask *why* it says less. Look at D in [20.3](#ftm-posterior-step-5): its gas stops after about 800 m. In our simulation that never happens. Each of the 200 test plumes has at least 61 % of its gas beyond the first kilometre.
+
+So let's make one that stops. We take the same 200 plumes with a leak of 3,000 kg/h each, and wipe out all gas beyond 800 m, as if the leak had just begun. The leak itself is the same. Before, the ragged networks read 0.96 to 0.98 of the truth in the middle. After, **0.34 to 0.36**. They've learned that a leak fills the whole picture, and so they count what's missing. The smooth networks drop too, but only to 0.87 to 0.92.
+
+So that may be a part of D. But there's a second cause, and it holds for all four. Show the ragged networks a *smooth* plume with a known leak, and they read only three quarters of the truth. And on our own drawings from 20.3, which are smooth and don't stop, they read between 0.54 and 0.75 of what we drew. So they take a smooth plume for a smaller leak. For A, B and G that's as much as we need, and for D it's most of it.
+
+In both cases it's the same story as the 40,000 kg/h of Step 5: a picture from outside the simulation, a wrong answer, and bars that don't tell you.
+
+The simple fit, which knows nothing of clumps, lands close to Carbon Mapper on all four. That's no proof either. But when the fancy method and the simple one disagree, and the truth isn't known, don't pick the one with the shorter bar.
 
 (ftm-amortised-code)=
 ## The code
@@ -327,6 +348,8 @@ plumax has no such network yet ([plumax#87](https://github.com/jejjohnson/plumax
 |---|---|---|---|
 | the simulation looks like the world | always a bit | nothing. The bars look fine | compare with the fit, and look at the pictures where they disagree |
 | the leak is in the trained range | a blowout | answers that pile up at the edge | train wider, or use the fit |
+| the leak has run for hours | it began ten minutes ago | a short plume, an answer that's far too low | put young leaks into the simulation |
+| plumes as torn as ours | calm air, a smooth plume | a leak that reads a quarter too low | put smoother plumes into the simulation |
 | the same camera and ground | another satellite, a city | bias that depends on the scene | train with that ground, as in [16.1](#ftm-implant) |
 | the wind's error is 30 % | a good anemometer | bars that are too long | give the network the error as an input |
 | one leak | a gas field | one large leak | [20.4](#ftm-two-leaks) |
