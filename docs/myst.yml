@@ -282,6 +282,16 @@ project:
                   title: "20.1 A plume's emission rate"
                 - file: notebooks/gauss_puff/02_puff_emission_rate_estimation.ipynb
                   title: "20.1 A puff's emission rate"
+            - title: "21 · From the light to the leak"
+              children:
+                - file: methane/ftm_one_fit.md
+                  title: "21.1 The plume inside the light model"
+                - file: methane/ftm_changing_leak.md
+                  title: "21.2 A leak that changes"
+                - file: methane/ftm_two_satellites.md
+                  title: "21.3 Two satellites, one rate"
+                - file: methane/ftm_no_slopes.md
+                  title: "21.4 No slopes? Ask a crowd"
         - title: IX · What can we see?
           children:
             - title: "25 · Probability of detection"
