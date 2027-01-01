@@ -203,13 +203,13 @@ L3  ✓ adverb                      └──   21.4 No gradient? Ensemble inver
 
                               VII · What is on the ground? (10)
 L2    noun                    ├── 22 Find the infrastructure
-L3  ○ noun                    │   ├── ★ 22.1 Wells, tanks, flares, mines, landfills, farms from above  [gas field]
-L3  ○ noun                    │   ├── ★ 22.2 Labels from open maps: shifted, missing, out of date  [gas field]
-L3  ○ verb                    │   ├── ★ 22.3 What is in this tile? A classifier  [gas field]
-L3  ○ verb                    │   ├── ★ 22.4 Where exactly? Centres and boxes  ⚒  [gas field]
-L3  ○ verb         model      │   ├──   22.5 Outlines: segment the pad, count the tanks  [gas field]
-L3  ○ noun                    │   ├──   22.6 Beyond colour: radar, heat and night lights  [flare]
-L3  ○ adjective               │   └──   22.7 A new country: transfer, and an honest split by region  [gas field]
+L3  ✓ noun                    │   ├── ★ 22.1 Wells, tanks, flares, mines, landfills, farms from above  [gas field]
+L3  ✓ noun                    │   ├── ★ 22.2 Labels from open maps: shifted, missing, out of date  [gas field]
+L3  ✓ verb                    │   ├── ★ 22.3 What is in this tile? A classifier  [gas field]
+L3  ✓ verb                    │   ├── ★ 22.4 Where exactly? Centres and boxes  ⚒  [gas field]
+L3  ✓ verb         model      │   ├──   22.5 Outlines: segment the pad, count the tanks  [gas field]
+L3  ✓ noun                    │   ├──   22.6 Beyond colour: radar, heat and night lights  [flare]
+L3  ✓ adjective               │   └──   22.7 A new country: transfer, and an honest split by region  [gas field]
 L2    noun                    └── 23 From detections to a map
 L3  ○ verb                        ├── ★ 23.1 One site seen many times: merge, match, deduplicate  [gas field]
 L3  ○ adjective                   ├── ★ 23.2 How complete is it? Missed sites, calibrated scores  [gas field]
@@ -1386,13 +1386,13 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 22.1 ★ | Wells, tanks, flares, mines, landfills, farms from above | noun | — | gas field | what each one looks like, and how it leaks | new |
-| 22.2 ★ | Labels from open maps: shifted, missing, out of date | noun | — | gas field | registers, offsets, absent labels | new |
-| 22.3 ★ | What is in this tile? A classifier | verb | — | gas field | image tiles, rare classes, bands beyond colour | new |
-| 22.4 ★ | Where exactly? Centres and boxes | verb | — | gas field | heatmaps, boxes, small objects | new ⚒ |
-| 22.5 | Outlines: segment the pad, count the tanks | verb | `geonnax.UNet` (model) | gas field | masks, shapes, counts | new |
-| 22.6 | Beyond colour: radar, heat and night lights | noun | — | flare | metal in radar, hot spots, lights in the desert | new |
-| 22.7 | A new country: transfer, and an honest split by region | adjective | — | gas field | leakage between tiles, new regions, few labels | new |
+| 22.1 ★ | Wells, tanks, flares, mines, landfills, farms from above | noun | — | gas field | what each one looks like, and how it leaks | [written](#ftm-from-above) |
+| 22.2 ★ | Labels from open maps: shifted, missing, out of date | noun | — | gas field | registers, offsets, absent labels | [written](#ftm-open-maps) |
+| 22.3 ★ | What is in this tile? A classifier | verb | — | gas field | image tiles, rare classes, bands beyond colour | [written](#ftm-tile) |
+| 22.4 ★ | Where exactly? Centres and boxes | verb | — | gas field | heatmaps, boxes, small objects | [written](#ftm-where) |
+| 22.5 | Outlines: segment the pad, count the tanks | verb | `geonnax.UNet` (model) | gas field | masks, shapes, counts | [written](#ftm-count-tanks) |
+| 22.6 | Beyond colour: radar, heat and night lights | noun | — | flare | metal in radar, hot spots, lights in the desert | [written](#ftm-beyond-colour) |
+| 22.7 | A new country: transfer, and an honest split by region | adjective | — | gas field | leakage between tiles, new regions, few labels | [written](#ftm-new-country) |
 
 (ftm-ch23)=
 ### 23 · From detections to a map
@@ -2085,7 +2085,7 @@ These subjects touch methane and are taught elsewhere, on purpose.
 | 19.5 | short, broken and overlapping plumes; the notebook brings its own | [plumax#495](https://github.com/jejjohnson/plumax/issues/495), [plumax#499](https://github.com/jejjohnson/plumax/issues/499) |
 | 20.5 | a posterior in one pass; the notebook brings its own | [plumax#87](https://github.com/jejjohnson/plumax/issues/87) |
 | 21.4 | ensemble inversions of a source; the notebook brings its own | [plumax#164](https://github.com/jejjohnson/plumax/issues/164) |
-| 22.4 | a head that finds boxes | none yet |
+| 22.4 | a head that finds boxes; the notebook brings its own | none yet |
 | 26.5 | a rate of false alarms for each site | [plumax#497](https://github.com/jejjohnson/plumax/issues/497) |
 | 27.5 | a rate that drifts at random | [plumax#115](https://github.com/jejjohnson/plumax/issues/115) |
 | 27.6 | an emission that is followed between passes | [plumax#103](https://github.com/jejjohnson/plumax/issues/103) |
