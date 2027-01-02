@@ -12,6 +12,10 @@ keywords: ["methane", "finite volumes", "advection", "diffusion", "numerical dif
 
 Plumes and puffs need one wind for the whole sky. A grid doesn't. We cut the sky into boxes and write down what crosses each wall. Of 625 kg that our compressor station lets go in 25 minutes, the grid loses track of less than 0.2 kg. But near the leak it looks hopeless: 200 m downwind, with boxes of 50 m, the ground has 5 % of the gas that the formula says. Most people blame the boxes. We find that it's the *leak*: plumax smears it over a ball four boxes wide. Put it into one box and the same grid is within 10 % from 200 m on, for no extra work. Then a second error shows, and finer boxes don't help with it: with one mixing everywhere the plume is twice too wide at 200 m and a third too narrow at 3 km. At the end two winds meet, which no formula can do, and a test with even air finds a hole in the floor.
 
+:::{note} plumax has changed since
+This page found two faults, and both are now repaired in plumax. Without a `source_radius`, the leak starts half a box wide along each side, and no longer as a ball two boxes in radius. And no wind comes through the floor. So where the text or a figure says "plumax's own choice" or "as plumax does it", read "as plumax did it". The new choice gives the ground 0.85, 0.98 and 0.99 of the formula at 200, 500 and 1,000 m with boxes of 50 m, where the old ball gave 0.05, 0.12 and 0.21.
+:::
+
 +++
 
 (ftm-boxes-problem)=
@@ -288,7 +292,7 @@ def station(radius):
 x = np.array([200.0, 500.0, 1000.0])
 wide, tall = (np.sqrt(2 * k * x / WIND) for k in K)
 says = LEAK / (np.pi * WIND * wide * tall) * np.exp(-0.5 * (TALL / 2 / tall) ** 2)
-for words, radius in {"plumax's own choice": None, "the leak in one box": 3.0}.items():
+for words, radius in {"a ball of two boxes": 100.0, "the leak in one box": 3.0, "plumax's choice now": None}.items():
     print(f"{words:20s}", np.round(station(radius).interp(x=x).values / says, 2), "of the formula")
 
 # the test with even air: no leak, every box as full as the next, two winds that meet
@@ -310,13 +314,14 @@ def floored(t):                                # no wind through the floor or th
     return u, v, w.at[0].set(-w[1]).at[-1].set(-w[-2])
 
 
-for words, field in {"as it is": wind, "with a floor": floored}.items():
+# plumax closes the floor by itself now, but not the lid: there the air still leaves
+for words, field in {"as it is": wind, "and with a lid": floored}.items():
     air = simulate_eulerian_dispersion(
         **box, t_start=0, t_end=600, save_interval=600, emission_rate=0.0,
         source_location=(0, 200, 25), wind_field=field, eddy_diffusivity=(10, 10),
         bc_x=("outflow", "outflow"), initial_concentration=jnp.ones((20, 8, 80)),
     ).concentration[-1]
-    print(f"{words:20s} the fullest box has {float(air.max()):.2f}")
+    print(f"{words:20s} the fullest box has {float(air.max()):.2f}, the emptiest {float(air.min()):.2f}")
 ```
 :::
 

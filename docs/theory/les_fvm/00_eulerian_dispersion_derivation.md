@@ -72,10 +72,10 @@ For uniform $K_z$ this collapses to the standard three-point stencil $(C_{k+1} -
 The regularised point source writes
 
 $$
-S(\vec x, t) = q(t) \cdot \rho_s(\vec x), \qquad \rho_s(\vec x) = \frac{1}{Z}\exp\!\left(-\frac{|\vec x - \vec x_s|^2}{2 r_s^2}\right),
+S(\vec x, t) = q(t) \cdot \rho_s(\vec x), \qquad \rho_s(\vec x) = \frac{1}{Z}\exp\!\left(-\frac{(x - x_s)^2}{2 r_x^2} - \frac{(y - y_s)^2}{2 r_y^2} - \frac{(z - z_s)^2}{2 r_z^2}\right),
 $$
 
-with $Z$ chosen so that $\int \rho_s\, \mathrm d V = 1$ over the interior (discrete cell-sum $\times \Delta x \Delta y \Delta z$). The default radius is $r_s = 2 \max(\Delta x, \Delta y, \Delta z)$, which is wide enough to avoid single-cell aliasing on coarse grids. A time-varying rate $q(t)$ is supplied as a JAX-compatible callable; a scalar rate is treated as a closure that discards $t$. See `les_fvm.source.make_gaussian_source`.
+with $Z$ chosen so that $\int \rho_s\, \mathrm d V = 1$ over the interior (discrete cell-sum $\times \Delta x \Delta y \Delta z$). The default radii are half a cell along each axis, $(r_x, r_y, r_z) = \tfrac12 (\Delta x, \Delta y, \Delta z)$: the gas starts in the cell of the release and the ones that touch it, its mean stays at the release, and a ground release stays on the ground when the cells are flat. A `source_radius` sets all three to one value. A time-varying rate $q(t)$ is supplied as a JAX-compatible callable; a scalar rate is treated as a closure that discards $t$. See `les_fvm.source.make_gaussian_source`.
 
 ## 4. Boundary conditions
 
@@ -88,7 +88,7 @@ The default concentration BCs are:
 
 - **x-axis**: `Dirichlet` with value 0 upstream (clean inlet) / `Outflow` downstream (zero-gradient).
 - **y-axis**: `Periodic` laterally (standard assumption for plume experiments in a homogeneous transect).
-- **z-axis**: zero-`Neumann` at the ground and top (no flux through solid walls).
+- **z-axis**: zero-`Neumann` at the ground and top (no diffusive flux). A `Neumann` bottom is the ground, so the wind does not cross it either, whatever $w$ is in the lowest cell. The top stays open to the wind, and so does an `Outflow` bottom, for a domain that starts above the ground.
 
 These are all overridable at the `simulate_eulerian_dispersion` call site.
 

@@ -116,7 +116,9 @@ class VerticalBC(eqx.Module):
     Parameters
     ----------
     bottom_kind : {"dirichlet", "neumann", "outflow", "periodic"}
-        Ground-boundary behaviour.
+        Ground-boundary behaviour. ``neumann`` is the ground itself: the
+        wind does not cross it. Take ``outflow`` for a domain that starts
+        above the ground.
     bottom_value : float, default 0.0
         For ``dirichlet``: the boundary value.
         For ``neumann``: the coordinate gradient ``∂C/∂z`` along ``+z``

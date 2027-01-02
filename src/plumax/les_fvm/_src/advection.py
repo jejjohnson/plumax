@@ -23,7 +23,7 @@ from gridax import advect, advect_vertical
 from gridax.schemes import TVD, WENO, Centred, Scheme, Upwind
 from jaxtyping import Array, Float
 
-from plumax.les_fvm._src.boundary import HorizontalBC
+from plumax.les_fvm._src.boundary import HorizontalBC, VerticalBC
 from plumax.les_fvm.grid import PlumeGrid3D
 
 
@@ -60,6 +60,7 @@ def advection_tendency(
     plume_grid: PlumeGrid3D,
     method: str = "weno5",
     horizontal_bc: HorizontalBC | None = None,
+    vertical_bc: VerticalBC | None = None,
 ) -> Float[Array, "Nz Ny Nx"]:
     """Flux-form advective tendency ``-∇·(u C)`` at interior T-points.
 
@@ -87,6 +88,11 @@ def advection_tendency(
         value (:meth:`~plumax.les_fvm.boundary.HorizontalBC.advection_variant`).
         Without it the lateral faces are open: their fluxes are first-order
         upwind of the ghost ring, which the caller fills.
+    vertical_bc : VerticalBC, optional
+        The vertical condition of the tracer. A ``neumann`` bottom is the
+        ground: no air and no tracer cross it, whatever ``w`` is in the lowest
+        cell. Every other bottom, the top, and both without ``vertical_bc`` are
+        open: their flux is first-order upwind of the ghost ring.
 
     Returns
     -------
@@ -118,6 +124,10 @@ def advection_tendency(
     # w_{k+1/2} = ½ (w_k + w_{k+1}) on the top face of each cell; the last one is
     # outside the domain and not read
     w_face = jnp.pad(0.5 * (w[:-1] + w[1:]), ((0, 1), (0, 0), (0, 0)))
+    if vertical_bc is not None and vertical_bc.bottom_kind == "neumann":
+        # w is at the cell centres, so the mean with its ghost is not zero at the
+        # ground: w_{1/2} = 0
+        w_face = w_face.at[0].set(0.0)
     vertical = advect_vertical(
         concentration, w_face, plume_grid.grid, scheme=Upwind(1), wall="open"
     )

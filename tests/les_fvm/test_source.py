@@ -45,6 +45,36 @@ def test_constant_source_integrates_to_emission_rate():
     np.testing.assert_allclose(total, q, rtol=1e-5)
 
 
+def _density(grid, location, **kwargs):
+    source = make_gaussian_source(grid, 1.0, location, **kwargs)
+    tendency = source(0.0, jnp.zeros(grid.shape))[1:-1, 1:-1, 1:-1]
+    return np.asarray(tendency) * grid.dx * grid.dy * grid.dz
+
+
+def test_default_source_keeps_a_ground_release_on_the_ground():
+    # cells of 100 x 100 x 10 m: a radius of 2 max(dx, dy, dz) spread a ground
+    # release over the whole depth
+    grid = make_grid((0.0, 800.0, 8), (0.0, 800.0, 8), (0.0, 200.0, 20))
+    share = _density(grid, (350.0, 350.0, 5.0))
+    assert share[0].sum() > 0.85
+    assert share[:2, 2:5, 2:5].sum() > 0.99
+    # a wider one is the caller's choice
+    assert _density(grid, (350.0, 350.0, 5.0), source_radius=200.0)[0].sum() < 0.1
+
+
+@pytest.mark.parametrize("offset", [0.0, 0.3, 0.5])
+def test_default_source_has_its_mean_at_the_release(offset):
+    # flat cells of 1000 x 1000 x 10 m, and a release between the centres
+    grid = make_grid((0.0, 8000.0, 8), (0.0, 8000.0, 8), (0.0, 80.0, 8))
+    release = (3500.0 + 1000.0 * offset, 3500.0, 35.0 + 10.0 * offset)
+    share = _density(grid, release)
+    np.testing.assert_allclose(share.sum(), 1.0, rtol=1e-5)
+    mean_x = (share.sum((0, 1)) * np.asarray(grid.x)).sum()
+    mean_z = (share.sum((1, 2)) * np.asarray(grid.z)).sum()
+    assert abs(mean_x - release[0]) < 0.05 * grid.dx
+    assert abs(mean_z - release[2]) < 0.05 * grid.dz
+
+
 def test_time_varying_emission_reflects_rate_function():
     g = _build_grid()
     # q(t) = 0.01 * t → linearly ramping emission.
