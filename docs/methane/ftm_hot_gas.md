@@ -89,7 +89,7 @@ How high each of the three climbs, in a wind of 3 m/s.
 
 On a windy or cloudy day, with letter D, cold methane climbs 5 m. So for a leak you can forget the rise, unless it's really large. The engine's exhaust gets to 62 m, and the flare's gas to 573 m.
 
-Press the night. Now the flare stops at 140 m. Cold night air is layered, and the plume soon finds air above it that's as light as itself.
+Press the night. Now the flare stops at 140 m. Cold night air is layered, and the plume soon finds air above it that's as light as itself. The cold leak is the odd one out. It gets to 14 m, higher than by day, because the rule for the night has no eddies that end the climb early.
 
 (ftm-hot-gas-step-2)=
 ### Step 2: One slice

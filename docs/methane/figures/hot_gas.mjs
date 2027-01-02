@@ -180,7 +180,7 @@ function pointing(p, points, act) {
 
 // ---- tutorial 3.3: how high hot gas rises
 const D = DATA, burns = ["100", "1000", "10000"], burntWords = (b) => `${short(+b)} kg/h`;
-const riseNeutral = (F, x, u) => { const end = F >= 55 ? 119 * F ** 0.4 : 49 * F ** 0.625; return (1.6 * F ** (1 / 3) * Math.min(x, end) ** (2 / 3)) / u; }, riseStable = (F, x, u, s) => Math.min(riseNeutral(F, x, u), D.rule * (F / (u * s)) ** (1 / 3));
+const climb = (F, x, u) => (1.6 * F ** (1 / 3) * x ** (2 / 3)) / u, riseNeutral = (F, x, u) => climb(F, Math.min(x, F >= 55 ? 119 * F ** 0.4 : 49 * F ** 0.625), u), riseStable = (F, x, u, s) => Math.min(climb(F, x, u), D.rule * (F / (u * s)) ** (1 / 3));
 
 // ---- the push of three gases
 function push(box, alt) {
