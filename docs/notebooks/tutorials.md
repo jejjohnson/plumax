@@ -641,7 +641,7 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Derivations.** plumax: [dispersion on a grid](../theory/les_fvm/00_eulerian_dispersion_derivation.md) and [the grid tier](../design/03_tier3_eulerian.md).
 
-**Where it breaks.** With boxes 100 m wide and plumax's own choice for the source, the plume is already 200 m wide when it is 500 m from the leak, and the formula says 54 m. That's mostly the ball in which the source starts, which is two boxes wide, and not the boxes. Put the leak into one box and the width is 57 m. The gas at the ground 200 m away is still at 64% of what it should be, and with the ball it was at 2%. So use the grid far away, and something finer near the source.
+**Where it breaks.** With boxes 100 m wide and plumax's own choice for the source, the plume is already 200 m wide when it is 500 m from the leak, and the formula says 54 m. That's mostly the ball in which the source starts, which reaches two boxes to each side, and not the boxes themselves. Put the leak into one box and the width is 57 m. The gas at the ground 200 m away is still at 64% of what it should be, and with the ball it was at 2%. So use the grid far away, and something finer near the source.
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
