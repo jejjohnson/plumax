@@ -111,7 +111,7 @@ A softmax at the end of the network makes sure of the last line. You know $P$ fr
 
 That safety has a price. If you work with ocean models you know it from their advection schemes: a linear scheme that never goes below zero is at most of first order, so it smears (a form of Godunov's theorem). A network can't get around a theorem.
 
-There's also a fifth one without a network: the teacher's own scheme on the boxes of 200 m. Its only free number is a $K$ for the swirls that it can't see, and we picked it on 12 other winds (@@k@@ m² s⁻¹). If the networks can't beat that one, we've wasted our time.
+There's also a fifth one without a network: the teacher's own scheme on the boxes of 200 m. Its only free number is a $K$ for the swirls that it can't see, and we picked it on 12 other winds (5 m² s⁻¹). If the networks can't beat that one, we've wasted our time.
 
 (ftm-learned-transport-test)=
 ## The test
@@ -206,11 +206,11 @@ The training winds had swirls about as strong as those of a warm afternoon. Now 
 
 | Off by, and in how many of 24 winds by more than 100 % | Gas | Slopes |
 |---|---|---|
-| same scheme on boxes | 34 %, none | 35 %, 2 |
+| same scheme on boxes | 34 %, 0 | 35 %, 2 |
 | copy of the gas | 55 %, 6 | 62 %, 6 |
 | copy of gas and slopes | 63 %, 7 | 49 %, 4 |
 | copy by walls | 28 %, 5 | 65 %, 8 |
-| copy by shares | 40 %, 1 | 52 %, none |
+| copy by shares | 40 %, 1 | 52 %, 0 |
 
 Look at the gas first. The copy by walls is the best one in 11 of these 24 winds, and the worst one in 6. In one of them its gas is off by a factor of 400. Some of its boxes give away more gas than they have. Then they have less than none, and the next minute makes it worse. It never loses a gram, and it's still useless. By shares this can't happen, and its worst wind is 109 % off.
 
@@ -238,21 +238,21 @@ Now the job that all this is for. Nine sites leak, each with its own rate, and t
 What each site lets go, and what we find with each model.
 ::::
 
-We tell each fit how wrong its model usually is, so that it doesn't trust the sensors more than it should. When we left this out, the copies got worse by half or more.
+We tell each fit how wrong its model usually is (on those 12 other winds), so that it doesn't trust the sensors more than it should. When we left this out, the copies got worse by half or more.
 
 | Model in the fit | A single site is off by | Sites below zero, of 216 | All nine together off by |
 |---|---|---|---|
 | fine grid | 110 kg/h | 1 | 2 % |
-| same scheme on boxes | 500 kg/h | 3 | 11 % |
-| copy of the gas | 720 kg/h | 29 | 13 % |
-| copy of gas and slopes | 500 kg/h | 16 | 14 % |
-| copy by walls | 360 kg/h | 8 | 10 % |
-| copy by shares | 460 kg/h | 5 | 9 % |
+| same scheme on boxes | 490 kg/h | 3 | 11 % |
+| copy of the gas | 640 kg/h | 18 | 13 % |
+| copy of gas and slopes | 470 kg/h | 14 | 14 % |
+| copy by walls | 350 kg/h | 4 | 9 % |
+| copy by shares | 460 kg/h | 3 | 8 % |
 | no sensors at all, 1,500 for each | 755 kg/h | 0 | 26 % |
 
 (Medians over all winds.)
 
-Here the order changes once more. The copy of the gas had the best gas, and it finds the sites *worst*. For a single site it's hardly better than the last row, which doesn't look at any sensor. With slopes in the training the usual site is as good as with the old scheme, but there are more bad misses, and more sites below zero. That's probably because nine leaks at once is more gas than either of them has ever seen. The copy by walls doesn't care about the number of leaks, and it's the only one that's clearly better than the old scheme.
+Here the order changes once more. The copy of the gas had the best gas, and it finds the sites *worst*. For a single site it isn't much better than the last row, which doesn't look at any sensor. With slopes in the training the usual site is as good as with the old scheme, but there are more bad misses, and more sites below zero. That's probably because nine leaks at once is more gas than either of them has ever seen. The copy by walls doesn't care about the number of leaks, and it's the only one that's clearly better than the old scheme.
 
 And look at the first row. With the same twelve sensors and the same noise, the fine grid is three times better than the best copy. The model is the weak part here, not the sensors. For all nine together even the worst one is off by only 14 %, partly because what one site gets too much its neighbour gets too little. But most copies find a bit too little in total.
 
