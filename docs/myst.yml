@@ -82,6 +82,16 @@ project:
                   title: "2.3 Which wind?"
             - title: "3 · The Gaussian plume"
               children:
+                - file: methane/ftm_plume_formula.md
+                  title: "3.1 The plume formula"
+                - file: methane/ftm_ground_and_lid.md
+                  title: "3.2 Ground, lid and curves"
+                - file: methane/ftm_hot_gas.md
+                  title: "3.3 Plume rise"
+                - file: methane/ftm_wavy_axis.md
+                  title: "3.4 A meandering centreline"
+                - file: methane/ftm_many_sources.md
+                  title: "3.5 Lines and areas"
                 - file: notebooks/gauss_plume/01_gaussian_plume_forward.ipynb
                   title: "3.1 The plume forwards"
             - title: "4 · The Gaussian puff"
