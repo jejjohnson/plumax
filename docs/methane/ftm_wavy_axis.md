@@ -181,14 +181,14 @@ Now the test that matters. Take a real plume from the other half and cover the p
 Four plumes that the prior hasn't seen. Cover a gap, or the far end.
 ::::
 
-The prior draws a smooth bridge, with a bar that's widest in the middle of the gap. We also try a rival that learns nothing: a ruler. It joins the two edges of the gap, and at the far end it just keeps the last middle that it saw. Over all plumes of the test halves:
+The prior draws a smooth bridge, with a bar that's widest in the middle of the gap. We also try a rival that learns nothing: a ruler. It joins the two edges of the gap. At the far end it goes on from the last middle that it saw, in the direction of the seen part. Over all plumes of the test halves:
 
 | Off by, in the middle plume | A gap | The far end |
 |---|---|---|
 | a straight line | 109 and 88 m | 190 and 155 m |
 | the Matérn prior | 84 and 81 m | 185 and 153 m |
 | the random walk | 72 and 75 m | 177 and 136 m |
-| the ruler | 72 and 75 m | 165 and 133 m |
+| the ruler | 72 and 75 m | 187 and 149 m |
 
 (The two numbers are the two halves. The straight line goes through everything that's seen. Each plume is turned by the part that's seen, so the covered part doesn't help.)
 
@@ -211,7 +211,7 @@ Three things to take from it.
 
 **For the middle, take the ruler.** We'd have bet on the Matérn prior, and it loses in both halves. The random walk learned to *be* the ruler: on real plumes it found no noise in the steps, and then its best guess for a gap is the line between the edges. The simulated plumes say the same, with 145 m for the ruler and 170 m for the prior. A straight line through the whole plume is the worst, since it ignores what it sees right next to the gap.
 
-**At the far end nothing helps much.** That's the difference between filling a gap and forecasting. From the first kilometre of a ribbon you can't know where the next eddy is. A forecast that says "the same as now" is hard to beat, as you know from tomorrow's weather or next week's sea level.
+**At the far end nothing helps much.** That's the difference between filling a gap and forecasting. From the first kilometre of a ribbon you can't know where the next eddy is. The random walk is 7 to 12 % better than a straight line, and the rest are about equal. It's like the sea level of next month: after the eddies that you see have moved on, a good model has little to add.
 
 **What the prior adds is the bar.** A ruler doesn't tell you how wrong it may be. The Matérn prior's 80 % bar holds 85 to 87 % of the real middles in a gap and 82 to 83 % at the far end, where the straight line's holds only 68 to 71 %. In a fit you need that bar. It says how far the middle may go before you should doubt the plume.
 
