@@ -181,3 +181,12 @@ def test_a_tutorial_and_its_module_hold_the_same_figures(name: str) -> None:
     assert {f["figure"] for f in figures} == {
         one.split(":")[0].strip() for one in listed[1].split(",")
     }
+
+
+def test_every_reference_is_closed() -> None:
+    """One missing brace in ``references.bib`` breaks the citations of every page."""
+    entries = re.split(
+        r"^(?=@)", (METHANE.parent / "references.bib").read_text(), flags=re.M
+    )
+    still_open = [e.split(",")[0] for e in entries[1:] if e.count("{") != e.count("}")]
+    assert not still_open
