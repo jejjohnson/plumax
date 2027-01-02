@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 2 and 7 to 26 are written. The numbers of chapters 7 to 21 and 24 come from the lines of methane in HITRAN, those of 22 and 23 from real pictures of oil fields, and those of 25 from real releases with a meter on them. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites. Chapter 2 has a year of measured weather from Oklahoma, Texas and New Mexico.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 2, 3 and 7 to 26 are written. The numbers of chapters 7 to 21 and 24 come from the lines of methane in HITRAN, those of 22 and 23 from real pictures of oil fields, and those of 25 from real releases with a meter on them. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites. Chapter 2 has a year of measured weather from Oklahoma, Texas and New Mexico, and chapter 3 has 68 gas releases over a field in Nebraska and satellite pictures of landfills.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -79,11 +79,11 @@ L3  ✓ noun         structure  │   ├── ★ 2.1 Wind profile, friction v
 L3  ✓ noun         primitive  │   ├──   2.2 Stability classes and the mixing height  [open plain]
 L3  ✓ noun         structure  │   └── ★ 2.3 Which wind? ERA5, WRF, and how wrong they are  [compressor station]
 L2    noun                    ├── 3 The Gaussian plume
-L3  ◐ noun         primitive  │   ├── ★ 3.1 From advection–diffusion to the plume formula  [compressor station]
-L3  ◐ noun         primitive  │   ├── ★ 3.2 Ground, lid and dispersion curves  [compressor station]
-L3  ○ adjective    structure  │   ├──   3.3 Plume rise: hot gas, stacks and effective height  [flare]
-L3  ○ adjective    model      │   ├──   3.4 A meandering centreline  [pipeline blowout]
-L3  ○ noun                    │   └──   3.5 Several sources, lines and areas  ⚒  [landfill]
+L3  ✓ noun         primitive  │   ├── ★ 3.1 From advection–diffusion to the plume formula  [compressor station]
+L3  ✓ noun         primitive  │   ├── ★ 3.2 Ground, lid and dispersion curves  [compressor station]
+L3  ✓ adjective    structure  │   ├──   3.3 Plume rise: hot gas, stacks and effective height  [flare]
+L3  ✓ adjective    model      │   ├──   3.4 A meandering centreline  [pipeline blowout]
+L3  ✓ noun                    │   └──   3.5 Several sources, lines and areas  ⚒  [landfill]
 L2    noun                    ├── 4 The Gaussian puff
 L3  ◐ noun         primitive  │   ├── ★ 4.1 One puff, then many: when puffs become a plume  [compressor station]
 L3  ◐ adjective    structure  │   ├── ★ 4.2 Wind and leak that change with time  [gas well]
@@ -522,15 +522,15 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Derivations.** plumax: [the Gaussian plume](../theory/gauss_plume/00_gaussian_plume_derivation.md), [the plume tier](../design/01_tier1_gaussian.md) and [source shapes](../design/source_geometry.md).
 
-**Where it breaks.** The formula doesn't know that mixing stops somewhere. On an ordinary afternoon with the lid at 500 m, it has put 28% of the gas above the lid by the time the plume is 10 km away. The real gas is still below, so the ground sees more than the formula says.
+**Where it breaks.** The formula doesn't know that mixing stops somewhere. On an ordinary afternoon (letter C) with the lid at 500 m, it has put 28% of the gas above the lid by the time the plume is 10 km away. The real gas is still below, so the ground sees more than the formula says.
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 3.1 ★ | From advection–diffusion to the plume formula | noun | `plume_concentration` (primitive) | compressor station | carrying against mixing, the steady plume, conserved flux | rework, [plume forwards](gauss_plume/01_gaussian_plume_forward.ipynb) |
-| 3.2 ★ | Ground, lid and dispersion curves | noun | `simulate_plume` (primitive) | compressor station | mirror sources, widths that grow, the mixing height | rework, [plume forwards](gauss_plume/01_gaussian_plume_forward.ipynb) |
-| 3.3 | Plume rise: hot gas, stacks and effective height | adjective | `BriggsPlumeRise` (structure) | flare | momentum, buoyancy, final rise | new |
-| 3.4 | A meandering centreline | adjective | `CentrelinePrior` (model) | pipeline blowout | a wavy axis, a prior on curves, widths on a snapshot | new |
-| 3.5 | Several sources, lines and areas | noun | — | landfill | sums of plumes, lines, areas, moving sources | new ⚒ |
+| 3.1 ★ | From advection–diffusion to the plume formula | noun | `plume_concentration` (primitive) | compressor station | carrying against mixing, the steady plume, conserved flux | [written](#ftm-plume-formula) |
+| 3.2 ★ | Ground, lid and dispersion curves | noun | `simulate_plume` (primitive) | compressor station | mirror sources, widths that grow, the mixing height | [written](#ftm-ground-and-lid) |
+| 3.3 | Plume rise: hot gas, stacks and effective height | adjective | `BriggsPlumeRise` (structure) | flare | momentum, buoyancy, final rise | [written](#ftm-hot-gas) |
+| 3.4 | A meandering centreline | adjective | `CentrelinePrior` (model) | pipeline blowout | a wavy axis, a prior on curves, widths on a snapshot | [written](#ftm-wavy-axis) |
+| 3.5 | Several sources, lines and areas | noun | — | landfill | sums of plumes, lines, areas, moving sources | [written](#ftm-many-sources) |
 
 (ftm-ch4)=
 ### 4 · The Gaussian puff
@@ -2068,7 +2068,7 @@ These subjects touch methane and are taught elsewhere, on purpose.
 
 | For | What is missing | Issue |
 | --- | --- | --- |
-| 3.5 | sources that are lines, areas or on the move | [design page](../design/source_geometry.md) |
+| 3.5 | sources that are lines, areas or on the move; the notebook brings its own | [design page](../design/source_geometry.md) |
 | 6.3, 6.4 | a small model that resolves the large eddies | none yet |
 | 6.5 | an emulator of the grid model, with a check on its slopes | [plumax#95](https://github.com/jejjohnson/plumax/issues/95) |
 | 9.4 | scattering by air and by dust in `radtrax`; the notebook brings its own | [radtrax#187](https://github.com/jejjohnson/radtrax/issues/187), [radtrax#197](https://github.com/jejjohnson/radtrax/issues/197) |
