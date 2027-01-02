@@ -15,7 +15,8 @@ Two parameterisations are provided:
   needed) and a reasonable first approximation inside a well-mixed boundary
   layer.
 - :func:`hanna_profiles` — Monin–Obukhov-similarity profiles after Hanna
-  (1982), giving height-dependent ``σ(z)`` and ``τ_L(z)`` from surface-layer
+  (1982), with the vertical timescale of the surface layer near the ground by
+  day, giving height-dependent ``σ(z)`` and ``τ_L(z)`` from surface-layer
   scales ``(u_*, L, w_*, h)``. This is the operational parameterisation; height
   dependence makes the turbulence inhomogeneous, which the integrator handles
   with the well-mixed drift correction.

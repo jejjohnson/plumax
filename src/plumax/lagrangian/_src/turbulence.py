@@ -15,7 +15,8 @@ Two parameterisations are provided:
   needed) and a reasonable first approximation inside a well-mixed boundary
   layer.
 - :func:`hanna_profiles` — Monin–Obukhov-similarity profiles after Hanna
-  (1982), giving height-dependent ``σ(z)`` and ``τ_L(z)`` from surface-layer
+  (1982), with the vertical timescale of the surface layer near the ground by
+  day, giving height-dependent ``σ(z)`` and ``τ_L(z)`` from surface-layer
   scales ``(u_*, L, w_*, h)``. This is the operational parameterisation; height
   dependence makes the turbulence inhomogeneous, which the integrator handles
   with the well-mixed drift correction.
@@ -23,6 +24,10 @@ Two parameterisations are provided:
 References:
     Hanna, S. R. (1982). Applications in air pollution modeling. In
     *Atmospheric Turbulence and Air Pollution Modelling* (pp. 275–310).
+
+    Wilson, J. D. (2015). Dispersion from an area source in the unstable
+    surface layer: an approximate analytical solution. *Q. J. R. Meteorol.
+    Soc.* 141, 3285–3296.
 """
 
 from __future__ import annotations
@@ -31,9 +36,11 @@ import einx
 import equinox as eqx
 import jax
 import jax.numpy as jnp
+from geophysix.surface_layer import heat_gradient
 from jaxtyping import Array, Float
 from pipekit_array.arrays import check_positive
 
+from plumax._src.constants import KARMAN
 from plumax._src.errors import ParameterError
 
 
@@ -43,6 +50,11 @@ _SIGMA_FLOOR: float = 1e-12
 #: Default Coriolis parameter f [1/s] for the neutral Hanna profiles: the
 #: value FLEXPART's ``hanna.f90`` hard-codes (latitude ≈ 43°).
 DEFAULT_CORIOLIS_PARAMETER: float = 1e-4
+
+#: Default turbulent Schmidt number S of a gas in the surface layer: K for
+#: momentum over K for the gas, both at neutral. Wilson (2015) fits it to the
+#: releases of Project Prairie Grass.
+DEFAULT_SCHMIDT_NUMBER: float = 0.64
 
 #: One parameter of a closure: a number, or an array that a gradient reaches.
 Parameter = float | Float[Array, ""]
@@ -110,6 +122,7 @@ def hanna_profiles(
     obukhov_length: Parameter,
     w_star: Parameter = 0.0,
     coriolis_parameter: Parameter = DEFAULT_CORIOLIS_PARAMETER,
+    schmidt_number: Parameter = DEFAULT_SCHMIDT_NUMBER,
 ) -> tuple[jax.Array, jax.Array]:
     """Hanna (1982) Monin–Obukhov-similarity turbulence profiles.
 
@@ -121,7 +134,8 @@ def hanna_profiles(
       σ_u = 2.0 u_* exp(−3fz/u_*), σ_v = σ_w = 1.3 u_* exp(−2fz/u_*),
       τ_L = 0.5 z / σ_w / (1 + 15fz/u_*) on all three axes.
     - **Unstable / convective** (``h/|L| ≥ 1`` and ``L < 0``): convective
-      scaling with ``w_*``.
+      scaling with ``w_*``, and
+      τ_L,w = min(0.15 h/σ_w, K/σ_w²) with K = κ u_* z / (S φ_h(z/L)).
     - **Stable** (``h/|L| ≥ 1`` and ``L > 0``): eqs. 29–33,
       σ_u = 2.0 u_* (1 − z/h), σ_v = σ_w = 1.3 u_* (1 − z/h),
       τ_L,u = 0.15 (h/σ_u)(z/h)^0.5, τ_L,v = 0.07 (h/σ_v)(z/h)^0.5,
@@ -130,6 +144,12 @@ def hanna_profiles(
     The stable τ_L,w exponent is 0.8, as in Hanna (1982) and ``hanna.f90``;
     Stohl et al. (2005) print 0.5 in eq. 33. ``L = 0`` is the neutral sentinel
     (``1/L = 0``) that :func:`plumax.met.hanna_turbulence_from` passes.
+
+    By day 0.15 h/σ_w is the memory of the eddies that fill the mixed layer.
+    Near the ground the eddies are as small as the height, and the memory is the
+    one with which the particles spread gas like the surface layer does,
+    σ_w² τ_L,w = K. Hanna's own fit there, τ_L,w = 0.1 z / (σ_w (0.55 + 0.38 z/L)),
+    is shorter still and mixes too little with the σ_w used here.
 
     Args:
         z: Height(s) above ground [m]; any shape.
@@ -142,6 +162,8 @@ def hanna_profiles(
             neutral profiles; only ``|f|`` enters. The default ``1e-4`` s⁻¹
             (latitude ≈ 43°) is the value FLEXPART's ``hanna.f90`` hard-codes;
             pass ``2 · 7.292e-5 · sin(latitude)`` for a specific site.
+        schmidt_number: Turbulent Schmidt number S of the gas [-], used by the
+            unstable τ_L,w near the ground.
 
     Returns:
         ``(sigma, tau)`` arrays, each of shape ``z.shape + (3,)``: velocity
@@ -153,6 +175,9 @@ def hanna_profiles(
         Stohl, A. et al. (2005). Technical note: The Lagrangian particle
         dispersion model FLEXPART version 6.2. *Atmos. Chem. Phys.* 5,
         2461–2474, eqs. 20–33.
+        Wilson, J. D. (2015). Dispersion from an area source in the unstable
+        surface layer: an approximate analytical solution. *Q. J. R. Meteorol.
+        Soc.* 141, 3285–3296.
     """
     height = jnp.asarray(z, dtype=float)
     # ζ = z / h, held inside [0, 1]
@@ -177,8 +202,18 @@ def hanna_profiles(
     sig_w_conv = jnp.sqrt(jnp.maximum(sig_w2_conv, 0.0))
     # σ_u,conv = √σ_u²
     sig_uv_conv = jnp.sqrt(jnp.maximum(sig_u2_conv, 0.0)) * jnp.ones_like(height)
-    # τ_L,w = 0.15 h / σ_w
-    timescale_w_conv = 0.15 * pbl_height / jnp.maximum(sig_w_conv, _SIGMA_FLOOR)
+    # K = κ u_* z / (S φ_h(z/L)), the mixing of the surface layer
+    mixing = (
+        KARMAN
+        * u_star
+        * height
+        / (schmidt_number * heat_gradient(-height / jnp.maximum(-obukhov_length, 1e-6)))
+    )
+    # τ_L,w = min(0.15 h / σ_w, K / σ_w²)
+    timescale_w_conv = jnp.minimum(
+        0.15 * pbl_height / jnp.maximum(sig_w_conv, _SIGMA_FLOOR),
+        mixing / jnp.maximum(sig_w2_conv, _SIGMA_FLOOR),
+    )
     # τ_L,uv = 0.15 h / σ_uv
     timescale_uv_conv = 0.15 * pbl_height / jnp.maximum(sig_uv_conv, _SIGMA_FLOOR)
 
@@ -293,6 +328,8 @@ class HannaTurbulence(eqx.Module):
             not valid anyway.
         coriolis_parameter: Coriolis parameter ``f`` [1/s] for the neutral
             profiles; defaults to FLEXPART's ``1e-4`` (see :func:`hanna_profiles`).
+        schmidt_number: Turbulent Schmidt number of the gas [-], for the unstable
+            vertical timescale near the ground (see :func:`hanna_profiles`).
     """
 
     u_star: Parameter
@@ -301,8 +338,10 @@ class HannaTurbulence(eqx.Module):
     w_star: Parameter = 0.0
     z_floor: Parameter = 0.1
     coriolis_parameter: Parameter = DEFAULT_CORIOLIS_PARAMETER
+    schmidt_number: Parameter = DEFAULT_SCHMIDT_NUMBER
 
     def __check_init__(self) -> None:
+        check_positive(self.schmidt_number, "schmidt_number", error=ParameterError)
         check_positive(self.z_floor, "z_floor", error=ParameterError)
 
     def at(self, z: jax.Array) -> tuple[jax.Array, jax.Array]:
@@ -321,6 +360,7 @@ class HannaTurbulence(eqx.Module):
             obukhov_length=self.obukhov_length,
             w_star=self.w_star,
             coriolis_parameter=self.coriolis_parameter,
+            schmidt_number=self.schmidt_number,
         )
 
 

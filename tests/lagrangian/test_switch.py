@@ -29,7 +29,17 @@ from plumax.les_fvm import make_grid, wind_field_from_callable
 # --- the values of plumax 96449d2, before the switch --------------------------
 
 TURBULENCE = HomogeneousTurbulence(1.0, 1.0, 0.6, 30.0, 30.0, 20.0)
-HANNA = HannaTurbulence(u_star=0.4, pbl_height=800.0, obukhov_length=-50.0, w_star=1.2)
+
+
+class OneMemory(HannaTurbulence):
+    """Hanna by day as in plumax 96449d2, with τ_L,w = 0.15 h/σ_w at every height."""
+
+    def at(self, z):
+        sigma, tau = super().at(z)
+        return sigma, tau.at[..., 2].set(0.15 * self.pbl_height / sigma[..., 2])
+
+
+HANNA = OneMemory(u_star=0.4, pbl_height=800.0, obukhov_length=-50.0, w_star=1.2)
 STABLE = HannaTurbulence(0.3, 500.0, 100.0)
 STEADY = uniform(jnp.array([4.0, 1.0, 0.0]))
 GUST = uniform_in_space(
