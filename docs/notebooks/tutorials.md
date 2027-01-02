@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 2, 3, 7 to 27 and 31 are written. The numbers of chapters 7 to 21 and 24 come from the lines of methane in HITRAN, those of 22 and 23 from real pictures of oil fields, and those of 25 from real releases with a meter on them. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites. Chapter 2 has a year of measured weather from Oklahoma, Texas and New Mexico, and chapter 3 has 68 gas releases over a field in Nebraska and satellite pictures of landfills. Chapter 27 has a gas site that sensors watched every minute for 71 days, and satellite looks at landfills. Chapter 31 has the yearly records of the whole planet.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 2 to 27 and 31 are written. The numbers of chapters 7 to 21 and 24 come from the lines of methane in HITRAN, those of 22 and 23 from real pictures of oil fields, and those of 25 from real releases with a meter on them. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites. Chapter 2 has a year of measured weather from Oklahoma, Texas and New Mexico, and chapter 3 has 68 gas releases over a field in Nebraska and satellite pictures of landfills. Chapter 27 has a gas site that sensors watched every minute for 71 days, and satellite looks at landfills. Chapter 31 has the yearly records of the whole planet.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -93,11 +93,11 @@ L3  ✓ noun         primitive  │   ├── ★ 5.1 Random walk or Langevin:
 L3  ✓ adjective    structure  │   ├──   5.2 Turbulence that changes with height (Hanna)  [open plain]
 L3  ✓ adverb       primitive  │   └──   5.3 How many particles? Noise, kernels and cost  [compressor station]
 L2    noun                    └── 6 Finite volumes and large eddies
-L3  ◐ noun         primitive      ├── ★ 6.1 The plume on a grid: advection, diffusion, walls  [compressor station]
-L3  ○ noun         primitive      ├──   6.2 Closures: K-theory, Monin–Obukhov, Smagorinsky  [open plain]
-L3  ○ noun                        ├── ★ 6.3 Large-eddy simulation: what it resolves  ⚒  [pipeline blowout]
-L3  ○ verb                        ├──   6.4 One leak through all five transport models  ⚒  [compressor station]
-L3  ○ adverb                      └──   6.5 Learn the transport: an emulator and its adjoint  ⚒  [compressor station]
+L3  ✓ noun         primitive      ├── ★ 6.1 The plume on a grid: advection, diffusion, walls  [compressor station]
+L3  ✓ noun         primitive      ├──   6.2 Closures: K-theory, Monin–Obukhov, Smagorinsky  [open plain]
+L3  ✓ noun                        ├── ★ 6.3 Large-eddy simulation: what it resolves  ⚒  [pipeline blowout]
+L3  ✓ verb                        ├──   6.4 One leak through all five transport models  ⚒  [compressor station]
+L3  ✓ adverb                      └──   6.5 Learn the transport: an emulator and its adjoint  ⚒  [compressor station]
 
                               III · The light through the gas (14)
 L2    noun                    ├── 7 Spectroscopy
@@ -637,19 +637,19 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 - Mixing from shear: $K = (c_s \Delta)^2 \vert \bar{\mathbf{S}} \vert$
 - The longest step: $\Delta t \lesssim \Delta / U$
 
-**Under the hood.** `simulate_eulerian_dispersion` in `plumax.les_fvm` runs on gridax's boxes, with `pg_eddy_diffusivity`, `mo_eddy_diffusivity` or `smagorinsky_k_h`. The name of that module promises more than it holds: it carries gas in a wind that you give it, and it doesn't simulate eddies. Notebook 6.3 needs a small flow model that does.
+**Under the hood.** `simulate_eulerian_dispersion` in `plumax.les_fvm` runs on gridax's boxes, with `pg_eddy_diffusivity`, `mo_eddy_diffusivity` or `smagorinsky_k_h`. The name of that module promises more than it holds: it carries gas in a wind that you give it, and it doesn't simulate eddies. Notebook 6.3 brings a small flow model that does.
 
 **Derivations.** plumax: [dispersion on a grid](../theory/les_fvm/00_eulerian_dispersion_derivation.md) and [the grid tier](../design/03_tier3_eulerian.md).
 
-**Where it breaks.** With boxes 100 m wide, the plume is already 200 m wide when it is 150 m from the valve. The formula of chapter 3 says 16 m, and the tallest column on the grid is 6% of what it should be. Use the grid far away, and something finer near the source.
+**Where it breaks.** With boxes 100 m wide and plumax's own choice for the source, the plume is already 200 m wide when it is 500 m from the leak, and the formula says 54 m. That's mostly the ball in which the source starts, which is two boxes wide, and not the boxes. Put the leak into one box and the width is 57 m. The gas at the ground 200 m away is still at 64% of what it should be, and with the ball it was at 2%. So use the grid far away, and something finer near the source.
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 6.1 ★ | The plume on a grid: advection, diffusion, walls | noun | `simulate_eulerian_dispersion` (primitive) | compressor station | boxes, fluxes, a source smaller than a box, step size | rework, [grid model](les_fvm/01_eulerian_dispersion_l2.ipynb), [puff against grid](les_fvm/03_puff_vs_eulerian.ipynb) |
-| 6.2 | Closures: K-theory, Monin–Obukhov, Smagorinsky | noun | `smagorinsky_k_h` (primitive) | open plain | eddy diffusivity from stability, height or shear | new |
-| 6.3 ★ | Large-eddy simulation: what it resolves | noun | — | pipeline blowout | resolved and unresolved eddies, snapshots, averages | new ⚒ |
-| 6.4 | One leak through all five transport models | verb | — | compressor station | plume, puff, particles, grid, large eddies, side by side | new ⚒ |
-| 6.5 | Learn the transport: an emulator and its adjoint | adverb | — | compressor station | training on runs, gradients that must match too | new ⚒ |
+| 6.1 ★ | The plume on a grid: advection, diffusion, walls | noun | `simulate_eulerian_dispersion` (primitive) | compressor station | boxes, fluxes, a source smaller than a box, step size | [written](#ftm-boxes) |
+| 6.2 | Closures: K-theory, Monin–Obukhov, Smagorinsky | noun | `smagorinsky_k_h` (primitive) | open plain | eddy diffusivity from stability, height or shear | [written](#ftm-closures) |
+| 6.3 ★ | Large-eddy simulation: what it resolves | noun | — | pipeline blowout | resolved and unresolved eddies, snapshots, averages | [written](#ftm-large-eddies) ⚒ |
+| 6.4 | One leak through all five transport models | verb | — | compressor station | plume, puff, particles, grid, large eddies, side by side | [written](#ftm-five-models) ⚒ |
+| 6.5 | Learn the transport: an emulator and its adjoint | adverb | — | compressor station | training on runs, gradients that must match too | [written](#ftm-learned-transport) ⚒ |
 
 (ftm-part-3)=
 ## Part III · The light through the gas
@@ -2069,8 +2069,8 @@ These subjects touch methane and are taught elsewhere, on purpose.
 | For | What is missing | Issue |
 | --- | --- | --- |
 | 3.5 | sources that are lines, areas or on the move; the notebook brings its own | [design page](../design/source_geometry.md) |
-| 6.3, 6.4 | a small model that resolves the large eddies | none yet |
-| 6.5 | an emulator of the grid model, with a check on its slopes | [plumax#95](https://github.com/jejjohnson/plumax/issues/95) |
+| 6.3, 6.4 | a small model that resolves the large eddies; the notebook brings its own | none yet |
+| 6.5 | an emulator of the grid model, with a check on its slopes; the notebook brings its own | [plumax#95](https://github.com/jejjohnson/plumax/issues/95) |
 | 9.4 | scattering by air and by dust in `radtrax`; the notebook brings its own | [radtrax#187](https://github.com/jejjohnson/radtrax/issues/187), [radtrax#197](https://github.com/jejjohnson/radtrax/issues/197) |
 | 9.5 | an emulator of the light model in `radtrax`; the notebook brings its own | [radtrax#259](https://github.com/jejjohnson/radtrax/issues/259) |
 | 13.3, 13.4, 13.5 | grouped, two-pass and sparse filters | [radtrax#351](https://github.com/jejjohnson/radtrax/issues/351), [radtrax#352](https://github.com/jejjohnson/radtrax/issues/352), [radtrax#354](https://github.com/jejjohnson/radtrax/issues/354) |
