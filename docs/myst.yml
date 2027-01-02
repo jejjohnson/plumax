@@ -70,6 +70,14 @@ project:
       children:
         - file: notebooks/tutorials.md
           title: "Contents: the whole plan"
+        - title: I · The whole chain
+          children:
+            - title: "1 · One leak, once through"
+              children:
+                - file: methane/ftm_one_pass.md
+                  title: "1.1 From a valve to kg/h"
+                - file: methane/ftm_units_and_sizes.md
+                  title: "1.2 Units and sizes"
         - title: II · The gas in the wind
           children:
             - title: "2 · The weather near the ground"
@@ -118,6 +126,16 @@ project:
                   title: "5.3 How many particles?"
             - title: "6 · Finite volumes and large eddies"
               children:
+                - file: methane/ftm_boxes.md
+                  title: "6.1 The plume on a grid"
+                - file: methane/ftm_closures.md
+                  title: "6.2 What goes on inside a box"
+                - file: methane/ftm_large_eddies.md
+                  title: "6.3 Large-eddy simulation"
+                - file: methane/ftm_five_models.md
+                  title: "6.4 One leak, five models"
+                - file: methane/ftm_learned_transport.md
+                  title: "6.5 Learn the transport"
                 - file: notebooks/les_fvm/01_eulerian_dispersion_l2.ipynb
                   title: "6.1 The plume on a grid"
                 - file: notebooks/les_fvm/03_puff_vs_eulerian.ipynb
@@ -436,6 +454,30 @@ project:
                   title: "31.4 More leaks or less OH?"
                 - file: methane/ftm_what_a_cut_buys.md
                   title: "31.5 What a cut buys"
+            - title: "32 · Methane around the planet"
+              children:
+                - file: methane/ftm_globe.md
+                  title: "32.1 Carry a gas on a sphere"
+                - file: methane/ftm_up_and_over.md
+                  title: "32.2 Up and over"
+                - file: methane/ftm_burn.md
+                  title: "32.3 Burn it"
+                - file: methane/ftm_emission_maps.md
+                  title: "32.4 Emission maps"
+                - file: methane/ftm_what_it_sees.md
+                  title: "32.5 What the model should see"
+            - title: "34 · The planet's plumes"
+              children:
+                - file: methane/ftm_scan_the_world.md
+                  title: "34.1 Scan the world"
+                - file: methane/ftm_plume_or_artefact.md
+                  title: "34.2 Plume or artefact?"
+                - file: methane/ftm_stack_the_days.md
+                  title: "34.3 Stack the days"
+                - file: methane/ftm_tip_and_cue.md
+                  title: "34.4 Tip and cue"
+                - file: methane/ftm_global_statistics.md
+                  title: "34.5 Global statistics"
     - title: Design
       children:
         - file: design/roadmap.md

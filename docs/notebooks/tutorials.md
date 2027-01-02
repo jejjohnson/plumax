@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 2, 3, 7 to 27 and 31 are written. The numbers of chapters 7 to 21 and 24 come from the lines of methane in HITRAN, those of 22 and 23 from real pictures of oil fields, and those of 25 from real releases with a meter on them. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites. Chapter 2 has a year of measured weather from Oklahoma, Texas and New Mexico, and chapter 3 has 68 gas releases over a field in Nebraska and satellite pictures of landfills. Chapter 27 has a gas site that sensors watched every minute for 71 days, and satellite looks at landfills. Chapter 31 has the yearly records of the whole planet.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 1 to 27, 31, 32 and 34 are written. The numbers of chapters 7 to 21 and 24 come from the lines of methane in HITRAN, those of 22 and 23 from real pictures of oil fields, and those of 25 from real releases with a meter on them. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites. Chapter 1 puts a leak into one of those deserts, and has the answers of five teams whose leaks went through a meter. Chapter 2 has a year of measured weather from Oklahoma, Texas and New Mexico, and chapter 3 has 68 gas releases over a field in Nebraska and satellite pictures of landfills. Chapter 27 has a gas site that sensors watched every minute for 71 days, and satellite looks at landfills. Chapter 31 has the yearly records of the whole planet, and chapter 32 a year of real winds, public maps of the sources, and flasks, planes and a satellite to check them.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -70,8 +70,8 @@ L1    sentence                Follow the methane (176)   ★ core path (91)   �
 
                               I · The whole chain (2)
 L1    sentence                └── 1 One leak, once through
-L2  ○ sentence     primitive      ├── ★ 1.1 From a valve to kilograms an hour, in one pass  [compressor station]
-L2  ○ noun         primitive      └── ★ 1.2 ppb, ppm·m, kg/m², kg/h: the units and the sizes  [compressor station]
+L2  ✓ sentence     primitive      ├── ★ 1.1 From a valve to kilograms an hour, in one pass  [compressor station]
+L2  ✓ noun         primitive      └── ★ 1.2 ppb, ppm·m, kg/m², kg/h: the units and the sizes  [compressor station]
 
                               II · The gas in the wind (19)
 L2    noun                    ├── 2 The weather near the ground
@@ -93,11 +93,11 @@ L3  ✓ noun         primitive  │   ├── ★ 5.1 Random walk or Langevin:
 L3  ✓ adjective    structure  │   ├──   5.2 Turbulence that changes with height (Hanna)  [open plain]
 L3  ✓ adverb       primitive  │   └──   5.3 How many particles? Noise, kernels and cost  [compressor station]
 L2    noun                    └── 6 Finite volumes and large eddies
-L3  ◐ noun         primitive      ├── ★ 6.1 The plume on a grid: advection, diffusion, walls  [compressor station]
-L3  ○ noun         primitive      ├──   6.2 Closures: K-theory, Monin–Obukhov, Smagorinsky  [open plain]
-L3  ○ noun                        ├── ★ 6.3 Large-eddy simulation: what it resolves  ⚒  [pipeline blowout]
-L3  ○ verb                        ├──   6.4 One leak through all five transport models  ⚒  [compressor station]
-L3  ○ adverb                      └──   6.5 Learn the transport: an emulator and its adjoint  ⚒  [compressor station]
+L3  ✓ noun         primitive      ├── ★ 6.1 The plume on a grid: advection, diffusion, walls  [compressor station]
+L3  ✓ noun         primitive      ├──   6.2 Closures: K-theory, Monin–Obukhov, Smagorinsky  [open plain]
+L3  ✓ noun                        ├── ★ 6.3 Large-eddy simulation: what it resolves  ⚒  [pipeline blowout]
+L3  ✓ verb                        ├──   6.4 One leak through all five transport models  ⚒  [compressor station]
+L3  ✓ adverb                      └──   6.5 Learn the transport: an emulator and its adjoint  ⚒  [compressor station]
 
                               III · The light through the gas (14)
 L2    noun                    ├── 7 Spectroscopy
@@ -278,11 +278,11 @@ L3  ✓ noun                    │   ├── ★ 31.3 Isotopes: microbes, fos
 L3  ✓ adjective               │   ├── ★ 31.4 More leaks or less OH? Why the growth is ambiguous  [world]
 L3  ✓ verb                    │   └──   31.5 What a cut buys: forcing, GWP and the delay  [world]
 L2    noun                    ├── 32 Methane around the planet
-L3  ○ verb                    │   ├── ★ 32.1 Carry a gas on a sphere: poles, mass, real winds  ⚒  [world]
-L3  ○ noun                    │   ├──   32.2 Up and over: mixing, convection, stratosphere  ⚒  [world]
-L3  ○ noun                    │   ├── ★ 32.3 Burn it: OH, soils and the seasons  ⚒  [world]
-L3  ○ noun                    │   ├──   32.4 Emission maps: farms, fossil, waste, wetlands, fire  [world]
-L3  ○ noun                    │   └──   32.5 What the model should see: stations, satellite columns  [world]
+L3  ✓ verb                    │   ├── ★ 32.1 Carry a gas on a sphere: poles, mass, real winds  ⚒  [world]
+L3  ✓ noun                    │   ├──   32.2 Up and over: mixing, convection, stratosphere  ⚒  [world]
+L3  ✓ noun                    │   ├── ★ 32.3 Burn it: OH, soils and the seasons  ⚒  [world]
+L3  ✓ noun                    │   ├──   32.4 Emission maps: farms, fossil, waste, wetlands, fire  [world]
+L3  ✓ noun                    │   └──   32.5 What the model should see: stations, satellite columns  [world]
 L2    verb                    ├── 33 Invert the planet
 L3  ○ adverb                  │   ├── ★ 33.1 Regions and responses: the analytical inversion  [world]
 L3  ○ adverb                  │   ├── ★ 33.2 Global 4D-Var: a flux for every cell  ⚒  [world]
@@ -291,11 +291,11 @@ L3  ○ noun                    │   ├──   33.4 Sources and OH together: 
 L3  ○ adjective               │   ├──   33.5 Bright deserts, stripes: bias that looks like gas  [world]
 L3  ○ noun                    │   └──   33.6 Wetlands: water, heat, and a season that peaks late  [wetland]
 L2    verb                    └── 34 The planet's plumes
-L3  ○ verb         setup          ├── ★ 34.1 Scan the world: find every plume in TROPOMI  [world]
-L3  ○ verb                        ├── ★ 34.2 Real plume or artefact? The second model  [world]
-L3  ○ adverb                      ├──   34.3 Faint but steady: stack the days, turn with the wind  [world]
-L3  ○ verb                        ├──   34.4 Wide eyes call sharp eyes: tip and cue  [world]
-L3  ○ noun                        └── ★ 34.5 Global statistics: giants, small leaks, diffuse gas  [world]
+L3  ✓ verb         setup          ├── ★ 34.1 Scan the world: find every plume in TROPOMI  [world]
+L3  ✓ verb                        ├── ★ 34.2 Real plume or artefact? The second model  [world]
+L3  ✓ adverb                      ├──   34.3 Faint but steady: stack the days, turn with the wind  [world]
+L3  ✓ verb                        ├──   34.4 Wide eyes call sharp eyes: tip and cue  [world]
+L3  ✓ noun                        └── ★ 34.5 Global statistics: giants, small leaks, diffuse gas  [world]
 
                               XIII · Put it to work (5)
 L1    sentence                └── 35 Capstones
@@ -423,12 +423,12 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Derivations.** plumax: [the core equations](../theory/equations.md) and [the notation](../theory/notation.md).
 
-**Where it breaks.** The errors multiply. Be 20% too high in each of four steps, the gas, the mask, the length and the wind, and the rate comes out 2.1 times too high, although no single step looks bad.
+**Where it breaks.** The errors multiply. Let each of four steps, the gas, the mask, the length and the wind, push the rate up by 20%, and it comes out 2.1 times the true one, although no single step looks bad. And errors can hide each other: five teams got the middle of their rates about right over a metered leak, with winds that were 24% too low.
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1.1 ★ | From a valve to kilograms an hour, in one pass | sentence | `simulate_plume` (primitive) | compressor station | source, wind, light, picture, rate; what each step throws away | new |
-| 1.2 ★ | ppb, ppm·m, kg/m², kg/h: the units and the sizes | noun | `ppm_m_to_column_mass` (primitive) | compressor station | mixing ratio, column, mass, rate; the size of a leak in every unit | new |
+| 1.1 ★ | From a valve to kilograms an hour, in one pass | sentence | `simulate_plume` (primitive) | compressor station | source, wind, light, picture, rate; what each step throws away | [written](#ftm-one-pass) |
+| 1.2 ★ | ppb, ppm·m, kg/m², kg/h: the units and the sizes | noun | `ppm_m_to_column_mass` (primitive) | compressor station | mixing ratio, column, mass, rate; the size of a leak in every unit | [written](#ftm-units-and-sizes) |
 
 (ftm-part-2)=
 ## Part II · The gas in the wind
@@ -637,19 +637,19 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 - Mixing from shear: $K = (c_s \Delta)^2 \vert \bar{\mathbf{S}} \vert$
 - The longest step: $\Delta t \lesssim \Delta / U$
 
-**Under the hood.** `simulate_eulerian_dispersion` in `plumax.les_fvm` runs on gridax's boxes, with `pg_eddy_diffusivity`, `mo_eddy_diffusivity` or `smagorinsky_k_h`. The name of that module promises more than it holds: it carries gas in a wind that you give it, and it doesn't simulate eddies. Notebook 6.3 needs a small flow model that does.
+**Under the hood.** `simulate_eulerian_dispersion` in `plumax.les_fvm` runs on gridax's boxes, with `pg_eddy_diffusivity`, `mo_eddy_diffusivity` or `smagorinsky_k_h`. The name of that module promises more than it holds: it carries gas in a wind that you give it, and it doesn't simulate eddies. Notebook 6.3 brings a small flow model that does.
 
 **Derivations.** plumax: [dispersion on a grid](../theory/les_fvm/00_eulerian_dispersion_derivation.md) and [the grid tier](../design/03_tier3_eulerian.md).
 
-**Where it breaks.** With boxes 100 m wide, the plume is already 200 m wide when it is 150 m from the valve. The formula of chapter 3 says 16 m, and the tallest column on the grid is 6% of what it should be. Use the grid far away, and something finer near the source.
+**Where it breaks.** With boxes 100 m wide and plumax's own choice for the source, the plume is already 200 m wide when it is 500 m from the leak, and the formula says 54 m. That's mostly the ball in which the source starts, which reaches two boxes to each side, and not the boxes themselves. Put the leak into one box and the width is 57 m. The gas at the ground 200 m away is still at 64% of what it should be, and with the ball it was at 2%. So use the grid far away, and something finer near the source.
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 6.1 ★ | The plume on a grid: advection, diffusion, walls | noun | `simulate_eulerian_dispersion` (primitive) | compressor station | boxes, fluxes, a source smaller than a box, step size | rework, [grid model](les_fvm/01_eulerian_dispersion_l2.ipynb), [puff against grid](les_fvm/03_puff_vs_eulerian.ipynb) |
-| 6.2 | Closures: K-theory, Monin–Obukhov, Smagorinsky | noun | `smagorinsky_k_h` (primitive) | open plain | eddy diffusivity from stability, height or shear | new |
-| 6.3 ★ | Large-eddy simulation: what it resolves | noun | — | pipeline blowout | resolved and unresolved eddies, snapshots, averages | new ⚒ |
-| 6.4 | One leak through all five transport models | verb | — | compressor station | plume, puff, particles, grid, large eddies, side by side | new ⚒ |
-| 6.5 | Learn the transport: an emulator and its adjoint | adverb | — | compressor station | training on runs, gradients that must match too | new ⚒ |
+| 6.1 ★ | The plume on a grid: advection, diffusion, walls | noun | `simulate_eulerian_dispersion` (primitive) | compressor station | boxes, fluxes, a source smaller than a box, step size | [written](#ftm-boxes) |
+| 6.2 | Closures: K-theory, Monin–Obukhov, Smagorinsky | noun | `smagorinsky_k_h` (primitive) | open plain | eddy diffusivity from stability, height or shear | [written](#ftm-closures) |
+| 6.3 ★ | Large-eddy simulation: what it resolves | noun | — | pipeline blowout | resolved and unresolved eddies, snapshots, averages | [written](#ftm-large-eddies) ⚒ |
+| 6.4 | One leak through all five transport models | verb | — | compressor station | plume, puff, particles, grid, large eddies, side by side | [written](#ftm-five-models) ⚒ |
+| 6.5 | Learn the transport: an emulator and its adjoint | adverb | — | compressor station | training on runs, gradients that must match too | [written](#ftm-learned-transport) ⚒ |
 
 (ftm-part-3)=
 ## Part III · The light through the gas
@@ -1905,11 +1905,11 @@ Together they are better than any of them alone, and they still have a blind spo
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 32.1 ★ | Carry a gas on a sphere: poles, mass, real winds | verb | — | world | fluxes on a globe, consistent winds, small boxes | new ⚒ |
-| 32.2 | Up and over: mixing, convection, stratosphere | noun | — | world | columns, storms, exchange above | new ⚒ |
-| 32.3 ★ | Burn it: OH, soils and the seasons | noun | — | world | loss rates, reaction speed, seasons | new ⚒ |
-| 32.4 | Emission maps: farms, fossil, waste, wetlands, fire | noun | — | world | inventories, seasons, error by sector | new |
-| 32.5 | What the model should see: stations, satellite columns | noun | — | world | averaging kernels, stations, sampling | new |
+| 32.1 ★ | Carry a gas on a sphere: poles, mass, real winds | verb | — | world | fluxes on a globe, consistent winds, small boxes | [written](#ftm-globe) ⚒ |
+| 32.2 | Up and over: mixing, convection, stratosphere | noun | — | world | columns, storms, exchange above | [written](#ftm-up-and-over) ⚒ |
+| 32.3 ★ | Burn it: OH, soils and the seasons | noun | — | world | loss rates, reaction speed, seasons | [written](#ftm-burn) ⚒ |
+| 32.4 | Emission maps: farms, fossil, waste, wetlands, fire | noun | — | world | inventories, seasons, error by sector | [written](#ftm-emission-maps) |
+| 32.5 | What the model should see: stations, satellite columns | noun | — | world | averaging kernels, stations, sampling | [written](#ftm-what-it-sees) |
 
 (ftm-ch33)=
 ### 33 · Invert the planet
@@ -1989,11 +1989,11 @@ Together they are better than any of them alone, and they still have a blind spo
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 34.1 ★ | Scan the world: find every plume in TROPOMI | verb | `load_tropomi_l2` (setup) | world | tiles of a global map, a plume classifier | new |
-| 34.2 ★ | Real plume or artefact? The second model | verb | — | world | coastlines, albedo, features that explain | new |
-| 34.3 | Faint but steady: stack the days, turn with the wind | adverb | — | world | averaging, rotation, sources below the limit | new |
-| 34.4 | Wide eyes call sharp eyes: tip and cue | verb | — | world | hotspots, tasking, what to look at next | new |
-| 34.5 ★ | Global statistics: giants, small leaks, diffuse gas | noun | — | world | size distribution, shares, limits of each satellite | new |
+| 34.1 ★ | Scan the world: find every plume in TROPOMI | verb | `load_tropomi_l2` (setup) | world | tiles of a global map, a plume classifier | [written](#ftm-scan-the-world) |
+| 34.2 ★ | Real plume or artefact? The second model | verb | — | world | coastlines, albedo, features that explain | [written](#ftm-plume-or-artefact) |
+| 34.3 | Faint but steady: stack the days, turn with the wind | adverb | — | world | averaging, rotation, sources below the limit | [written](#ftm-stack-the-days) |
+| 34.4 | Wide eyes call sharp eyes: tip and cue | verb | — | world | hotspots, tasking, what to look at next | [written](#ftm-tip-and-cue) |
+| 34.5 ★ | Global statistics: giants, small leaks, diffuse gas | noun | — | world | size distribution, shares, limits of each satellite | [written](#ftm-global-statistics) |
 
 (ftm-part-13)=
 ## Part XIII · Put it to work
@@ -2069,8 +2069,8 @@ These subjects touch methane and are taught elsewhere, on purpose.
 | For | What is missing | Issue |
 | --- | --- | --- |
 | 3.5 | sources that are lines, areas or on the move; the notebook brings its own | [design page](../design/source_geometry.md) |
-| 6.3, 6.4 | a small model that resolves the large eddies | none yet |
-| 6.5 | an emulator of the grid model, with a check on its slopes | [plumax#95](https://github.com/jejjohnson/plumax/issues/95) |
+| 6.3, 6.4 | a small model that resolves the large eddies; the notebook brings its own | none yet |
+| 6.5 | an emulator of the grid model, with a check on its slopes; the notebook brings its own | [plumax#95](https://github.com/jejjohnson/plumax/issues/95) |
 | 9.4 | scattering by air and by dust in `radtrax`; the notebook brings its own | [radtrax#187](https://github.com/jejjohnson/radtrax/issues/187), [radtrax#197](https://github.com/jejjohnson/radtrax/issues/197) |
 | 9.5 | an emulator of the light model in `radtrax`; the notebook brings its own | [radtrax#259](https://github.com/jejjohnson/radtrax/issues/259) |
 | 13.3, 13.4, 13.5 | grouped, two-pass and sparse filters | [radtrax#351](https://github.com/jejjohnson/radtrax/issues/351), [radtrax#352](https://github.com/jejjohnson/radtrax/issues/352), [radtrax#354](https://github.com/jejjohnson/radtrax/issues/354) |
@@ -2089,7 +2089,7 @@ These subjects touch methane and are taught elsewhere, on purpose.
 | 26.5 | a rate of false alarms for each site; the notebook brings its own | [plumax#497](https://github.com/jejjohnson/plumax/issues/497) |
 | 27.5 | a rate that drifts at random; the notebook brings its own | [plumax#115](https://github.com/jejjohnson/plumax/issues/115) |
 | 27.6 | an emission that is followed between passes; the notebook brings its own | [plumax#103](https://github.com/jejjohnson/plumax/issues/103) |
-| 30.5, 32.1, 32.2, 32.3, 33.2, 35.4 | a gas carried around a globe by real winds, with a loss | none yet |
+| 30.5, 32.1, 32.2, 32.3, 33.2, 35.4 | a gas carried around a globe by real winds, with a loss; the notebooks of chapter 32 bring their own | none yet |
 | 35.5 | metered releases as a test | [plumax#273](https://github.com/jejjohnson/plumax/issues/273) |
 
 The closed-form and the ensemble inversion, 33.1 and 33.3, can start on a model of latitude bands and move to the globe later.
