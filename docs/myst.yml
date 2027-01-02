@@ -448,6 +448,18 @@ project:
                   title: "32.4 Emission maps"
                 - file: methane/ftm_what_it_sees.md
                   title: "32.5 What the model should see"
+            - title: "34 · The planet's plumes"
+              children:
+                - file: methane/ftm_scan_the_world.md
+                  title: "34.1 Scan the world"
+                - file: methane/ftm_plume_or_artefact.md
+                  title: "34.2 Plume or artefact?"
+                - file: methane/ftm_stack_the_days.md
+                  title: "34.3 Stack the days"
+                - file: methane/ftm_tip_and_cue.md
+                  title: "34.4 Tip and cue"
+                - file: methane/ftm_global_statistics.md
+                  title: "34.5 Global statistics"
     - title: Design
       children:
         - file: design/roadmap.md

@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 2 to 4, 7 to 27, 31 and 32 are written. The numbers of chapters 7 to 21 and 24 come from the lines of methane in HITRAN, those of 22 and 23 from real pictures of oil fields, and those of 25 from real releases with a meter on them. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites. Chapter 2 has a year of measured weather from Oklahoma, Texas and New Mexico, and chapter 3 has 68 gas releases over a field in Nebraska and satellite pictures of landfills. Chapter 27 has a gas site that sensors watched every minute for 71 days, and satellite looks at landfills. Chapter 31 has the yearly records of the whole planet, and chapter 32 a year of real winds, public maps of the sources, and flasks, planes and a satellite to check them.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 2 to 5, 7 to 27, 31, 32 and 34 are written. The numbers of chapters 7 to 21 and 24 come from the lines of methane in HITRAN, those of 22 and 23 from real pictures of oil fields, and those of 25 from real releases with a meter on them. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites. Chapter 2 has a year of measured weather from Oklahoma, Texas and New Mexico, and chapter 3 has 68 gas releases over a field in Nebraska and satellite pictures of landfills. Chapter 27 has a gas site that sensors watched every minute for 71 days, and satellite looks at landfills. Chapter 31 has the yearly records of the whole planet, and chapter 32 a year of real winds, public maps of the sources, and flasks, planes and a satellite to check them.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -291,11 +291,11 @@ L3  ○ noun                    │   ├──   33.4 Sources and OH together: 
 L3  ○ adjective               │   ├──   33.5 Bright deserts, stripes: bias that looks like gas  [world]
 L3  ○ noun                    │   └──   33.6 Wetlands: water, heat, and a season that peaks late  [wetland]
 L2    verb                    └── 34 The planet's plumes
-L3  ○ verb         setup          ├── ★ 34.1 Scan the world: find every plume in TROPOMI  [world]
-L3  ○ verb                        ├── ★ 34.2 Real plume or artefact? The second model  [world]
-L3  ○ adverb                      ├──   34.3 Faint but steady: stack the days, turn with the wind  [world]
-L3  ○ verb                        ├──   34.4 Wide eyes call sharp eyes: tip and cue  [world]
-L3  ○ noun                        └── ★ 34.5 Global statistics: giants, small leaks, diffuse gas  [world]
+L3  ✓ verb         setup          ├── ★ 34.1 Scan the world: find every plume in TROPOMI  [world]
+L3  ✓ verb                        ├── ★ 34.2 Real plume or artefact? The second model  [world]
+L3  ✓ adverb                      ├──   34.3 Faint but steady: stack the days, turn with the wind  [world]
+L3  ✓ verb                        ├──   34.4 Wide eyes call sharp eyes: tip and cue  [world]
+L3  ✓ noun                        └── ★ 34.5 Global statistics: giants, small leaks, diffuse gas  [world]
 
                               XIII · Put it to work (5)
 L1    sentence                └── 35 Capstones
@@ -1989,11 +1989,11 @@ Together they are better than any of them alone, and they still have a blind spo
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 34.1 ★ | Scan the world: find every plume in TROPOMI | verb | `load_tropomi_l2` (setup) | world | tiles of a global map, a plume classifier | new |
-| 34.2 ★ | Real plume or artefact? The second model | verb | — | world | coastlines, albedo, features that explain | new |
-| 34.3 | Faint but steady: stack the days, turn with the wind | adverb | — | world | averaging, rotation, sources below the limit | new |
-| 34.4 | Wide eyes call sharp eyes: tip and cue | verb | — | world | hotspots, tasking, what to look at next | new |
-| 34.5 ★ | Global statistics: giants, small leaks, diffuse gas | noun | — | world | size distribution, shares, limits of each satellite | new |
+| 34.1 ★ | Scan the world: find every plume in TROPOMI | verb | `load_tropomi_l2` (setup) | world | tiles of a global map, a plume classifier | [written](#ftm-scan-the-world) |
+| 34.2 ★ | Real plume or artefact? The second model | verb | — | world | coastlines, albedo, features that explain | [written](#ftm-plume-or-artefact) |
+| 34.3 | Faint but steady: stack the days, turn with the wind | adverb | — | world | averaging, rotation, sources below the limit | [written](#ftm-stack-the-days) |
+| 34.4 | Wide eyes call sharp eyes: tip and cue | verb | — | world | hotspots, tasking, what to look at next | [written](#ftm-tip-and-cue) |
+| 34.5 ★ | Global statistics: giants, small leaks, diffuse gas | noun | — | world | size distribution, shares, limits of each satellite | [written](#ftm-global-statistics) |
 
 (ftm-part-13)=
 ## Part XIII · Put it to work
