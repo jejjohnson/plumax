@@ -108,6 +108,14 @@ project:
                   title: "4.2 A rate that changes, with puffs"
                 - file: notebooks/gauss_plume/03_plume_state_estimation.ipynb
                   title: "4.2 A rate that changes, with plumes"
+            - title: "5 · Turbulence and particles"
+              children:
+                - file: methane/ftm_eddy_memory.md
+                  title: "5.1 The memory of an eddy"
+                - file: methane/ftm_gusts_by_height.md
+                  title: "5.2 Gusts that change with height"
+                - file: methane/ftm_how_many_particles.md
+                  title: "5.3 How many particles?"
             - title: "6 · Finite volumes and large eddies"
               children:
                 - file: notebooks/les_fvm/01_eulerian_dispersion_l2.ipynb
