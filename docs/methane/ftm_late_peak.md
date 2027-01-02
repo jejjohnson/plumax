@@ -2,7 +2,7 @@
 title: "33.6 · Wetlands: water, heat, and a season that peaks late"
 subtitle: "Follow the methane · the whole globe"
 short_title: "33.6 Wetlands and a late peak"
-description: "Wetlands are the largest natural source of methane. We build their season from two maps, water and warmth, and find that how strongly warmth counts hardly moves the peak. Only a soil that runs behind the air does. Then we ask the air of 2019: seen by TROPOMI and flasks, the northern wetlands are centred 25 days after mid-July, eleven days later than our map says."
+description: "Wetlands are the largest natural source of methane. We build their season from two maps, water and warmth, and find that how strongly warmth counts hardly moves the peak. Of our two knobs, only a soil that runs behind the air does. Then we ask the air of 2019: seen by TROPOMI and flasks, the northern wetlands are centred 25 days after mid-July, eleven days later than our map says."
 label: "ftm-late-peak"
 date: "2027-01-02"
 keywords: ["methane", "wetlands", "seasonality", "Q10", "inundation", "WAD2M", "WetCHARTs", "atmospheric inversion", "hysteresis"]
@@ -10,7 +10,7 @@ keywords: ["methane", "wetlands", "seasonality", "Q10", "inundation", "WAD2M", "
 
 +++ {"part": "abstract"}
 
-A swamp needs two things to make methane: water, so that no oxygen gets into the mud, and warmth, so that the microbes work. We take a map of wet ground and the temperature of 2019, multiply them, and get a season that looks right. But it's centred one week after the middle of July, whatever we do with the warmth. Two models of wetlands say two weeks and four. Who's right? We ask the inversion of [33.1](#ftm-regions). For the wetlands of the north it says 25 days after mid-July, with a 90 % range of 18 to 32 days. That's what you get if the soil runs more than two weeks behind the air. In the tropics, which let out far more, our data can't tell the season at all, and we show how we know that.
+A swamp needs two things to make methane: water, so that no oxygen gets into the mud, and warmth, so that the microbes work. We take a map of wet ground and the temperature of 2019, multiply them, and get a season that looks right. But it's centred one week after the middle of July, whatever we do with the warmth. Two models of wetlands say two weeks and four. Who's right? We ask the inversion of [33.1](#ftm-regions). For the wetlands of the north it says 25 days after mid-July, with a 90 % range of 18 to 32 days. That's what you'd get if the soil ran two to four weeks behind the air. In the tropics, which let out far more, our data can't tell the season at all, and we show how we know that.
 
 +++
 
@@ -52,7 +52,7 @@ $$
 e = e_0 \, f_\text{wet} \, Q_{10}^{\,(T_\text{soil} - T_0) / 10} .
 $$
 
-Here $f_\text{wet}$ is the wet share of the box. $Q_{10}$ says how many times more gas you get for ten degrees more. And $e_0$ is a scale that nobody knows, so we always fix it so that the year has the right sum. We only look at the shape.
+Here $f_\text{wet}$ is the wet share of the box. $Q_{10}$ says how many times more gas you get for ten degrees more. Nothing comes out of frozen ground. And $e_0$ is a scale that nobody knows, so we always fix it so that the year has the right sum. We only look at the shape.
 
 :::{prf:algorithm} A season from below and from above
 :label: ftm-late-peak-alg
@@ -142,7 +142,7 @@ In [33.1](#ftm-regions) each source had twelve months of its own. We told the in
 Orange is the answer from satellite and flasks. Press "a known world" later, for Step 4.
 ::::
 
-In the north the largest month is now August, with 7.1 Tg, where our map has July. There's less in May and June, and more in August and September. LPJ has the same shape, but it's half as large again.
+In the north the largest month is now August, with 7.1 Tg, where our map has July. There's less in May and June, and more in August and September. LPJ has a similar shape, but lets out twice as much over the year.
 
 In winter the answer goes a bit below zero: −0.5 Tg a month, give or take one. A swamp doesn't breathe in methane in January. So something else is hiding there, maybe the mixing of our model in cold air, maybe another source that our map has too high. It's a good reminder to read the shape of a season, and not each month.
 
@@ -163,7 +163,7 @@ Grey is what we allowed before we saw any data.
 
 Now the "when". The season of the north is centred 25 days after mid-July (18 to 32). Our map had 14 days, and LPJ has 28. The inversion of CarbonTracker Europe, with flasks and towers and a different model, has its centre 7 days after mid-August. It counts the soils with the wetlands, and we took ours off.
 
-Put that next to Step 2. Water times warmth is centred at 7 days if the soil follows the air, and at 21 days if it's half a month behind. So the air asks for a delay of a little more than half a month. **Mud is more like the sea.**
+Put that next to Step 2. Water times warmth is centred at 7 days if the soil follows the air, and at 21 days if it's half a month behind. So *if* it's the soil, it runs 0.4 to 0.9 months behind. It could also be the plants, which feed the microbes late in summer. In any case something slow is at work. **Mud is more like the sea.**
 
 (ftm-late-peak-step-4)=
 ### Step 4: Can we even see that?
@@ -187,15 +187,15 @@ Press play. That's the whole signal we're living on.
 
 We take the map's season in the north and push it back by one month. That moves 6 Tg from early to late summer. In July some columns over the north then have 11 ppb less, which you can see well, and in autumn they have up to 5 ppb more. All readings together could notice it at nine sigma. So yes, there's a signal.
 
-Then we give these readings to the inversion and see what comes back: 55 % of the shift. The rest stays with the map, because we told it to trust the map somewhat. So if something's wrong with our eleven days, it's more likely that they're too few.
+Then we give these readings to the inversion and see what comes back: 55 % of the shift. The rest stays with the map, because we told it to trust the map somewhat. So our eleven days could be too few.
 
-And the made-up world from [33.1](#ftm-regions-step-4)? It has the wetlands of LPJ, so its north is centred 28 days after mid-July. We start from WetCHARTs at 14, and we find 29. Press "a known world" in [the figure above](#fig-ftm-late-peak-north) to see it month by month.
+And the made-up world from [33.1](#ftm-regions-step-4)? It has the wetlands of LPJ, so its north is centred 28 days after mid-July. We start from WetCHARTs at 14, and we find 29, so there nothing was lost. Two tests, two answers: we can't say on which side our eleven days are wrong. Press "a known world" in [the figure above](#fig-ftm-late-peak-north) to see it month by month.
 
 But now press "the rest" there. In the made-up world the true season outside the north is centred in early July. We find one in November. That's wrong, and not by a little. Outside the north there's so little season in the sum that its centre means next to nothing. And where it rains, the satellite sees clouds instead of swamps ([32.5](#ftm-what-it-sees-step-3)).
 
 So for 2019 we say nothing about the season of the tropics. All wetlands together are centred 11 days after mid-July (3 days before the middle of July to 26 days after), and August has the largest month in 59 % of all draws and July in 38 %.
 
-A study with an ensemble filter and a finer model found the peak of the whole planet in September [@pendergrass2025], and put it down to the wetlands of the northern tropics, where the water of the rainy season stands until autumn. We can't confirm that, and we can't rule it out. What we share with it is the direction: later than the models.
+A study with an ensemble filter and a finer model found the peak of the whole planet in September [@pendergrass2025], and put it down to the wetlands of the northern tropics, where the water of the rainy season stands until autumn. We can't confirm that, and we can't rule it out. Our own centre for all wetlands lies between our two models, and its range holds both. Only for the north do we see a season later than our map.
 
 (ftm-late-peak-step-5)=
 ### Step 5: Region by region
@@ -215,9 +215,9 @@ A study with an ensemble filter and a finer model found the peak of the whole pl
 Move the slider through the ten regions that have wetlands.
 ::::
 
-Boreal America has the clearest delay: 3.3 Tg in August, where the map has 2.6, and 2.4 in September, where it has 1.7. Russia has less than the map outside of July and August, and in Europe it's too little to say.
+Boreal America has the clearest delay: 3.3 Tg in August, where the map has 2.6, and 2.3 in September, where it has 1.7. Russia has less than the map from October to June, and a bit more from July to September. In Europe it's too little to say.
 
-In tropical America the season is turned around: most gas from January to May, when the Amazon and its side rivers are full. In tropical Africa the inversion takes much of the map's gas away. Remember from [33.1](#ftm-regions-step-6) that it can't separate those swamps from the cattle next to them.
+In tropical America most gas comes from January to May, when the Amazon and its side rivers are full. That's in our map and in the answer, and we can't claim more than that, for the reason in [Step 4](#ftm-late-peak-step-4). In tropical Africa the inversion takes much of the map's gas away. Remember from [33.1](#ftm-regions-step-6) that it can't separate those swamps from the cattle next to them.
 
 (ftm-late-peak-trap)=
 ### One trap for late seasons
@@ -282,7 +282,7 @@ Q10 3.0, soil +1.0: +0.96, 34%
 slopes of the centre [-0.    0.98]
 ```
 
-Going from $Q_{10}$ 1.5 to 3 moves the centre by a hundredth of a month or so. Half a month of delay moves it by half a month. The last line says the same with `jax.grad`: nothing for more sensitivity, and nearly one month for each month of delay. And look at the last column. With a soil that's a month behind, a third of the gas comes after August, and not an eighth. If you only fly your campaign in June and July, you'd miss it.
+Going from $Q_{10}$ 1.5 to 3 moves the centre by three hundredths of a month, about a day. Half a month of delay moves it by half a month. The last line says the same with `jax.grad`: nothing for more sensitivity, and nearly one month for each month of delay. And look at the last column. With a soil that's a month behind, a third of the gas comes after August, and not an eighth. If you only fly your campaign in June and July, you'd miss it.
 
 (ftm-late-peak-breaks)=
 ## When the assumptions break

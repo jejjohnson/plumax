@@ -152,7 +152,7 @@ Did you notice where it sits? Outside of the circle, at 512 Tg and with 15 % les
 The made-up world of 33.1, and now with 5 % less OH. Orange believes the wrong OH, blue may change it.
 ::::
 
-In the made-up world OH is 5 % weaker than we think, and we know all sources. If we stick to the wrong OH, the sum comes out as 615 Tg. The truth is 590. That's 24 Tg too much, just the gas that didn't burn, and the claimed range is 607 to 622. With OH free we get 587 (569 to 605), and OH 6.6 % weaker. Good. It isn't sure, but it's right.
+In the made-up world OH is 5 % weaker than we think, and we know all sources. If we stick to the wrong OH, the sum comes out as 615 Tg. The truth is 590. That's 24 Tg too much, and the claimed range is 607 to 622. 22 of the 24 come from the wrong OH, as with the twins. The other 2 were there before. With OH free we get 587 (569 to 605), and OH 6.6 % weaker. Good. It isn't sure, but it's right.
 
 Now see who got the blame when OH was taken as known. Next to the same world without the change in OH, tropical America gets 6 Tg more, Southeast Asia 4 and tropical Africa 3. So a wrong OH doesn't only move the sum. It writes itself onto the map, where it's warm and sunny. **If a paper finds more gas from the tropics, ask what it did with OH.**
 
@@ -161,7 +161,7 @@ Now see who got the blame when OH was taken as known. Next to the same world wit
 
 For the real year the free fit says 512 Tg (494 to 530), and 15 % less OH than in our model. Should we believe it?
 
-Look at what it bought. The misses of the satellite go from 7.9 to 7.5 ppb, and those of the flasks from 11.7 to 11.0. That's small. But the move was cheap, too. 74 Tg less burn, and 80 Tg less come out. The two nearly cancel, and the air hardly notices. It's a walk along the ridge. On such a walk a tiny flaw of the model can push you very far.
+Look at what it bought. The misses of the satellite go from 7.9 to 7.5 ppb, and those of the flasks from 11.7 to 11.0. In ppb that's small. But the fit counts 15,000 readings, and for it the gain is large enough to pay for leaving the circle. And the move costs little. Next to the maps, 74 Tg less burn and 80 Tg less come out, and the two nearly cancel. It's a walk along the ridge. On such a walk a tiny flaw of the model can push you very far.
 
 And we know that our model has flaws. Its stratosphere is too young, its storms and winds are daily means, and its boxes are 400 km wide ([chapter 32](#ftm-ch32)). None of that is in the list of unknowns. The sixteen OH knobs are, so they get bent until they help. It's like fitting a tide gauge with a tide that's missing from your list: the others will grow to fill in.
 
@@ -193,7 +193,7 @@ How good does such a witness have to be?
 Pull the slider to the left: from a vague witness to a perfect one. The cross is the truth.
 ::::
 
-If OH is known to within 8 %, that's the case above: 18 Tg on either side. At 3 % it's 14, and at 2 % it's 10. If we know it exactly we're back at 7, where methane itself is the limit. So a witness that's good to 2 % would be worth more than another satellite for methane.
+If OH is known to within 8 % (the 5 % from above, as a 90 % range), we have the case from before: 18 Tg on either side. At 3 % it's 14, and at 2 % it's 10. If we know it exactly we're back at 7, where methane itself is the limit. So a witness that's good to 2 % would nearly halve the range.
 
 But look where the cross is when you pull the slider all the way. In this made-up world the witness is *wrong* by 5 %, and we tell the inversion to trust it. Then we're back at 615 Tg with a tiny range. A bad witness that you trust is worse than no witness.
 
@@ -210,14 +210,14 @@ OH is one blind spot. Are there more? The covariance of the answer knows all of 
 
 {
   "figure": "directions",
-  "alt": "The widest direction that the readings leave open is less burning by OH together with less gas from tropical sources, known to 19 Tg. The second is more wetlands and fewer other sources in tropical America, known to 10"
+  "alt": "The widest direction that the readings leave open is less burning by OH together with less gas from the sources, mostly tropical ones, known to 19 Tg. The second is more wetlands and fewer other sources in tropical America, known to 10"
 }
 :::
 
 Orange and blue bars move together, in opposite ways. The data hardly mind.
 ::::
 
-Number 1 is our ridge: OH leaves 11 Tg more, and the tropics let out as much less. Number 2 is tropical America: 5 Tg more from wetlands and 3 less from everything else, such as cattle. Number 3 is the same swap in tropical Africa. Both make sense. A cow next to a swamp makes the same gas in the same box.
+Number 1 is our ridge: OH leaves 11 Tg more, and the sources let out 10 less, 6 of them in the tropics. Number 2 is tropical America: 5 Tg more from wetlands and 3 less from everything else, such as cattle. Number 3 is the same swap in tropical Africa. Both make sense. A cow next to a swamp makes the same gas in the same box.
 
 To tell cows from swamps you need something else again. The carbon in their methane is a bit different ([31.3](#ftm-isotopes)), and swamps follow the rain. To tell South Asia from Southeast Asia (number 4) you'd need more looks in the rainy season.
 

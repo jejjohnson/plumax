@@ -10,7 +10,7 @@ keywords: ["methane", "TROPOMI", "retrieval bias", "albedo", "striping", "atmosp
 
 +++ {"part": "abstract"}
 
-Noise gets smaller when you average. Bias doesn't. And an inversion can't tell a wrong reading from gas. We take the gain of our inversion and push errors through it. Paint 10 ppb over North Africa and the Middle East, and 9 Tg of false sources appear, with 10 Tg of false sinks next door, mostly in China and India. The sum hardly moves, so nobody notices. Real errors look like that. TROPOMI's older product follows the brightness of the ground: it reads 17 ppb lower over the brightest sand than it does on average. We let the inversion learn that error along with the sources, and it finds nearly the right curve without ever seeing the corrected data. Then we look at stripes, and at an error that isn't the satellite's at all.
+Noise gets smaller when you average. Bias doesn't. And an inversion can't tell a wrong reading from gas. We take the gain of our inversion and push errors through it. Paint 10 ppb over North Africa and the Middle East, and 9 Tg of false sources appear, with 10 Tg of false sinks next door, mostly in China and India. The sum hardly moves, so nobody notices. Real errors look like that. TROPOMI's older product follows the brightness of the ground: over the brightest sand it reads 17 ppb lower than over land on average. We let the inversion learn that error along with the sources, and it finds nearly the right curve without ever seeing the corrected data. Then we look at stripes, and at an error that isn't the satellite's at all.
 
 +++
 
@@ -106,7 +106,7 @@ Over the year the old product is 7 ppb higher than the corrected one, as a mean.
 Orange is the real difference. We get to blue in Step 4.
 ::::
 
-Sorted by brightness it's even clearer. Up to a quarter of the light, not much happens. From there it goes down, and for the brightest sand, which throws back more than half, the old product is 17 ppb below its own mean.
+Sorted by brightness it's even clearer. Up to a quarter of the light, not much happens. From there it goes down, and for the brightest sand, which throws back more than half, the old product is 17 ppb below the mean over all ground. (The dark sea is left out here.)
 
 So how large is that? A strong source region stands out by some 20 ppb.
 
@@ -136,7 +136,7 @@ But now it has a problem. The wind carries this false gas on to India and China.
 
 Is that a lot? The error bar for the Middle East is ±6 Tg. So a bias of 10 ppb eats all of it. And it's as large as it is *because* we don't trust a single reading much. An inversion that believes each pixel does far worse. In the contents page of this series we have a small one with 18 bands of latitude, and there the same 10 ppb make 37 Tg.
 
-Paint the whole world by 10 ppb. Nearly nothing happens, and that's on purpose. We gave the inversion an offset for the satellite that may bend with latitude. An error that's the same everywhere goes in there.
+What if the satellite read 10 ppb too high everywhere, over land and sea? Nearly nothing would happen, and that's on purpose. We gave the inversion an offset for the satellite that may bend with latitude. An error that's the same everywhere goes in there. (In the figure you can only paint land, so the coasts make an edge.)
 
 (ftm-bright-deserts-step-3)=
 ### Step 3: Who votes for a source?
@@ -182,13 +182,13 @@ Now the real thing. What does our answer for 2019 look like with the old product
 Four ways to do it. The blue dots never change, they're the answer of 33.1.
 ::::
 
-With the old product and offsets by latitude, the Middle East gets 33 Tg instead of 40, and the wetlands of tropical America get 70 instead of 63. If we add up all changes, 40 Tg moved from one source to another. But the sum only went from 580 to 575.
+With the old product and offsets by latitude, the Middle East gets 33 Tg instead of 40, and the wetlands of tropical America get 70 instead of 63. Some sources gain 18 Tg in all, and others lose 22. But the sum only goes from 580 to 575.
 
 Could we have noticed without the corrected product? Yes, and this is the good news. Look at the error again: it follows the brightness of the ground. We know that brightness for each reading. So we give the inversion six more knobs, an offset at six levels of brightness with straight lines in between, and we let it find them along with the sources. Weather centres do this every day with their satellites, and call it variational bias correction.
 
-Now go back to the [curve in Step 1](#fig-ftm-bright-deserts-curve). The blue line is what it learned. It never saw the corrected product. It only saw that when the ground gets brighter, the readings don't fit the model, and that no source could fix that. It finds −16 ppb for the brightest ground, and the truth is −17.
+Now go back to the [curve in Step 1](#fig-ftm-bright-deserts-curve). The blue line is what it learned. It never saw the corrected product. It only saw that when the ground gets brighter, the readings don't fit the model, and that no source could fix that. It finds −16 ppb for the brightest ground, and the corrected product says −17.
 
-Does it help the sources? Some. The Middle East goes from 33 back to 36, and the sum of all changes falls from 40 Tg to 30. It isn't a cure. The old product has other errors too, ones that don't follow the brightness.
+Does it help the sources? Some. The Middle East goes from 33 back to 36, and all changes, up and down, fall from 40 Tg to 30. It isn't a cure. The old product has other errors too, ones that don't follow the brightness.
 
 And does it eat real gas? That's the risk. If all sources sat on sand, an offset for sand could swallow them. So we tested it. We put 20 Tg more into the Middle East in a made-up world. The inversion without these knobs finds 15.8 of them, and with the knobs 15.7. Nothing gets lost, since there's bright ground without sources in many places.
 
@@ -208,18 +208,18 @@ TROPOMI looks down with a row of a few hundred detectors, side by side, and flie
 
 {
   "figure": "stripes",
-  "alt": "Pixels over Algeria on five days in July with thin stripes along the flight. Typical height 5.5 ppb in strips of 5 km, falling to 1.7 in strips of 160 km. The corrected product has less than half"
+  "alt": "Pixels over Algeria on five days in July with thin stripes along the flight. Typical height 5.5 ppb in strips of 5 km, and still 3.0 in strips of 40 km. The corrected product has less than half"
 }
 :::
 
 The upper part shows single pixels over Algeria and its neighbours. Below: how much is left if you average over wider strips.
 ::::
 
-On the first day, 2 July, the stripes of the old product are typically 5.5 ppb high, when we cut the scene into strips of 5 km along the flight. Over the five days it's 3.6 to 6.1. In the corrected product it's 2.4 to 2.8.
+On the first day, 2 July, the stripes of the old product are typically 5.5 ppb high, when we cut the scene into strips of 5 km along the flight. Over the five days it's 3.5 to 6.1. In the corrected product it's 2.4 to 2.8.
 
-Should we worry? That depends on what you do with it. For a box of 400 km hardly. Neighbouring stripes don't know much of each other, so over 160 km only 1.7 ppb is left on that day, or less than 1 ppb on the other days that are wide enough to tell. Our boxes average that away.
+Does it average away? If stripes knew nothing of each other, strips of 40 km would have 1.7 ppb left on that day, as the dashed line says. They have 3.0. On 8 July it's 3.9 against 1.9. So neighbouring stripes hang together, and they go away more slowly than noise. What's left in the corrected product does go away like noise, or faster. Beyond 40 km we can't tell. To see the stripes at all, we first took off everything that's wider than some 100 km, and a wide stripe went with it.
 
-But look for a single plume of 10 or 20 km, as in [chapter 18](#ftm-ch18), and a stripe of 6 ppb is as strong as what you're looking for. Then you take the median along each stripe off first. The same error can be harmless on one scale and a disaster on another.
+Should we worry? That depends on what you do with it. Our boxes of 400 km have ten such strips side by side, and a month has many flights. But look for a single plume of 10 or 20 km, as in [chapter 18](#ftm-ch18), and a stripe of 6 ppb is as strong as what you're looking for. Then you take the median along each stripe off first. The same error can be harmless on one scale and a disaster on another.
 
 (ftm-bright-deserts-step-6)=
 ### Step 6: When it isn't the satellite
@@ -228,7 +228,7 @@ Here's the last suspect, and it's us. In [32.5](#ftm-what-it-sees-step-3) we fou
 
 Press "our own stratosphere" in [the first figure](#fig-ftm-bright-deserts-bias). Without that repair the satellite seems to have 28 ppb less than we do at 58° N, and next to nothing less at the equator. That's larger than any error of the satellite, and it's a smooth map from equator to pole.
 
-If we feed that to an inversion without offsets, it says 606 Tg instead of 580, and it moves 64 Tg between sources. With offsets by latitude it's 587, and 11 Tg are moved. So the same knobs that we gave the satellite catch most of our own mistake. That's nice. It's also a warning. The inversion calls it "offset of the satellite", but it can't know whose fault it is. **A bias is only ever a difference between two things, and either one can be wrong.**
+If we feed that to an inversion without offsets, it says 606 Tg instead of 580, where some sources gain 45 Tg and others lose 19. With offsets by latitude it's 587, with 9 up and 2 down. So the same knobs that we gave the satellite catch most of our own mistake. That's nice. It's also a warning. The inversion calls it "offset of the satellite", but it can't know whose fault it is. **A bias is only ever a difference between two things, and either one can be wrong.**
 
 (ftm-bright-deserts-code)=
 ## The code

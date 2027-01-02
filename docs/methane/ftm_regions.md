@@ -96,11 +96,11 @@ Each of these runs gives one column of the table $\mathbf{H}$: what every measur
 (ftm-regions-step-2)=
 ### Step 2: How wrong may everybody be?
 
-The maps first. We say that a box of the map may be wrong by half of what it lets out (one sigma), and that boxes within some 500 km are wrong together, because they come from the same statistics. For wetlands we allow 100 % and 1,000 km. For East Asia without wetlands that gives 84 Tg, give or take 16.
+The maps first. We say that a box of the map may be wrong by half of what it lets out (one sigma), and that boxes within some 500 km are wrong together, because they come from the same statistics. For wetlands we allow 100 % and 1,000 km. For East Asia without wetlands that gives 84 Tg, give or take 16 (again one sigma). Our ranges later on are 90 % ranges, 1.6 times as wide.
 
 Now the measurements, and here's a trap. The satellite gives us 14,469 numbers. If they were all independent, we could pin down nearly everything. But they aren't. Most of the difference between model and satellite doesn't come from the instrument. It comes from our winds, our mixing and our 400 km boxes, and those are wrong in the same way for a whole neighbourhood.
 
-So we measured it. Fit once, look at what's left, and compare neighbours. What's left in two boxes next to each other has a correlation of 0.93. At 600 to 1,000 km it's still 0.4, and from one month to the next it's 0.5. If you add all of that up, each reading has company that says the same thing: about 12 in space, and 3 in time. So roughly 40 readings count as one. We typically miss a reading by 8 ppb, and so we give each one an error of $8 \times \sqrt{40} = 50$ ppb.
+So we measured it. Fit once, look at what's left, and compare neighbours. What's left in two boxes some 500 km apart, which are next to each other on our grid, has a correlation of about 0.6. At 600 to 1,000 km it's still 0.4, and from one month to the next it's 0.5. If you add all of that up, each reading has company that says the same thing: about 12 in space, and 3 in time. So roughly 40 readings count as one. We typically miss a reading by 8 ppb, and so we give each one an error of $8 \times \sqrt{40} = 50$ ppb.
 
 It's what you do with a mooring that samples every ten minutes when the eddies last for a week. You don't get to count each sample.
 
@@ -119,7 +119,7 @@ It's what you do with a mooring that samples every ten minutes when the eddies l
 Press the second button. The satellite's answer never saw the flasks, so they can judge it.
 ::::
 
-If you ignore this and let every box count, you get 565 Tg with a range of only 3 Tg on each side. It looks great. But flasks that the satellite's fit never saw are then missed by 46 ppb. With 40 it's 20. That's still no better than the plain maps, which miss them by 17, mostly because the satellite alone doesn't know its own offset. Only both together do well: 11.7 ppb.
+If you ignore this and let every box count, you get 565 Tg with a range of only 3 Tg on each side. It looks great. But flasks that the satellite's fit never saw are then missed by 46 ppb. With 40 it's 20. That's still no better than the plain maps, which miss them by 17, probably because the satellite alone doesn't know its own offset. With both in the fit the flasks are missed by 11.7 ppb, but then they're no longer a fair judge.
 
 (ftm-regions-step-3)=
 ### Step 3: Solve
@@ -151,11 +151,11 @@ In words: take what the maps can't explain, and share it out over the sources. A
 Switch between both eyes, the satellite alone and the flasks alone, and press "wetlands" too.
 ::::
 
-The sum is 580 Tg for 2019, with a 90 % range of 572 to 587. The maps said 592, and allowed for 55 more or less.
+Our 24 sources add up to 580 Tg for 2019, with a 90 % range of 572 to 587. The maps said 592, and allowed for 55 more or less. Another 4 Tg come from small wetlands and islands that we didn't give a knob. They stay as the maps have them, and we leave them out of all sums here.
 
-The largest change is in East Asia without its wetlands: from 84 Tg down to 52 (46 to 59). Both eyes want that, each on its own. The satellite says 51 and the flasks 62. South Asia goes up, from 50 to 60. The wetlands of tropical America go up, from 49 to 63, and those of tropical Africa go down, from 31 to 18.
+The largest change is in East Asia without its wetlands: from 84 Tg down to 52 (46 to 59). Both eyes want that, each on its own. The satellite says 51 and the flasks 63. South Asia goes up, from 50 to 60. The wetlands of tropical America go up, from 49 to 63, and those of tropical Africa go down, from 31 to 19.
 
-How does that compare with other people? The group behind CarbonTracker Europe-CH4 did 2019 with flasks and towers, another model and other maps [@tsuruta2017; @erkkila2023]. Their sum is 538 Tg after the soils took their share, and ours is 546 in the same count. That's close. An ensemble filter with TROPOMI has 560 for 2019 [@pendergrass2025]. But region by region it's another story. They have 69 Tg for all of East Asia, ours is 53. They have 67 for tropical America, and ours is 97. On average over the regions we end up *farther* from them than the maps were where we started.
+How does that compare with other people? The group behind CarbonTracker Europe-CH4 did 2019 with flasks and towers, another model and other maps [@tsuruta2017; @erkkila2023]. Their sum is 538 Tg after the soils took their share, and ours is 550 in the same count. That's close. But region by region it's another story. They have 69 Tg for all of East Asia, ours is 53. They have 67 for tropical America, and ours is 97. On average over the regions we end up *farther* from them than the maps were where we started.
 
 So are we wrong, or are they? We can't tell from here. But we can test our own machine.
 
@@ -183,7 +183,7 @@ The sum is fine: 593 Tg (586 to 600), and the truth is 590. But look at the rows
 
 Is the maths wrong? No. We drew 200 worlds that are wrong in just the way we said they may be, and then the ranges hold the truth 89 % of the time. So the formula does what it promises. It's our *beliefs* that don't fit this world, in two ways.
 
-The first is easy. In the made-up world the wetlands of South Asia let out 11 Tg. Our map has 2, and we said it's 2 give or take 1. The data barely see that source (1 % of a change gets through). So we stay where we started and feel sure. **A source that's nearly missing in your maps can hardly come back.**
+The first is easy. In the made-up world the wetlands of South Asia let out 11 Tg. Our map has 2, and we said it's 2 give or take 1 (one sigma). The data barely see that source (1 % of a change gets through). So we stay where we started and feel sure. **A source that's nearly missing in your maps can hardly come back.**
 
 The second is more interesting, and it deserves its own step.
 
@@ -191,6 +191,8 @@ The second is more interesting, and it deserves its own step.
 ### Step 5: Too few knobs
 
 The rival coal map doesn't just have less coal in China. It has it in *other boxes*. But our knob for East Asia can only turn the whole map up or down, with the pattern fixed. The satellite says "less here, more there". The knob can't do that, and so it does something else that helps a bit, and is still sure of itself. People call this the aggregation error [@kaminski2001].
+
+How much does it do? We can make the world step by step. With the truth in our own pattern and no noise, 5 of the 24 ranges miss. With the rival pattern it's 10. For East Asia the pattern makes about 4 of the 13 Tg. The rest is the pull of our map, and noise, offset and the first air.
 
 You can see it best if you go to the extreme. What if we had one single knob for the whole world?
 
@@ -209,7 +211,7 @@ You can see it best if you go to the extreme. What if we had one single knob for
 All of these have the same data. Only the number of knobs changes.
 ::::
 
-With one knob we get 612 Tg and claim 607 to 616. The truth is 590. It's the worst answer, with one of the *tightest* ranges. Give it a knob for each source and it's 599. With a knob for each month too, it's 593, and for the first time the range holds the truth. Its range is also the widest. It admits more.
+With one knob we get 612 Tg and claim 607 to 616. The truth is 590. It's among the worst answers, with one of the *tightest* ranges. Give it a knob for each source and it's 599. With a knob for each month too, it's 593, and for the first time the range holds the truth. Its range is also the widest. It admits more.
 
 A regression on too few variables does the same: what you leave out leaks into what you keep. So when somebody shows you a tight error bar on a continent, ask how many knobs there were inside.
 
@@ -235,7 +237,7 @@ Tap a square. A perfect inversion would have ones on the diagonal and nothing el
 
 It's the averaging kernel again, as for the satellite in [32.5](#ftm-what-it-sees-step-1), but now for sources. On the diagonal East Asia has 0.94, Europe 0.84 and South Asia 0.83. So there the answer comes from the data. Cows and coal in Russia have 0.31, and there two thirds of the answer is still our map.
 
-Then look at the two side lines. If cattle in tropical Africa let out 1 Tg more, our answer for the *wetlands* of tropical Africa goes up by 0.37. Both sit in the same place, and the gas doesn't say who made it. Press the second button, and you'll see the other side of this: the errors of the two hang together, with a correlation of −0.61. Our 18 Tg for those wetlands has to be read with that. Their sum is known better than either of them.
+Then look at the two side lines. If cattle in tropical Africa let out 1 Tg more, our answer for the *wetlands* of tropical Africa goes up by 0.37. Both sit in the same place, and the gas doesn't say who made it. Press the second button, and you'll see the other side of this: the errors of the two hang together, with a correlation of −0.61. Our 19 Tg for those wetlands has to be read with that. Their sum is known better than either of them.
 
 (ftm-regions-code)=
 ## The code
@@ -305,7 +307,7 @@ sigma   [0.4  0.38 0.4  0.32]
 | the satellite's error has no map | bright deserts, snow | sources where there are none | [33.5](#ftm-bright-deserts) |
 | sources can't be negative, so they won't be | winter in the north | small negative sources | read seasons, not single months |
 
-If you remember one thing: **the sum of the sources is easy to get and the shares are not, and a tight range only tells you that there were few knobs.**
+If you remember one thing: **the sum of the sources is easy to get and the shares are not, and a tight range may only tell you that there were few knobs, or that you counted each reading as if it were alone.**
 
 Next: [33.2](#ftm-backwards) gives every box and every month a knob of its own. That's 79,488 knobs, and we can't run the model once for each. So we'll run it backwards.
 
