@@ -384,8 +384,24 @@ project:
                   title: "26.5 False alarms that come back"
             - title: "27 · Advanced persistency"
               children:
+                - file: methane/ftm_same_hour.md
+                  title: "27.1 Satellites that pass at one hour"
+                - file: methane/ftm_recharge.md
+                  title: "27.2 Leaks with memory"
+                - file: methane/ftm_on_and_off.md
+                  title: "27.3 On and off"
+                - file: methane/ftm_one_sets_off.md
+                  title: "27.4 Leaks that trigger leaks"
+                - file: methane/ftm_drifting_rate.md
+                  title: "27.5 A rate that drifts"
+                - file: methane/ftm_between_passes.md
+                  title: "27.6 Between overpasses"
+                - file: methane/ftm_found_leaking.md
+                  title: "27.7 Found because it leaked"
+                - file: methane/ftm_many_sites.md
+                  title: "27.8 Many sites"
                 - file: notebooks/population/02_intensity_gallery.ipynb
-                  title: "27.1 Intensities"
+                  title: "27.1 Intensities in plumax"
             - title: "28 · Populations"
               children:
                 - file: notebooks/population/04_stationary_numpyro_mcmc.ipynb
