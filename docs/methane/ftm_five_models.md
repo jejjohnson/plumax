@@ -10,7 +10,7 @@ keywords: ["methane", "model comparison", "Gaussian plume", "Gaussian puff", "La
 
 +++ {"part": "abstract"}
 
-We now have five ways to carry gas. Here they get the same leak and the same afternoon, and three questions. What's the mean plume? What's on one picture? When does the gas of a leak that stops come and go? For the mean, the grid is 21 % off the large eddies, particles 30 % and the plume formula 41 %. But a second large-eddy run is 19 % off the first one, and it puts the particles in front. For one picture they're all about 77 % off, and so is the true mean itself. Puffs that follow the wind of a mast don't help either. For the leak that stops, a formula that takes no time at all is right to within two minutes. But on a sunny day the cheap models keep far too much gas at the ground beyond a kilometre. On the real gas of [6.2](#ftm-closures)'s meadow the order is another one again: the grid's recipe puts 90 % of the samplers within a factor of two, the plume 85 %, and plumax's particles 66 %.
+We now have five ways to carry gas. Here they get the same leak and the same afternoon, and three questions. What's the mean plume? What's on one picture? When does the gas of a leak that stops come and go? For the mean, the grid is 22 % off the large eddies, particles 30 % and the plume formula 41 %. But a second large-eddy run is 19 % off the first one, and it puts the particles in front. For one picture they're all about 77 % off, and so is the true mean itself. Puffs that follow the wind of a mast don't help either. For the leak that stops, a formula that takes no time at all is right to within two minutes. But on a sunny day the cheap models keep far too much gas at the ground beyond a kilometre. On the real gas of [6.2](#ftm-closures)'s meadow the order is another one again: the grid's recipe puts 90 % of the samplers within a factor of two, the plume 85 %, and plumax's particles 66 %.
 
 +++
 
@@ -104,7 +104,7 @@ Width, gas on the axis and gas at the ground.
 |---|---|---|---|
 | Plume, letter A | 210 m | 41 % | 24 % |
 | Particles | 250 m | 30 % | 13 % |
-| Grid | 327 m | 21 % | 27 % |
+| Grid | 327 m | 22 % | 27 % |
 | Large eddies, cubes of 25 m | 325 m | | 19 % |
 | Large eddies, cubes of 50 m | 257 m | 20 % | |
 
