@@ -348,8 +348,16 @@ project:
           children:
             - title: "25 · Probability of detection"
               children:
-                - file: notebooks/population/03_pod_gallery.ipynb
+                - file: methane/ftm_detection_curve.md
                   title: "25.1 Detection curves"
+                - file: methane/ftm_conditions.md
+                  title: "25.2 Wind, ground and Sun"
+                - file: methane/ftm_metered.md
+                  title: "25.3 Releases and implants"
+                - file: methane/ftm_at_least_one.md
+                  title: "25.4 Seen by at least one"
+                - file: notebooks/population/03_pod_gallery.ipynb
+                  title: "25.1 Curves in plumax"
         - title: X · How often?
           children:
             - title: "26 · Persistency"
