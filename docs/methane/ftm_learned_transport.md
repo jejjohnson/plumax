@@ -69,7 +69,7 @@ $$
 \frac{\partial y}{\partial q} = \Delta t \sum_{t} A_{t+1}^\top \cdots A_{T-1}^\top\, \mathbf{e}
 $$
 
-That's the footprint. You start with a one at the sensor, and blow it upwind. `jax.vjp` does this for us, and one backwards run costs as much as a few forward runs (here five to ten, see [Step 7](#ftm-learned-transport-step-7)). We checked it: footprint times leak is the reading, to the seventh digit.
+That's the footprint. You start with a one at the sensor, and blow it upwind. `jax.vjp` does this for us, and one backwards run costs as much as a few forward runs (here five to eight, see [Step 7](#ftm-learned-transport-step-7)). We checked it: footprint times leak is the reading, to the seventh digit.
 
 (ftm-learned-transport-step-2)=
 ### Step 2: The pupils
@@ -263,12 +263,12 @@ Half an hour of wind, on four cores:
 
 | Model | The gas | One footprint |
 |---|---|---|
-| fine grid | 8 ms | 81 ms |
-| fine grid, with checkpoints | 9 ms | 49 ms |
-| same scheme on boxes | 0.5 ms | 2 ms |
-| copy of the gas | 31 ms | 71 ms |
-| copy by walls | 44 ms | 44 ms |
-| copy by shares | 55 ms | 72 ms |
+| fine grid | 10 ms | 82 ms |
+| fine grid, with checkpoints | 9 ms | 57 ms |
+| same scheme on boxes | 0.3 ms | 2 ms |
+| copy of the gas | 31 ms | 70 ms |
+| copy by walls | 39 ms | 42 ms |
+| copy by shares | 63 ms | 64 ms |
 
 Look at the first column. **Our copies are slower than what they copy.** They have a sixteenth of the boxes and a tenth of the steps, but each step goes through four layers with 16 channels. Our teacher is a flat grid that fits into the processor's fast memory. That makes it good for learning how copies fail, because we can check everything. But nobody needs a copy of it.
 

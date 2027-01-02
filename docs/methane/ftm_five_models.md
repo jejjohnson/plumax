@@ -222,14 +222,14 @@ First the price. All of them ran on the same four cores, for one map of a steady
 
 | Model | Seconds |
 |---|---|
-| Plume | 0.0002 |
-| Puffs | 0.0005 |
+| Plume | 0.0001 |
+| Puffs | 0.0006 |
 | Particles (10,000) | 1.4 |
 | Grid (boxes of 50 by 40 m) | 11 |
-| Large eddies, for an hour, cubes of 50 m | 41 |
+| Large eddies, for an hour, cubes of 50 m | 40 |
 | Large eddies, for an hour, cubes of 25 m | 1,100 |
 
-From the first to the last it's a factor of several million. So the question is where that money buys you something.
+From the first to the last it's a factor of about ten million. So the question is where that money buys you something.
 
 | Your question | Take | Why |
 |---|---|---|

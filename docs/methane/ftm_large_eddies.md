@@ -225,8 +225,8 @@ One picture is 156 % off the mean plume. That isn't noise in the instrument, it'
 
 | Cubes | How many | One hour of wind takes |
 |---|---|---|
-| 100 m | 46,080 | 4 seconds |
-| 50 m | 368,640 | 41 seconds |
+| 100 m | 46,080 | 5 seconds |
+| 50 m | 368,640 | 40 seconds |
 | 25 m | 2,949,120 | 18 minutes |
 
 (Four cores, no graphics card, in JAX, with one gas.) In theory each halving costs 16 times as much. From 50 to 25 m it's 27 times, because three million cubes don't fit into the processor's fast memory any more. Cubes of 12.5 m would take a night for each hour.
