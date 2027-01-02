@@ -81,7 +81,7 @@ $$
 
 {
   "figure": "speed",
-  "alt": "The speed of the reaction of methane and OH against the warmth of the air, from 0.34 at 200 K to 7.9 at 310 K in units of 10 to the minus 15 cubic centimetres a second"
+  "alt": "The speed of the reaction of methane and OH against the warmth of the air, from 0.34 at 200 K to 8.0 at 310 K in units of 10 to the minus 15 cubic centimetres a second"
 }
 :::
 
@@ -129,7 +129,7 @@ So it's a tropical business. The Arctic has the most methane of all places and h
 Press play to follow it through the year.
 ::::
 
-In July methane burns in the lowest kilometres between the equator and 45° N, above all over warm land. Over the year, 53 % burns below 3 km and 83 % below 6. The air between 28° S and 28° N, which is 47 % of the globe, does 72 % of it.
+In July methane burns above all in the lowest kilometres between the equator and 45° N, over the sea as much as over land. Over the year, 53 % burns below 3 km and 83 % below 6. The air between 28° S and 28° N, which is 47 % of the globe, does 72 % of it.
 
 The planet as a whole burns 449 Tg a year in January and 525 in August. That's only a small swing, because the two halves take turns. But each half on its own swings a lot. That's why you see the seasons at a station and not in the sum.
 
@@ -186,7 +186,7 @@ In the far north it takes more. At Svalbard the flasks are lowest in July. With 
 
 {
   "figure": "misses",
-  "alt": "How far three models miss the season at 47 stations. South of 20 degrees south the full model misses by 2 to 5 ppb and the steady fire by about 12. In the north all of them miss by 6 to 34"
+  "alt": "How far three models miss the season at 47 stations. South of 20 degrees south the full model misses by 2 to 5 ppb and the steady fire by about 12. In the north all of them miss by 6 to 42"
 }
 :::
 
@@ -202,7 +202,7 @@ Here's the typical miss of each, the median over the stations of a zone. The num
 | 20° to 50° N (20) | 12.7 | 17.0 | 16.7 | 16.3 | 12.2 |
 | North of 50° N (10) | 9.4 | 15.1 | 20.3 | 11.3 | 11.8 |
 
-North of 50° N there's a third player, and it surprised me. With neither season in the model, the winds alone still make one of 21 ppb: low in August, high in April. In summer the gas is stirred up high, and in winter it stays near the ground, and the flasks are at the ground. So up there you can't read the fire off a station without a good model of the air.
+North of 50° N there's a third player, and it surprised me. With neither season in the model, the winds alone still make one of 22 ppb: low in August, high in April. In summer the gas is stirred up high, and in winter it stays near the ground, and the flasks are at the ground. So up there you can't read the fire off a station without a good model of the air.
 
 Look at the third row. Between 20 and 50° N the full model is no better than saying that there's no season at all. That's where the cities, the rice and the gas fields are. A box of 400 km puts all of that into the same air as the station on the coast next to it. Over all stations, the full model wins against "no season" at 33 of 47.
 

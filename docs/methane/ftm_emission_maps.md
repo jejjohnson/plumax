@@ -2,7 +2,7 @@
 title: "32.4 · Emission maps: farms, fossil, waste, wetlands, fire"
 subtitle: "Follow the methane · the whole globe"
 short_title: "32.4 Emission maps"
-description: "Ten public maps of where methane comes from, and a second map for four of them. Oil and gas differ by 79 against 43 Tg a year, and for rice 39 percent of the gas would have to move to another place. One pixel in India holds 8 Tg of cattle methane. Far stations hardly notice another map of rice. Another map of wetlands moves them as much as the model is wrong anyway."
+description: "Ten public maps of where methane comes from, and a second map for four of them. Oil and gas differ by 79 against 43 Tg a year, and for rice 39 percent of the gas would have to move to another place. One pixel in India holds 8 Tg of cattle methane. Far stations hardly notice another map of rice. Another map of wetlands moves them by 7 ppb, and the model is wrong by 10 anyway."
 label: "ftm-emission-maps"
 date: "2027-01-02"
 keywords: ["methane", "emission inventory", "EDGAR", "WetCHARTs", "GFEI", "wetlands", "tagged tracers"]
@@ -72,7 +72,7 @@ It works because everything that happens to methane here is in proportion to the
 
 {
   "figure": "sources",
-  "alt": "A map of the methane from wetlands: strongest in the Amazon, the Congo, South Sudan, Bangladesh and Indonesia, with a weaker belt over Canada and Siberia"
+  "alt": "A map of the methane from wetlands: strongest in the Congo, the Amazon and Indonesia, with a weaker belt over Canada and Siberia"
 }
 :::
 
@@ -155,7 +155,7 @@ Rice is the opposite case. The totals are 10 % apart, and it looks as if everybo
 
 {
   "figure": "swamps",
-  "alt": "Ten models of the wetlands by month. The nine of WetCHARTs lie between about 100 and 250 Tg a year, and LPJ climbs from 137 in winter to 280 in summer"
+  "alt": "Ten models of the wetlands by month. The nine of WetCHARTs lie between about 100 and 235 Tg a year, and LPJ climbs from 137 in winter to 280 in summer"
 }
 :::
 
@@ -184,10 +184,10 @@ Be careful with such a fan of models. The nine share their maps of water and the
 }
 :::
 
-Two years of each source. The grey bars are the South Pole.
+The second year of each source, after an empty start. The grey bars are the South Pole.
 ::::
 
-In Alaska, two years of wetlands add 94 ppb. That sounds like a lot, until you look at the grey bar: 62 of them are at the South Pole, too. What came out a year or two ago is spread over the globe by now. Only the last months show where it came from. So from a flask in Alaska, 32 ppb are what the wetlands really say about the north.
+In Alaska, wetlands add 94 ppb in the second year after an empty start. That sounds like a lot, until you look at the grey bar: 62 of them are at the South Pole, too. What came out a year or two ago is spread over the globe by now. Only the last months show where it came from. So from a flask in Alaska, 32 ppb are what the wetlands really say about the north.
 
 Korea is another story. Waste adds 63 ppb more than at the South Pole there and coal 53, because China is right next door. That station sees what its neighbours do, and our box of 400 km can't get its wind from the sea right.
 
@@ -205,11 +205,11 @@ Swap one map for its rival, let the model carry both from an empty start, and re
 | Rice: GRPI for EDGAR | +1 ppb | 2.2 ppb |
 | Wetlands: LPJ for WetCHARTs | +27 ppb | 6.9 ppb |
 
-The first column looks like good news, and it would go on growing for ten years and more. Flasks are good to 1 or 2 ppb, so 21 should be easy to see. But the level also depends on the drain, and a drain that's 6 % stronger hides 35 Tg of oil and gas. We had that in [31.4](#ftm-leaks-or-oh). So only the pattern is left. There the model itself is off by 22 ppb. Most of that comes from four stations next to big sources, and over the other 46 it's 10. On those, another map of rice changes the pattern by 0.6 ppb, coal by 3.0, oil and gas by 4.4, and wetlands by 7.0. So the stations can't tell two maps of rice apart. For oil and gas it's hard. The wetlands are nearly as large as the model's own error.
+The first column looks like good news, and it would go on growing for ten years and more. Flasks are good to 1 or 2 ppb, so 21 should be easy to see. But the level also depends on the drain, and a drain that's 6 % stronger hides 35 Tg of oil and gas. We had that in [31.4](#ftm-leaks-or-oh). So only the pattern is left. There the model itself is off by 22 ppb. Most of that comes from four stations next to big sources, and over the other 46 it's 10. On those, another map of rice changes the pattern by 0.6 ppb, coal by 3.0, oil and gas by 4.4, and wetlands by 7.0. So the stations can't tell two maps of rice apart. For oil and gas it's hard. The wetlands come closest, with about three quarters of the model's own error.
 
 The rice is the most telling. Its two maps disagree about the place of 39 % of the gas, and a typical station moves by less than 1 ppb against the others. For a station that's far away, the wind has done what it does to all maps.
 
-Near a source it's different. In the north of Alaska, LPJ's wetlands add 30 ppb more against the other stations than those of WetCHARTs. That one would be hard to miss. And on Sumatra there's a station, Bukit Kototabang. With GFEI's coal, which doesn't have that pixel, it drops by 18 ppb against the others. But don't read a verdict into that. The flasks there are some 20 ppb above our model even with the pixel, so something else is missing around it.
+Near a source it's different. In the north of Alaska, LPJ's wetlands add 30 ppb more against the other stations than those of WetCHARTs. That one would be hard to miss. And on Sumatra there's a station, Bukit Kototabang. With GFEI's coal, which doesn't have that pixel, it drops by 18 ppb against the others. But don't read a verdict into that. Against the others, the flasks there are already some 14 ppb above our model even with the pixel, so something else is missing around it.
 
 ::::{figure}
 :label: fig-ftm-emission-maps-mixer

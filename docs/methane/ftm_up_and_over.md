@@ -27,7 +27,7 @@ It's the same in the ocean. The mean current of a one-degree box hardly goes dow
 
 ### Running example: the same year, and two clocks
 
-We keep the model and the winds of 2019. To check it we use two things that nature marked for us. The first is sulphur hexafluoride, the gas of the power grid that also timed the two boxes of [31.2](#ftm-two-boxes-step-2). The second is the age of the air: balloons and planes brought down air from 15 to 30 km, and the gases in it say how long ago it left the ground [@garny2024age].
+We keep the model and the winds of 2019. To check it we use two things that nature marked for us. The first is sulphur hexafluoride, the gas of the power grid that also timed the two boxes of [31.2](#ftm-two-boxes-step-2). The second is the age of the air: balloons and planes brought down air from up to 33 km, and the gases in it say how long ago it left the ground [@garny2024age].
 
 (ftm-up-and-over-idea)=
 ## The idea
@@ -194,7 +194,7 @@ We ask the model with a clock. Every box of air gets older by a year each year, 
 
 {
   "figure": "ages",
-  "alt": "The age of the air in the model by latitude and height. Below 10 km it's some weeks to months. Above, it grows to one year at 20 km and nearly two at 35, and up to 25 km it's younger over the equator than at the poles at the same height"
+  "alt": "The age of the air in the model by latitude and height. Below 10 km it's some weeks to months. Above, it grows to one year at 20 km and nearly two at 35, and up to about 22 km it's younger over the equator than at the poles at the same height"
 }
 :::
 
