@@ -2,7 +2,7 @@
 title: "33.3 · The ensemble way: a localised filter"
 subtitle: "Follow the methane · the whole globe"
 short_title: "33.3 A localised filter"
-description: "«DESC»"
+description: "Invert the planet's methane without a backward model: 32 worlds run side by side, each wrong in its own way, and their spread says how sources and readings go together. We see why a small crowd invents ties across the globe, how a bell of 1,500 km cures that, and how close the filter comes to the closed answer for 2019."
 label: "ftm-local-filter"
 date: "2027-01-02"
 keywords: ["methane", "ensemble Kalman filter", "LETKF", "localisation", "sampling error", "inflation", "smoother lag", "TROPOMI"]
@@ -10,7 +10,7 @@ keywords: ["methane", "ensemble Kalman filter", "LETKF", "localisation", "sampli
 
 +++ {"part": "abstract"}
 
-«ABSTRACT»
+[33.2](#ftm-backwards) needed a model that runs backwards, and gave us no error bars. Here we do without the first and get the second. We run 32 worlds side by side, each with its own sources, and look at which sources go together with which readings. Such a small crowd also sees ties that aren't there, such as between Europe and the other side of the world. So we only let a box listen to readings around it. For 2019, with TROPOMI alone, the filter lands within the ranges of the closed answer for all 24 sources. But it knows the sum of the planet only half as well: 555 Tg, with a 90 % range of 530 to 580.
 
 +++
 
@@ -78,7 +78,7 @@ This kind of filter is called LETKF, the local ensemble transform Kalman filter 
 (ftm-local-filter-step-1)=
 ### Step 1: Ties that aren't there
 
-A small crowd has a fault. Throw 32 dice pairs, and the two dice will seem to go together a bit, by luck alone. Now do that for thousands of boxes.
+A small crowd has a fault. Throw 32 pairs of dice, and the two dice will seem to go together a bit, by luck alone. Now do that for thousands of boxes.
 
 ::::{figure}
 :label: fig-ftm-local-filter-ties
@@ -153,12 +153,56 @@ There's a third knob, inflation. Each update makes the crowd narrower, and a cro
 (ftm-local-filter-step-4)=
 ### Step 4: A year with 32 worlds
 
-«STEP4»
+Now the real thing: 3,312 boxes with two kinds of sources each, 32 worlds with their own sources and first air, and a satellite pass every half month. The bell is at 1,500 km, like in @pendergrass2025. One year takes half an hour.
+
+::::{figure}
+:label: fig-ftm-local-filter-change
+
+:::{anywidget} figures/local_filter.mjs
+:css: figures/start.css
+
+{
+  "figure": "change",
+  "alt": "Changes of the sources by box for 32 worlds with a bell: less over eastern China and the Congo, more over India and the Amazon; without a bell the map is speckled, with boxes of opposite sign next to each other"
+}
+:::
+
+Compare the three crowds, and then the known world.
+::::
+
+With the bell the map looks like the one of [33.2](#ftm-backwards-step-5), with less over eastern China and the Congo, and more over India and the Amazon. It has seen no backward model and no flask.
+
+Now press "no bell". The large patches stay, but the map gets speckled. Europe has one blue box among pale ones, and the west of North America has red and blue side by side. In the known world you can check it: with the bell 5 of 24 truths fall outside of the 90 % ranges, and without it 9. By luck 2 or 3 would. The ranges are a third narrower, and that's the crowd being sure of itself again.
+
+Is the satellite fitted? Each half month we look before we update, so it's a real forecast. It misses the satellite by 9 to 11 ppb for most of the year, by 14 in October, and by 10 at the end. So it doesn't drift away.
 
 (ftm-local-filter-step-5)=
 ### Step 5: Against the closed answer
 
-«STEP5»
+[33.1](#ftm-regions) can solve nearly the same problem in closed form, with the satellite alone. That's what the filter should come out with.
+
+::::{figure}
+:label: fig-ftm-local-filter-against
+
+:::{anywidget} figures/local_filter.mjs
+:css: figures/start.css
+
+{
+  "figure": "against",
+  "alt": "The crowd of 32 worlds against the closed answer for 24 sources: all crowd answers lie within the closed 90 % ranges"
+}
+:::
+
+Blue is the crowd with its own range, orange the closed answer from the satellite alone.
+::::
+
+All 24 sources of the filter lie within the 90 % ranges of the closed answer, and they're typically 2.5 Tg apart. East Asia is at 55 Tg, and the closed answer at 51. The filter's ranges come for free, straight from the spread of the worlds.
+
+The sum is where you pay for the bell. The filter says 555 Tg with a range of 530 to 580, and the closed answer 573. Without the bell the range is 556 to 577. The slow rise of the whole planet is in every reading, a little. But each box only hears those around it, and for each of them alone the whisper is too quiet. So the filter knows the sum only half as well. If you care about the total, give it one extra number for the whole world that hears everything.
+
+In the known world it's typically off by 5.5 Tg a source. The closed answer is at 4.8 and the maps at 6.5. Without the bell it's 5.8. The crowd of 12 worlds got 5.2, a bit better than 32, and that's luck. Our small world in [Step 2](#ftm-local-filter-step-2) ran each crowd eight times, and a single year can't show a difference that small.
+
+And the flasks, which neither of them has seen? The filter misses them by 21 ppb, and the closed answer by 20. The maps miss them by 16. So at the ground both are *worse* than no inversion at all, as we saw in [33.1](#ftm-regions-step-2). A satellite alone isn't enough here, whichever way you solve it.
 
 (ftm-local-filter-code)=
 ## The code

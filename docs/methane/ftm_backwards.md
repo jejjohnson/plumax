@@ -2,7 +2,7 @@
 title: "33.2 · Global 4D-Var: a flux for every cell"
 subtitle: "Follow the methane · the whole globe"
 short_title: "33.2 Global 4D-Var"
-description: "«DESC»"
+description: "Can an inversion find a methane flux for every box of the globe? With 79,488 unknowns you can't run the model once for each. So we run it backwards. We draw footprints of single readings on the globe, check the backward model to five digits, and solve for 2019 in twelve rounds of conjugate gradients."
 label: "ftm-backwards"
 date: "2027-01-02"
 keywords: ["methane", "4D-Var", "adjoint model", "footprint", "conjugate gradients", "atmospheric inversion", "JAX", "TROPOMI"]
@@ -10,7 +10,7 @@ keywords: ["methane", "4D-Var", "adjoint model", "footprint", "conjugate gradien
 
 +++ {"part": "abstract"}
 
-«ABSTRACT»
+In [33.1](#ftm-regions) each region had one knob a month, and the pattern inside was fixed. Now each box gets its own: 79,488 knobs. We can't run the model once for each any more. But we can run it backwards, and one run backwards says what *all* boxes do to the misfit. We look at single readings first, and see how far back in time they can tell where gas came from: two or three months. Then we go down the hill for twelve rounds. For 2019 we get 581 Tg, next to 580 by region, and a map that shows where in China and India the changes sit. In a made-up world it's a bit closer to the truth than the regions were. What it doesn't give us is a range.
 
 +++
 
@@ -156,7 +156,26 @@ The other end has a trap as well. What was in the air on 1 January stays there f
 (ftm-backwards-step-4)=
 ### Step 4: Go down the hill
 
-«STEP4»
+Now all readings at once. We start from the maps. One run forwards and one backwards make a round, and a round takes a few minutes on four cores.
+
+::::{figure}
+:label: fig-ftm-backwards-rounds
+
+:::{anywidget} figures/backwards.mjs
+:css: figures/start.css
+
+{
+  "figure": "rounds",
+  "alt": "The map of changes round by round: after one round a bit more gas over the tropics, after five a blue spot over eastern China and orange over the Amazon and India, and after that smaller changes"
+}
+:::
+
+Move through the rounds and watch the map get sharper.
+::::
+
+The first round only lifts the tropics, and the sum jumps to 621 Tg. In the second the sum comes back. Eastern China turns blue after that, and then the map gets sharper. The cost falls from 4,492 to 2,201 after one round, 751 after five and 646 after twelve. We stop there, and that's a choice. The last two rounds still took 2 % off the cost, and moved East Asia by 2 Tg and all other sources by less. That's well inside what we know, so more rounds wouldn't tell you more.
+
+Why so few rounds for 79,488 knobs? Because the data don't speak about most of them. In [33.1](#ftm-regions) the year settled about 50 numbers out of 300. Directions that the data don't see need no steps, as long as you count each knob in units of its own error. People call that whitening, or preconditioning. Without it, an unimportant box in the ocean and a coal field in China would be measured with the same ruler, and you'd zigzag down the hill for hundreds of rounds.
 
 (ftm-backwards-answer)=
 ## The answer
@@ -164,12 +183,54 @@ The other end has a trap as well. What was in the air on 1 January stays there f
 (ftm-backwards-step-5)=
 ### Step 5: 2019, box by box
 
-«STEP5»
+::::{figure}
+:label: fig-ftm-backwards-change
+
+:::{anywidget} figures/backwards.mjs
+:css: figures/start.css
+
+{
+  "figure": "change",
+  "alt": "Changes of the year's sources for each box: less over eastern China, the Congo and the Gulf, more over the Amazon, northern India, Southeast Asia and Mexico"
+}
+:::
+
+Press "satellite only" to see what the flasks add, and then the two maps of the known world.
+::::
+
+There's less gas over eastern China, as in [33.1](#ftm-regions-step-4). But now we see where: on the plains of the east, where the coal and the rice are, and hardly in the west and north. Northern India, the Amazon and Mexico get more. The wetlands of the Congo and the oil fields around the Gulf get less.
+
+::::{figure}
+:label: fig-ftm-backwards-against
+
+:::{anywidget} figures/backwards.mjs
+:css: figures/start.css
+
+{
+  "figure": "against",
+  "alt": "Box by box against region by region for 24 sources: East Asia 84 Tg in the maps, 56 box by box and 52 by region"
+}
+:::
+
+Add the boxes of a region up again, and hold them against 33.1.
+::::
+
+Added up, the 24 sources let out 581 Tg, and the closed answer of [33.1](#ftm-regions-step-4) had 580. 23 of the 24 lie within its 90 % ranges. So two methods that share the model and the data, but not the knobs, agree. That's a good check of both.
+
+The misses are a bit smaller: 7.5 ppb for the satellite and 10.3 for the flasks, against 7.9 and 11.7. That's all you get for 276 times as many knobs. The rest of the misses isn't about sources.
 
 (ftm-backwards-step-6)=
 ### Step 6: The known world again
 
-«STEP6»
+And is it truer? The made-up world of [33.1](#ftm-regions-step-4) can tell. It has other maps, so some of its boxes are wrong in a pattern that no region's knob can repair.
+
+Go back to the map and compare "known world: answer" with "known world: truth". The large patches are there: more over India and the Amazon, less over the Gulf, the Congo and Indonesia. Both maps have a correlation of 0.70. What you can't find are the small, sharp spots. The coal maps differ from one box to the next, and we told the inversion that neighbours within 500 km are wrong together. So it smooths.
+
+By region it's typically off by 4.6 Tg a source. The maps are off by 6.5, and the closed answer of 33.1 by 5.0. So it's a bit truer than one knob a region. Where the pattern was the trouble, it helps: the Middle East comes out at 29 Tg (the truth is 27, our map had 40), and Southeast Asia at 32 (32, and 40). Where the map has nearly nothing it doesn't. The wetlands of South Asia stay at 3 Tg, and the truth is 11. And East Asia is at 84, where the truth is 72.
+
+So was it worth it? For the sum, no. For single regions, a little. But 33.1 could only tell us how much. This one also tells us where, and it doesn't ask you to draw borders first. And it scales. Halve the boxes and you have four times the knobs, and still a few dozen runs.
+
+What you don't get is the range. The cost at the bottom tells you the best answer, but not how flat the bottom is. You can draw errors for maps and readings, and do the whole thing again for each draw. That's honest, and it's 30 times the work.
 
 (ftm-backwards-code)=
 ## The code
