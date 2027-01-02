@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 2 to 27, 31, 32 and 34 are written. The numbers of chapters 7 to 21 and 24 come from the lines of methane in HITRAN, those of 22 and 23 from real pictures of oil fields, and those of 25 from real releases with a meter on them. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites. Chapter 2 has a year of measured weather from Oklahoma, Texas and New Mexico, and chapter 3 has 68 gas releases over a field in Nebraska and satellite pictures of landfills. Chapter 27 has a gas site that sensors watched every minute for 71 days, and satellite looks at landfills. Chapter 31 has the yearly records of the whole planet, and chapter 32 a year of real winds, public maps of the sources, and flasks, planes and a satellite to check them.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 1 to 27, 31, 32 and 34 are written. The numbers of chapters 7 to 21 and 24 come from the lines of methane in HITRAN, those of 22 and 23 from real pictures of oil fields, and those of 25 from real releases with a meter on them. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites. Chapter 1 puts a leak into one of those deserts, and has the answers of five teams whose leaks went through a meter. Chapter 2 has a year of measured weather from Oklahoma, Texas and New Mexico, and chapter 3 has 68 gas releases over a field in Nebraska and satellite pictures of landfills. Chapter 27 has a gas site that sensors watched every minute for 71 days, and satellite looks at landfills. Chapter 31 has the yearly records of the whole planet, and chapter 32 a year of real winds, public maps of the sources, and flasks, planes and a satellite to check them.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -70,8 +70,8 @@ L1    sentence                Follow the methane (176)   ★ core path (91)   �
 
                               I · The whole chain (2)
 L1    sentence                └── 1 One leak, once through
-L2  ○ sentence     primitive      ├── ★ 1.1 From a valve to kilograms an hour, in one pass  [compressor station]
-L2  ○ noun         primitive      └── ★ 1.2 ppb, ppm·m, kg/m², kg/h: the units and the sizes  [compressor station]
+L2  ✓ sentence     primitive      ├── ★ 1.1 From a valve to kilograms an hour, in one pass  [compressor station]
+L2  ✓ noun         primitive      └── ★ 1.2 ppb, ppm·m, kg/m², kg/h: the units and the sizes  [compressor station]
 
                               II · The gas in the wind (19)
 L2    noun                    ├── 2 The weather near the ground
@@ -423,12 +423,12 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 **Derivations.** plumax: [the core equations](../theory/equations.md) and [the notation](../theory/notation.md).
 
-**Where it breaks.** The errors multiply. Be 20% too high in each of four steps, the gas, the mask, the length and the wind, and the rate comes out 2.1 times too high, although no single step looks bad.
+**Where it breaks.** The errors multiply. Let each of four steps, the gas, the mask, the length and the wind, push the rate up by 20%, and it comes out 2.1 times the true one, although no single step looks bad. And errors can hide each other: five teams got the middle of their rates about right over a metered leak, with winds that were 24% too low.
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1.1 ★ | From a valve to kilograms an hour, in one pass | sentence | `simulate_plume` (primitive) | compressor station | source, wind, light, picture, rate; what each step throws away | new |
-| 1.2 ★ | ppb, ppm·m, kg/m², kg/h: the units and the sizes | noun | `ppm_m_to_column_mass` (primitive) | compressor station | mixing ratio, column, mass, rate; the size of a leak in every unit | new |
+| 1.1 ★ | From a valve to kilograms an hour, in one pass | sentence | `simulate_plume` (primitive) | compressor station | source, wind, light, picture, rate; what each step throws away | [written](#ftm-one-pass) |
+| 1.2 ★ | ppb, ppm·m, kg/m², kg/h: the units and the sizes | noun | `ppm_m_to_column_mass` (primitive) | compressor station | mixing ratio, column, mass, rate; the size of a leak in every unit | [written](#ftm-units-and-sizes) |
 
 (ftm-part-2)=
 ## Part II · The gas in the wind

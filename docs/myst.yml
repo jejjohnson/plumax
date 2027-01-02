@@ -70,6 +70,14 @@ project:
       children:
         - file: notebooks/tutorials.md
           title: "Contents: the whole plan"
+        - title: I · The whole chain
+          children:
+            - title: "1 · One leak, once through"
+              children:
+                - file: methane/ftm_one_pass.md
+                  title: "1.1 From a valve to kg/h"
+                - file: methane/ftm_units_and_sizes.md
+                  title: "1.2 Units and sizes"
         - title: II · The gas in the wind
           children:
             - title: "2 · The weather near the ground"
