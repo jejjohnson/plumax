@@ -209,7 +209,7 @@ By day and by night. Distances up to 800 m.
 | Particles, plumax's own gusts | 66 % |
 | The grid's recipe, Monin and Obukhov | 90 % |
 
-Particles know the most about gusts, and still they come last. By day they have half the gas at the samplers. [5.2](#ftm-gusts-by-height) found out why: near the ground the gusts of Hanna's formulas last far too long, so the gas shoots up and away. With a memory that fits the mixing near the ground, particles reach 92 %. So it isn't the kind of model that fails here, it's one number in it.
+Particles know the most about gusts, and still they come last. By day they have half the gas at the samplers. [5.2](#ftm-gusts-by-height) found out why: near the ground the gusts of Hanna's formulas last far too long, so the gas shoots up and away. With a memory that fits the mixing near the ground, particles reach 92 %. plumax has such a memory after version 0.7.2, and this page was computed with the old one. So it isn't the kind of model that fails here, it's one number in it.
 
 The grid's recipe says too much gas at 800 m, by 1.59 on sunny days. That's the same sign as in Step 2, where the gas leaves the ground faster than any of these models think. Some of it may be the grass that took up gas ([6.2](#ftm-closures)).
 

@@ -6,7 +6,11 @@ import jax.numpy as jnp
 import numpy as np
 import pytest
 
-from plumax.lagrangian.turbulence import HomogeneousTurbulence, hanna_profiles
+from plumax.lagrangian.turbulence import (
+    HannaTurbulence,
+    HomogeneousTurbulence,
+    hanna_profiles,
+)
 
 
 def test_homogeneous_at_is_constant_in_height():
@@ -125,3 +129,30 @@ def test_hanna_regime_threshold_at_h_over_abs_l_equal_one():
     unstable_sigma, _ = _hanna(-H, w_star=1.0)
     expected_u = U_STAR * (12.0 + 0.5) ** (1.0 / 3.0)
     np.testing.assert_allclose(unstable_sigma[0], expected_u, rtol=1e-6)
+
+
+# ---- the vertical timescale by day, near the ground --------------------------
+# A sunny day, h/|L| = 50: u_* = 0.4 m/s, L = -20 m, h = 1000 m, w_* = 2 m/s.
+
+SUNNY = dict(u_star=0.4, pbl_height=1000.0, obukhov_length=-20.0, w_star=2.0)
+
+
+@pytest.mark.parametrize("schmidt_number", [0.64, 1.0])
+def test_hanna_unstable_mixes_like_the_surface_layer_near_the_ground(schmidt_number):
+    # K = κ u_* z / (S φ_h) with φ_h(ζ) = (1 − 16ζ)^(−1/2); 0.15 h/σ_w at every
+    # height gives 65 m²/s at 2 m, fifty times as much as the surface layer has
+    z = np.array([2.0, 5.0, 10.0])
+    sigma, tau = hanna_profiles(jnp.asarray(z), **SUNNY, schmidt_number=schmidt_number)
+    expected = 0.4 * 0.4 * z / schmidt_number * np.sqrt(1.0 + 16.0 * z / 20.0)
+    np.testing.assert_allclose(sigma[:, 2] ** 2 * tau[:, 2], expected, rtol=1e-6)
+
+
+def test_hanna_unstable_keeps_the_mixed_layer_timescale_aloft():
+    z = jnp.array([200.0, 500.0, 900.0])
+    sigma, tau = hanna_profiles(z, **SUNNY)
+    np.testing.assert_allclose(tau[:, 2], 0.15 * 1000.0 / sigma[:, 2], rtol=1e-6)
+
+
+def test_hanna_validates_the_schmidt_number():
+    with pytest.raises(ValueError, match="schmidt_number"):
+        HannaTurbulence(0.4, 1000.0, -20.0, 2.0, schmidt_number=0.0)

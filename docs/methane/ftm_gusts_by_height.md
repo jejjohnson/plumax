@@ -65,7 +65,7 @@ Hanna collected measurements and wrote down curves for the strength $\sigma_w$ a
 
 We want to see what the memory does. So all three recipes here get the same strength, plumax's, and differ only in $\tau_w$. (By day FLEXPART's own gusts are stronger, by a tenth at 2 m and by more higher up.)
 
-- **plumax's:** $\tau_w = 0.15\,h/\sigma_w$ at every height. It's Hanna's value for the middle of the mixed air.
+- **plumax's:** $\tau_w = 0.15\,h/\sigma_w$ at every height. It's Hanna's value for the middle of the mixed air. This is the recipe of plumax up to version 0.7.2, and the one that this page tests. What we find here has changed it since ([see the code](#ftm-gusts-by-height-code)).
 - **FLEXPART's memory:** shorter near the ground, but never less than 30 s.
 - **The gradient's:** we ask what memory would give the mixing that the wind profile near the ground needs. From [5.1](#ftm-eddy-memory-step-1) we have $K = \sigma_w^2\,\tau_w$, and from [2.1](#ftm-wind-profile) we know $K$ near the ground. So
 
@@ -241,7 +241,7 @@ And sideways? Hanna's gusts across the wind give a plume that's 1.1 to 1.2 times
 (ftm-gusts-by-height-code)=
 ## The code
 
-`simulate_lagrangian` takes any object with a method `at(z)` that gives strengths and memories. So you can keep Hanna's strengths and swap in the gradient's memory in a few lines:
+After version 0.7.2, `HannaTurbulence` has the gradient's memory near the ground on a sunny day, without the fading towards the top, which changes almost nothing in this test (0.90 in the middle by day). `simulate_lagrangian` takes any object with a method `at(z)` that gives strengths and memories, so you can put the old memory back in a few lines and compare:
 
 :::{dropdown} A memory that fits the ground
 ```python
@@ -254,17 +254,14 @@ STAR, LENGTH, TOP, ROUGH = 0.3, -40.0, 1000.0, 0.008  # u*, L, top of the air, z
 LIFT = STAR * (TOP / (0.4 * -LENGTH)) ** (1 / 3)  # w*
 
 
-class Gradient(eqx.Module):
-    """Hanna's gusts, with the memory that the mixing near the ground asks for."""
+class OneMemory(eqx.Module):
+    """Hanna's gusts, with the memory of the mixed air at every height, as plumax had it."""
 
     hanna: HannaTurbulence
-    schmidt: float = 0.64
 
     def at(self, z):
         size, memory = self.hanna.at(z)
-        mixing = 0.4 * STAR * z * jnp.sqrt(1 - 16 * z / LENGTH) / self.schmidt
-        up = jnp.minimum(mixing / size[..., 2] ** 2, memory[..., 2])
-        return size, memory.at[..., 2].set(up)
+        return size, memory.at[..., 2].set(0.15 * TOP / size[..., 2])
 
 
 def wind(t, place):
@@ -277,7 +274,7 @@ def wind(t, place):
 
 
 hanna = HannaTurbulence(STAR, TOP, LENGTH, LIFT, z_floor=0.05)
-for name, air in {"plumax's memory": hanna, "the gradient's": Gradient(hanna)}.items():
+for name, air in {"up to 0.7.2": OneMemory(hanna), "plumax now": hanna}.items():
     gas = simulate_lagrangian(
         1.0, (0.0, 0.0, 0.5), air, (0, 420, 21), (-500, 500, 2), (0, 300, 100),
         n_particles=5000, t_end=300.0, dt=0.1, wind=wind, pbl_height=TOP,
@@ -289,9 +286,9 @@ for name, air in {"plumax's memory": hanna, "the gradient's": Gradient(hanna)}.i
 ```
 :::
 
-On this sunny day, which has 1,000 m of mixed air, plumax's memory at 2 m is 370 s and ours is 3.1 s. At 210 m downwind the lowest 3 m hold 6.0 against 13.1 (in 0.001 kg/m² for a leak of 1 kg/s).
+On this sunny day, which has 1,000 m of mixed air, the old memory at 2 m is 370 s and the new one 3.1 s. At 210 m downwind the lowest 3 m hold 6.0 against 13.4 (in 0.001 kg/m² for a leak of 1 kg/s).
 
-**Until plumax's recipe changes, don't use `HannaTurbulence` as it is for a leak at the ground on a sunny day.** At night, or for the mixed air as a whole, it's fine.
+**If your plumax is 0.7.2 or older, don't use its `HannaTurbulence` for a leak at the ground on a sunny day.** At night, or for the mixed air as a whole, it's fine. In newer versions take small steps near the ground: with a step of 1 s the new recipe says 0.79 of the gas on the plain, and with short ones 0.90.
 
 (ftm-gusts-by-height-breaks)=
 ## When the assumptions break
