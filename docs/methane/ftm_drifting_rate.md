@@ -10,7 +10,7 @@ keywords: ["methane", "persistency", "log-Gaussian Cox process", "overdispersion
 
 +++ {"part": "abstract"}
 
-The tanks of our gas site had three leaks in the first week and fifteen in the sixth. In 27.2 we said that they remember their last leak. In 27.4 we said that each leak sets off others. Here's a third story: nothing remembers anything, and the rate of leaks wanders, like the strength of a current that nobody measured. We write it down as a log-Gaussian Cox process and let it compete. On hidden tenths of the record, the echo beats a steady rate by 27 nats, the drift by 34, and both together by 33. So once the rate may drift, the echo adds nothing. At the other four machines none of them helps much. Is a lead of seven nats enough? We make records in which the answer is known. Where leaks do set off leaks, the drift took the lead in 2 of 40 records, and never by as much as a nat. At the tanks it's six on the same terms, so an echo alone is hard to believe. Where the rate drifts, it takes the lead in 30 of 40, mostly by little, so a shorter lead would have said nothing. And the methods of 27.2 and 27.4, alone with a drift, report a memory (a shape of 0.70) and an echo (1.3) that aren't there. For tomorrow all this buys you little: the drift forecasts the next day's leak no better than the count of the last week, and neither beats saying fifty-fifty.
+The tanks of our gas site had three leaks in the first week and fifteen in the sixth. In 27.2 we said that they remember their last leak. In 27.4 we said that each leak sets off others. Here's a third story: nothing remembers anything, and the rate of leaks wanders, like the strength of a current that nobody measured. We write it down as a log-Gaussian Cox process and let it compete. On hidden tenths of the record, the echo beats a steady rate by 27 nats, the drift by 35, and both together by 34. So once the rate may drift, the echo adds nothing. At the other four machines none of them helps much. Is a lead of eight nats enough? We make records in which the answer is known. Where leaks do set off leaks, the drift took the lead in 2 of 40 records, and never by as much as a nat. At the tanks it's six on the same terms, so an echo alone is hard to believe. Where the rate drifts, it takes the lead in 30 of 40, mostly by little, so a shorter lead would have said nothing. And the methods of 27.2 and 27.4, alone with a drift, report a memory (a shape of 0.70) and an echo (1.3) that aren't there. For tomorrow all this buys you little: the count of the last week forecasts the next day's leak better than the drift does, and only a little better than saying fifty-fifty.
 
 +++
 
@@ -122,7 +122,7 @@ Now all the explanations, on tenths of the record that they haven't seen.
 
 {
   "figure": "rivals",
-  "alt": "Gains over a steady rate on hidden days at five machines. At the tanks an echo gains 27 nats, a drift 34 and both together 33. At the production unit, the first wellheads and the separator all gains are between 2 and 4, and at the second wellheads they are below zero"
+  "alt": "Gains over a steady rate on hidden days at five machines. At the tanks an echo gains 27 nats, a drift 35 and both together 34. At the production unit, the first wellheads and the separator all gains are between 2 and 4, and at the second wellheads they are below zero"
 }
 :::
 
@@ -133,10 +133,10 @@ If echo and drift both did something, the green bar would be the highest.
 |---|---|
 | a steady rate | 0 |
 | an echo, for the tanks alone | 27 nats |
-| **a drift** | **34 nats** |
-| a drift and an echo | 33 nats |
+| **a drift** | **35 nats** |
+| a drift and an echo | 34 nats |
 
-The drift leads by 7 nats, and adding the echo to it gains nothing. So whatever the echo saw at the tanks, the drift explains it at least as well: a bad stretch of two or three weeks, in which leaks were frequent, and no need for one to cause the next.
+The drift leads by 8 nats, and adding the echo to it gains nothing. So whatever the echo saw at the tanks, the drift explains it at least as well: a bad stretch of two or three weeks, in which leaks were frequent, and no need for one to cause the next.
 
 Look also at *what* the echo has to say to keep up. Each leak would set off two more (1.6 to 2.4), over a day and a half or longer. About half of those fall in hours in which nobody could tell them from other leaks. So in the list that's one child per leak, again and again: a chain that hardly ever ends. That isn't a valve that opens because another one did. It's an echo that tries to be a drift.
 
@@ -194,7 +194,7 @@ Each dot is a made record, the blue line is our tanks. No echo world comes near 
 | only an echo | 2 of 40 | 0 of 40 |
 | only a drift | 30 of 40 | 4 of 40 |
 
-(The lead here is six nats and not seven, since this is the fit to the whole record. Hiding tenths of 80 made records would take too long.)
+(The lead here is six nats and not eight, since this is the fit to the whole record. Hiding tenths of 80 made records would take too long.)
 
 So one echo, of one size and one length, doesn't make a record like ours. A drift does, now and then. That's a real answer, and it has a limit: we compared *two* stories. A third one, with a new pump for three weeks, isn't on the list. And look at the drift worlds again: in ten of 40 the wrong story wins. With a lead of one or two nats, you'd have to say "I don't know".
 
@@ -211,23 +211,23 @@ For the crew only one thing counts: will there be a leak in the next 24 hours? W
 
 {
   "figure": "ahead",
-  "alt": "Chance of a leak at the tanks in the next day, by three forecasts, and whether one came. The drift and the count of the last week both rise to above 90 percent in October and fall again, the drift more carefully. The count of all days so far stays too low in the bad weeks and too high at the end"
+  "alt": "Chance of a leak at the tanks in the next day, by three forecasts, and whether one came. The drift and the count of the last week both rise to above 90 percent in October and fall again, the drift sooner. The count of all days so far rises slowly to 68 percent and stays too high at the end"
 }
 :::
 
-Dots on top are days with a leak. The last week's count does as well as the drift, and is bolder.
+Dots on top are days with a leak. The last week's count does best, and it needs no model.
 ::::
 
 | forecast for the next day | Brier score |
 |---|---|
-| all days so far | 0.36 |
-| the count of the last 7 days | 0.27 |
-| the drift | 0.27 |
+| all days so far | 0.26 |
 | always "50 %" | 0.25 |
+| the drift | 0.24 |
+| **the count of the last 7 days** | **0.23** |
 
-That's sobering, twice. First, the drift isn't better than last week's count, which takes a spreadsheet and five minutes. (Each forecast knows only the days before it. The drift learns its three numbers as it goes, and in the first weeks it has almost nothing to learn from.) And second, neither is better than somebody who says "fifty-fifty" every morning. There was a leak on 55 % of the days, and that's the hardest place for a forecast to shine.
+That's sobering, twice. First, the drift loses to last week's count, which takes a spreadsheet and five minutes. (Each forecast knows only the days before it. The drift learns its three numbers as it goes, and in the first weeks it has almost nothing to learn from.) And second, even the winner is only a little better than somebody who says "fifty-fifty" every morning. There was a leak on 55 % of the days, and that's the hardest place for a forecast to shine.
 
-The one clear result is the first row. The count of *all* days is the worst of the lot: it's too slow on the way up, and on the way down it still warns of October. If you believe that a rate can change, forget old days.
+Last place goes to the count of *all* days, behind the coin. It's too slow on the way up, and on the way down it still warns of October. If you believe that a rate can change, forget old days.
 
 What do you get from the model, then? A curve for the past with an honest error bar, and a reason not to believe in aftershocks. For tomorrow you need what the record doesn't have: the pressure, the pump hours, the weather at the site.
 
