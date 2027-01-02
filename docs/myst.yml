@@ -448,6 +448,20 @@ project:
                   title: "32.4 Emission maps"
                 - file: methane/ftm_what_it_sees.md
                   title: "32.5 What the model should see"
+            - title: "33 · Invert the planet"
+              children:
+                - file: methane/ftm_regions.md
+                  title: "33.1 Regions and responses"
+                - file: methane/ftm_backwards.md
+                  title: "33.2 Global 4D-Var"
+                - file: methane/ftm_local_filter.md
+                  title: "33.3 The ensemble way"
+                - file: methane/ftm_sources_and_oh.md
+                  title: "33.4 Sources and OH together"
+                - file: methane/ftm_bright_deserts.md
+                  title: "33.5 Bright deserts, stripes"
+                - file: methane/ftm_late_peak.md
+                  title: "33.6 Wetlands and a late peak"
             - title: "34 · The planet's plumes"
               children:
                 - file: methane/ftm_scan_the_world.md
