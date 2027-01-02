@@ -96,6 +96,12 @@ project:
                   title: "3.1 The plume forwards"
             - title: "4 · The Gaussian puff"
               children:
+                - file: methane/ftm_one_puff.md
+                  title: "4.1 One puff, then many"
+                - file: methane/ftm_film.md
+                  title: "4.2 Changing wind and leak"
+                - file: methane/ftm_random_paths.md
+                  title: "4.3 Random puff paths"
                 - file: notebooks/gauss_puff/01_gaussian_puff_forward.ipynb
                   title: "4.1 The puff forwards"
                 - file: notebooks/gauss_puff/03_puff_state_estimation.ipynb
