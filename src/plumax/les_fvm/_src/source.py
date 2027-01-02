@@ -6,10 +6,10 @@ The source enters the tracer equation as
 
 where ``q(t) [kg/s]`` is the instantaneous emission rate and ``ρ_s`` is a
 unit-mass spatial profile (integrates to 1 over the interior volume).  We
-use a Gaussian profile centred at the release point with a small
-isotropic radius; this is the standard way to regularise a Dirac point
-source on a finite grid, and the radius should be comparable to the
-grid spacing.
+use a Gaussian profile centred at the release point, half a cell
+wide (one σ) along each axis unless the caller gives a radius: wide enough to keep
+a release between two centres where it is, and too narrow to lift a ground release
+off the ground.
 
 A source is a :class:`sesmax_core.ForcingTerm`: a forcing, the field in time, and
 a placement, which writes that field into the padded tendency. An emission rate
@@ -21,6 +21,7 @@ spatial 4D-Var inversion.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -148,9 +149,9 @@ def make_gaussian_source(
     source_location : tuple (x, y, z)
         Release point [m].  Must lie inside the interior domain.
     source_radius : float, optional
-        Isotropic Gaussian radius [m].  Defaults to ``2 · max(dx, dy, dz)``
-        — wide enough to avoid single-cell aliasing without smearing the
-        plume.
+        Isotropic Gaussian radius [m].  By default each axis has a radius of
+        half its own spacing, so the gas starts in the cell of the release and
+        the ones that touch it, and its mean stays at the release.
 
     Returns
     -------
@@ -188,19 +189,26 @@ def make_gaussian_source(
                 f"≥ 0 (got {emission_rate!r})"
             )
 
+    spacing = (plume_grid.dx, plume_grid.dy, plume_grid.dz)
     if source_radius is None:
-        source_radius = 2.0 * max(plume_grid.dx, plume_grid.dy, plume_grid.dz)
+        # half of each side: cells are often flat, and a radius that fits the long
+        # side would lift a ground release over many layers
+        radius_x, radius_y, radius_z = (0.5 * side for side in spacing)
     else:
-        source_radius = float(source_radius)
-        check_positive(source_radius, "source_radius", error=ParameterError)
+        check_positive(float(source_radius), "source_radius", error=ParameterError)
+        radius_x = radius_y = radius_z = float(source_radius)
 
     X, Y, Z = coord_arrays_from_grid(plume_grid)
-    # r² = (x − x_s)² + (y − y_s)² + (z − z_s)²
-    squared_distance = (X - source_x) ** 2 + (Y - source_y) ** 2 + (Z - source_z) ** 2
-    # ρ ∝ exp(−r² / (2 σ²))
-    profile = jnp.exp(-squared_distance / (2.0 * source_radius**2))
+    # r² = ((x − x_s) / σ_x)² + ((y − y_s) / σ_y)² + ((z − z_s) / σ_z)²
+    squared_distance = (
+        ((X - source_x) / radius_x) ** 2
+        + ((Y - source_y) / radius_y) ** 2
+        + ((Z - source_z) / radius_z) ** 2
+    )
+    # ρ ∝ exp(−r² / 2)
+    profile = jnp.exp(-0.5 * squared_distance)
     # Normalise so ∫ density dV = 1 over the interior (discrete sum × Δx Δy Δz).
-    cell_volume = plume_grid.dx * plume_grid.dy * plume_grid.dz
+    cell_volume = math.prod(spacing)
     total = jnp.sum(profile) * cell_volume
     density = profile / total
     # S = q ρ_s, one pattern over the flattened interior

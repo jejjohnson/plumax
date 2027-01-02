@@ -370,7 +370,11 @@ def test_adaptive_solver_is_linear_in_the_emission_rate(solver):
     def concentration(rate: float):
         ds = simulate_eulerian_dispersion(
             **_common_kwargs(
-                solver=solver, emission_rate=rate, t_end=100.0, save_interval=50.0
+                solver=solver,
+                emission_rate=rate,
+                t_end=100.0,
+                save_interval=50.0,
+                source_radius=50.0,
             )
         )
         return ds["concentration"].values / rate

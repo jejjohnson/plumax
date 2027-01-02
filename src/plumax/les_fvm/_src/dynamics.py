@@ -42,7 +42,8 @@ class Advect(sx.Term):
         plume_grid: The grid the tracer lives on.
         wind_field: The wind, evaluated at the time of each call.
         horizontal_bc: Lateral boundary conditions of the tracer.
-        vertical_bc: Bottom and top boundary conditions of the tracer.
+        vertical_bc: Bottom and top boundary conditions of the tracer. A
+            ``neumann`` bottom is the ground, which no wind crosses.
         scheme: Horizontal reconstruction scheme, one of the names
             :func:`~plumax.les_fvm.advection.advection_tendency` takes.
 
@@ -91,6 +92,7 @@ class Advect(sx.Term):
             self.plume_grid,
             method=self.scheme,
             horizontal_bc=self.horizontal_bc,
+            vertical_bc=self.vertical_bc,
         )
         return _interior_only(tendency, self.plume_grid)
 

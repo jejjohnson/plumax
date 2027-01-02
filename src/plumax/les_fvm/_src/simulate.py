@@ -110,7 +110,8 @@ def simulate_eulerian_dispersion(
     source_location : tuple (x, y, z)
         Release point [m].
     source_radius : float, optional
-        Gaussian source radius [m].  Defaults to ``2 · max(dx, dy, dz)``.
+        Gaussian source radius [m].  Defaults to half the cell along
+        each axis; see :func:`~plumax.les_fvm.source.make_gaussian_source`.
     wind_schedule : WindSchedule, optional
     uniform_wind : (u, v, w), optional
     wind_field : PrescribedWindField, optional

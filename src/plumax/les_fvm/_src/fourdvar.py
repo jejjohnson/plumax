@@ -714,7 +714,8 @@ def build_forward(
         control: Per-cell surface flux control, injected through
             :func:`~plumax.les_fvm.source.make_surface_flux_source`.
         eddy_diffusivity: Constant scalar ``K`` or ``(K_h, K_z)`` [m²/s].
-        source_radius: Gaussian source radius [m] (defaults to ``2·max(dx,…)``).
+        source_radius: Gaussian source radius [m] (defaults to half the cell
+            along each axis).
         advection_scheme: Reconstruction scheme (``"upwind1"`` is the robust,
             cheap default for inversion; WENO variants are available).
         receptor_index: Optional ``(n_obs, 2)`` ``(iy, ix)`` receptor cells.

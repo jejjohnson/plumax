@@ -184,3 +184,24 @@ def test_implicit_diffusion_splits_the_model():
     np.testing.assert_allclose(
         explicit + implicit, whole, rtol=0, atol=1e-13 * np.abs(whole).max()
     )
+
+
+@pytest.mark.parametrize("bottom, closed", [("neumann", True), ("outflow", False)])
+def test_rising_wind_brings_no_tracer_through_the_ground(bottom, closed):
+    # u = -a x, w = a z keeps even air even: what blows in from the sides rises,
+    # and nothing comes through the ground at z = 0
+    rate = 0.01
+    grid = make_grid((-80.0, 80.0, 8), (0.0, 80.0, 4), (0.0, 80.0, 8))
+    wind = wind_field_from_callable(
+        grid, lambda t, x, y, z: (-rate * x, 0 * x, rate * z)
+    )
+    conditions = build_default_concentration_bc(
+        bc_x=("outflow", "outflow"), bc_z=(bottom, "outflow")
+    )
+    for scheme in ("upwind1", "weno5"):
+        advect = Advect(grid, wind, *conditions, scheme=scheme)
+        tendency = advect(0.0, jnp.ones(grid.shape))[1:-1, 1:-1, 1:-1]
+        ground = np.asarray(tendency[0, :, 1:-1])
+        # an open bottom lets w = a dz / 2 of the lowest centre in
+        expected = 0.0 if closed else rate / 2
+        np.testing.assert_allclose(ground, expected, atol=1e-7)
