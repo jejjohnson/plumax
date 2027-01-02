@@ -250,8 +250,8 @@ Halve the side of the boxes. There are eight times as many of them, and the step
 | Boxes | How many | Seconds for 25 minutes of wind |
 |---|---|---|
 | 100 m | 4,752 | 1.9 |
-| 50 m | 38,016 | 2.4 |
-| 25 m (10 m high) | 190,080 | 8.0 |
+| 50 m | 38,016 | 2.5 |
+| 25 m (10 m high) | 190,080 | 7.9 |
 
 (On a machine with four cores and no graphics card.)
 
