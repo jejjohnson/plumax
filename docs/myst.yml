@@ -392,6 +392,20 @@ project:
                   title: "28.1 The thinned process, fitted"
                 - file: notebooks/population/01_missing_mass_paradox.ipynb
                   title: "28.3 The missing mass"
+        - title: XII · The whole globe
+          children:
+            - title: "31 · The planet as a few boxes"
+              children:
+                - file: methane/ftm_one_box.md
+                  title: "31.1 One box"
+                - file: methane/ftm_two_boxes.md
+                  title: "31.2 Two boxes"
+                - file: methane/ftm_isotopes.md
+                  title: "31.3 Isotopes"
+                - file: methane/ftm_leaks_or_oh.md
+                  title: "31.4 More leaks or less OH?"
+                - file: methane/ftm_what_a_cut_buys.md
+                  title: "31.5 What a cut buys"
     - title: Design
       children:
         - file: design/roadmap.md
