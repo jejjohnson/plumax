@@ -21,7 +21,7 @@ Until now we asked one question of one picture: is there a plume, how large is i
 
 It matters a lot. A leak of 10 t/h that is on for one day in ten loses as much gas in a year as a leak of 1 t/h that never stops. And you'd handle the two differently. For the second one you send somebody tomorrow. For the first one you'd better know when to come.
 
-### Running example: a well in the desert
+### Running example: a desert well
 
 We know this place from [11.1](#ftm-two-bands): a device beside an oil well in the Hassi Messaoud field in Algeria. @varon2021 found that it leaked from 9 October 2019 to 9 August 2020. Sentinel-2 passed 121 times in these ten months.
 
@@ -103,7 +103,7 @@ Nine in ten of these short records say something between 53 and 87 %. The luckie
 The second button takes 15 passes in a row, as a real campaign would. It looks about the same here. That's good news, since it says that one pass doesn't tell much about the next. It won't always be so.
 
 (ftm-seen-k-of-n-step-2)=
-### Step 2: Three ways to draw the range
+### Step 2: Three ways to a range
 
 **The one from school.** The share of $n$ looks scatters by $\sqrt{\pi (1 - \pi) / n}$, so add and subtract 1.64 of these for a range of 90 %:
 
