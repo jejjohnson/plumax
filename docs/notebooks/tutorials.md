@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 2, 3, 7 to 27 and 31 are written. The numbers of chapters 7 to 21 and 24 come from the lines of methane in HITRAN, those of 22 and 23 from real pictures of oil fields, and those of 25 from real releases with a meter on them. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites. Chapter 2 has a year of measured weather from Oklahoma, Texas and New Mexico, and chapter 3 has 68 gas releases over a field in Nebraska and satellite pictures of landfills. Chapter 27 has a gas site that sensors watched every minute for 71 days, and satellite looks at landfills. Chapter 31 has the yearly records of the whole planet.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 2 to 4, 7 to 27, 31 and 32 are written. The numbers of chapters 7 to 21 and 24 come from the lines of methane in HITRAN, those of 22 and 23 from real pictures of oil fields, and those of 25 from real releases with a meter on them. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites. Chapter 2 has a year of measured weather from Oklahoma, Texas and New Mexico, and chapter 3 has 68 gas releases over a field in Nebraska and satellite pictures of landfills. Chapter 27 has a gas site that sensors watched every minute for 71 days, and satellite looks at landfills. Chapter 31 has the yearly records of the whole planet, and chapter 32 a year of real winds, public maps of the sources, and flasks, planes and a satellite to check them.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -278,11 +278,11 @@ L3  ✓ noun                    │   ├── ★ 31.3 Isotopes: microbes, fos
 L3  ✓ adjective               │   ├── ★ 31.4 More leaks or less OH? Why the growth is ambiguous  [world]
 L3  ✓ verb                    │   └──   31.5 What a cut buys: forcing, GWP and the delay  [world]
 L2    noun                    ├── 32 Methane around the planet
-L3  ○ verb                    │   ├── ★ 32.1 Carry a gas on a sphere: poles, mass, real winds  ⚒  [world]
-L3  ○ noun                    │   ├──   32.2 Up and over: mixing, convection, stratosphere  ⚒  [world]
-L3  ○ noun                    │   ├── ★ 32.3 Burn it: OH, soils and the seasons  ⚒  [world]
-L3  ○ noun                    │   ├──   32.4 Emission maps: farms, fossil, waste, wetlands, fire  [world]
-L3  ○ noun                    │   └──   32.5 What the model should see: stations, satellite columns  [world]
+L3  ✓ verb                    │   ├── ★ 32.1 Carry a gas on a sphere: poles, mass, real winds  ⚒  [world]
+L3  ✓ noun                    │   ├──   32.2 Up and over: mixing, convection, stratosphere  ⚒  [world]
+L3  ✓ noun                    │   ├── ★ 32.3 Burn it: OH, soils and the seasons  ⚒  [world]
+L3  ✓ noun                    │   ├──   32.4 Emission maps: farms, fossil, waste, wetlands, fire  [world]
+L3  ✓ noun                    │   └──   32.5 What the model should see: stations, satellite columns  [world]
 L2    verb                    ├── 33 Invert the planet
 L3  ○ adverb                  │   ├── ★ 33.1 Regions and responses: the analytical inversion  [world]
 L3  ○ adverb                  │   ├── ★ 33.2 Global 4D-Var: a flux for every cell  ⚒  [world]
@@ -1905,11 +1905,11 @@ Together they are better than any of them alone, and they still have a blind spo
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 32.1 ★ | Carry a gas on a sphere: poles, mass, real winds | verb | — | world | fluxes on a globe, consistent winds, small boxes | new ⚒ |
-| 32.2 | Up and over: mixing, convection, stratosphere | noun | — | world | columns, storms, exchange above | new ⚒ |
-| 32.3 ★ | Burn it: OH, soils and the seasons | noun | — | world | loss rates, reaction speed, seasons | new ⚒ |
-| 32.4 | Emission maps: farms, fossil, waste, wetlands, fire | noun | — | world | inventories, seasons, error by sector | new |
-| 32.5 | What the model should see: stations, satellite columns | noun | — | world | averaging kernels, stations, sampling | new |
+| 32.1 ★ | Carry a gas on a sphere: poles, mass, real winds | verb | — | world | fluxes on a globe, consistent winds, small boxes | [written](#ftm-globe) ⚒ |
+| 32.2 | Up and over: mixing, convection, stratosphere | noun | — | world | columns, storms, exchange above | [written](#ftm-up-and-over) ⚒ |
+| 32.3 ★ | Burn it: OH, soils and the seasons | noun | — | world | loss rates, reaction speed, seasons | [written](#ftm-burn) ⚒ |
+| 32.4 | Emission maps: farms, fossil, waste, wetlands, fire | noun | — | world | inventories, seasons, error by sector | [written](#ftm-emission-maps) |
+| 32.5 | What the model should see: stations, satellite columns | noun | — | world | averaging kernels, stations, sampling | [written](#ftm-what-it-sees) |
 
 (ftm-ch33)=
 ### 33 · Invert the planet
@@ -2089,7 +2089,7 @@ These subjects touch methane and are taught elsewhere, on purpose.
 | 26.5 | a rate of false alarms for each site; the notebook brings its own | [plumax#497](https://github.com/jejjohnson/plumax/issues/497) |
 | 27.5 | a rate that drifts at random; the notebook brings its own | [plumax#115](https://github.com/jejjohnson/plumax/issues/115) |
 | 27.6 | an emission that is followed between passes; the notebook brings its own | [plumax#103](https://github.com/jejjohnson/plumax/issues/103) |
-| 30.5, 32.1, 32.2, 32.3, 33.2, 35.4 | a gas carried around a globe by real winds, with a loss | none yet |
+| 30.5, 32.1, 32.2, 32.3, 33.2, 35.4 | a gas carried around a globe by real winds, with a loss; the notebooks of chapter 32 bring their own | none yet |
 | 35.5 | metered releases as a test | [plumax#273](https://github.com/jejjohnson/plumax/issues/273) |
 
 The closed-form and the ensemble inversion, 33.1 and 33.3, can start on a model of latitude bands and move to the globe later.
