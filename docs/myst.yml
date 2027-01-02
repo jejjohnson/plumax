@@ -428,6 +428,18 @@ project:
                   title: "31.4 More leaks or less OH?"
                 - file: methane/ftm_what_a_cut_buys.md
                   title: "31.5 What a cut buys"
+            - title: "32 · Methane around the planet"
+              children:
+                - file: methane/ftm_globe.md
+                  title: "32.1 Carry a gas on a sphere"
+                - file: methane/ftm_up_and_over.md
+                  title: "32.2 Up and over"
+                - file: methane/ftm_burn.md
+                  title: "32.3 Burn it"
+                - file: methane/ftm_emission_maps.md
+                  title: "32.4 Emission maps"
+                - file: methane/ftm_what_it_sees.md
+                  title: "32.5 What the model should see"
     - title: Design
       children:
         - file: design/roadmap.md
