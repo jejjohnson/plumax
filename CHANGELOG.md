@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.8.0](https://github.com/jejjohnson/plumax/compare/v0.7.2...v0.8.0) (2027-01-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **geo:** PlumeShapeFilter() now keeps straight and small masks and drops winding ones. The defaults are min_area_px=0, min_fiber_to_major_ratio=0.0, max_fiber_to_major_ratio=1.25 and min_fiber_width=0.0. They were 50, 1.0, 10.0 and 1.0: pass those for the old behaviour.
+* **priors:** load_inventory no longer takes supersample.
+* **les_fvm:** FourDVarProblem is no longer built by hand. Its observations are a sesmax Observations (the array is observations.values), prior_sqrt_op is prior_sqrt, and analysis, incremental_analysis, dual_analysis, source_receptor_operator, whitened_prediction and whitened_observations are gone. sesmax-experiment is a new base dependency.
+* **les_fvm:** GaussianSource and SurfaceFluxSource are gone; use make_gaussian_source and make_surface_flux_source. A source is called as source(t, state).
+* **les_fvm:** EulerianForward4DVar.predict needs the `assim` extra, and its rhs_factory field is now build_model, which returns a sesmax_core.TermModel.
+
+### Features
+
+* **lagrangian:** iterate lognormal_inversion to its MAP with method="map" ([#550](https://github.com/jejjohnson/plumax/issues/550)) ([75ce625](https://github.com/jejjohnson/plumax/commit/75ce62597d38b4b81ba31e0c6a4720b35ed9d49e))
+* **les_fvm:** build the transport model from sesmax-core terms ([#518](https://github.com/jejjohnson/plumax/issues/518)) ([0603e66](https://github.com/jejjohnson/plumax/commit/0603e66fae4929b186d20e5cab445b830d0f5bec)), refs [#232](https://github.com/jejjohnson/plumax/issues/232)
+* **priors:** average an inventory by the exact overlap of its cells ([#525](https://github.com/jejjohnson/plumax/issues/525)) ([bea446c](https://github.com/jejjohnson/plumax/commit/bea446c930f617938584afef06e3147eb5bdcbf2)), refs [#434](https://github.com/jejjohnson/plumax/issues/434)
+
+
+### Bug Fixes
+
+* **geo:** give PlumeShapeFilter the paper's rule by default ([#546](https://github.com/jejjohnson/plumax/issues/546)) ([257d6b7](https://github.com/jejjohnson/plumax/commit/257d6b75e77976eab32a02f486d866be56f66d90))
+* **lagrangian:** shorten the daytime gust memory of HannaTurbulence near the ground ([#562](https://github.com/jejjohnson/plumax/issues/562)) ([4c5205c](https://github.com/jejjohnson/plumax/commit/4c5205c667d83cdbaaf6104471ccf2e9991743d4))
+* **les-fvm:** let 4d-var take receptors ([#529](https://github.com/jejjohnson/plumax/issues/529)) ([96cf3fa](https://github.com/jejjohnson/plumax/commit/96cf3fab0a4c3399a7a1e097bb23834e64630cfc))
+
+
+### Code Refactoring
+
+* **les_fvm:** make the 4D-Var a sesmax problem ([#521](https://github.com/jejjohnson/plumax/issues/521)) ([54580ce](https://github.com/jejjohnson/plumax/commit/54580ce64b10fca9f786ac6cdcd6da14596c2df9)), refs [#448](https://github.com/jejjohnson/plumax/issues/448)
+* **les_fvm:** make the sources sesmax forcing terms ([#520](https://github.com/jejjohnson/plumax/issues/520)) ([e500e32](https://github.com/jejjohnson/plumax/commit/e500e32f391b659237d4fc211f39a1a2e4c33022)), refs [#446](https://github.com/jejjohnson/plumax/issues/446)
+
 ## [0.7.2](https://github.com/jejjohnson/plumax/compare/v0.7.1...v0.7.2) (2026-12-13)
 
 
