@@ -263,7 +263,7 @@ The air in this column holds 1,756 ppb, and the satellite says 1,763. Nothing is
 |---|---|---|---|
 | a box of 400 km stands for a flask | a city, a coast or a cow is next to it | single stations that are far off | leave them out, or give them a larger error |
 | the day's mean stands for 13:30 | the stirred layer is deep in the afternoon | a small shift in the column over sources | winds and gas by the hour |
-| the satellite's remaining error is random | bright sand, dark forest, snow | a map of the ground in the difference | the corrected data, and [33.4](#ftm-ch33) |
+| the satellite's remaining error is random | bright sand, dark forest, snow | a map of the ground in the difference | the corrected data, and [33.5](#ftm-bright-deserts) |
 | the year of the winds doesn't matter for a shape | El Niño years | a rain belt in the wrong place | winds of the day of the flight |
 
 If you remember one thing: **before you blame a source, let the model look through the instrument, and then ask which part of the model the instrument was looking at.**
