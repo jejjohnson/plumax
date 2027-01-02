@@ -138,11 +138,11 @@ So there are two kinds of ppb, and they sound the same. At 1 km downwind of our 
 
 {
   "figure": "sights",
-  "alt": "Extra methane over what is in the air anyway, against the distance, on axes in powers of ten. At 50 metres a nose has over 500 times as much, and at 5 kilometres 0.7 times. The whole air above it goes from 0.85 times down to 1 percent. A pixel of 25 metres has 34 percent near the leak, and from 500 metres on the same as the whole air. A pixel of 6.2 kilometres has 0.14 percent from 100 metres on"
+  "alt": "Extra methane over what is in the air anyway, against the distance, on axes in powers of ten. At 50 metres a nose has over 500 times as much, and at 5 kilometres 0.7 times. The whole air above it goes from 0.85 times down to 1 percent. A pixel of 25 metres has 34 percent near the leak, and from 500 metres on the same as the whole air. A pixel of 6.2 kilometres goes from 0.07 percent, when half of it lies upwind of the leak, to 0.14 percent at 3 kilometres"
 }
 :::
 
-The same plume for a nose, for a beam straight up, and for pixels of two sizes with the plume through their middle.
+The same plume for a nose, for a beam straight up, and for pixels of two sizes with their middle at that distance.
 ::::
 
 The dashed lines are pixels. If a pixel is wider than the plume, its number is a mean over plume and clean air. When all the gas blows through it, it holds $q / (U\,W)$ on average, with $W$ the side of the pixel ([10.3](#ftm-who-sees-what-step-1)). That's the most that a pixel can get. At 1 km our plume is much wider than 25 m, and GHGSat's pixel has 84 ppb in place of 647. For 1,000 kg/h at 3 m/s, if all the gas goes through:
