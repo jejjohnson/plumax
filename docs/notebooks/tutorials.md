@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 2, 3 and 7 to 26 are written. The numbers of chapters 7 to 21 and 24 come from the lines of methane in HITRAN, those of 22 and 23 from real pictures of oil fields, and those of 25 from real releases with a meter on them. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites. Chapter 2 has a year of measured weather from Oklahoma, Texas and New Mexico, and chapter 3 has 68 gas releases over a field in Nebraska and satellite pictures of landfills.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 2, 3 and 7 to 27 are written. The numbers of chapters 7 to 21 and 24 come from the lines of methane in HITRAN, those of 22 and 23 from real pictures of oil fields, and those of 25 from real releases with a meter on them. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites. Chapter 2 has a year of measured weather from Oklahoma, Texas and New Mexico, and chapter 3 has 68 gas releases over a field in Nebraska and satellite pictures of landfills. Chapter 27 has a gas site that sensors watched every minute for 71 days, and satellite looks at landfills.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -240,14 +240,14 @@ L3  ✓ noun         primitive  │   ├── ★ 26.3 From a fraction to a ra
 L3  ✓ noun         primitive  │   ├── ★ 26.4 Wait time, occurrence, survival and hazard  [gas well]
 L3  ✓ noun                    │   └──   26.5 False alarms that come back: a rate for each site  ⚒  [gas field]
 L2    adjective               ├── 27 Advanced persistency
-L3  ◐ adjective    model      │   ├── ★ 27.1 Day and season: satellites that pass at one hour  [landfill]
-L3  ◐ adjective    model      │   ├── ★ 27.2 Leaks with memory: Weibull renewal  [gas well]
-L3  ○ adjective    algorithm  │   ├──   27.3 On and off: episodes that last hours to days  [gas well]
-L3  ○ adjective    model      │   ├──   27.4 Leaks that trigger leaks: Hawkes  [gas field]
-L3  ○ adjective               │   ├──   27.5 A rate that drifts: log-Gaussian Cox  ⚒  [coal-mine vent]
-L3  ○ adjective               │   ├──   27.6 The emission between overpasses: an OU process  ⚒  [compressor station]
-L3  ○ adjective    primitive  │   ├── ★ 27.7 Found because it leaked: discovery bias  [gas well]
-L3  ○ adverb                  │   └──   27.8 Many sites: share what you know, keep them apart  [gas field]
+L3  ✓ adjective    model      │   ├── ★ 27.1 Day and season: satellites that pass at one hour  [gas site]
+L3  ✓ adjective    model      │   ├── ★ 27.2 Leaks with memory: Weibull renewal  [gas site]
+L3  ✓ adjective    algorithm  │   ├──   27.3 On and off: episodes that last hours to days  [gas site]
+L3  ✓ adjective    model      │   ├──   27.4 Leaks that trigger leaks: Hawkes  [gas site]
+L3  ✓ adjective               │   ├──   27.5 A rate that drifts: log-Gaussian Cox  ⚒  [gas site]
+L3  ✓ adjective               │   ├──   27.6 The emission between overpasses: an OU process  ⚒  [landfill]
+L3  ✓ adjective    primitive  │   ├── ★ 27.7 Found because it leaked: discovery bias  [gas field]
+L3  ✓ adverb                  │   └──   27.8 Many sites: share what you know, keep them apart  [gas field]
 L2    noun phrase             └── 28 Populations
 L3  ◐ noun phrase  model          ├── ★ 28.1 When, how big, seen or not: the thinned process  [gas field]
 L3  ◐ adjective    algorithm      ├── ★ 28.2 Heavy tails: a few leaks make most of the gas  [gas field]
@@ -1645,14 +1645,14 @@ A bold $\mathbf{y}$ is a measurement and a plain $y$ is a place, and a hat, as i
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 27.1 ★ | Day and season: satellites that pass at one hour | adjective | `DiurnalSeasonalIntensity` (model) | landfill | daily and yearly cycles, aliasing | rework, [intensities](population/02_intensity_gallery.ipynb) |
-| 27.2 ★ | Leaks with memory: Weibull renewal | adjective | `WeibullRenewalIntensity` (model) | gas well | age since the last event, recharge, wear | rework, [intensities](population/02_intensity_gallery.ipynb) |
-| 27.3 | On and off: episodes that last hours to days | adjective | `fit_persistence` (algorithm) | gas well | hidden two-state source, duty cycle, shared episodes | new |
-| 27.4 | Leaks that trigger leaks: Hawkes | adjective | `pyrox_xtreme.point_processes.operators.ExponentialHawkes` (model) | gas field | clusters, branching ratio, background rate | new |
-| 27.5 | A rate that drifts: log-Gaussian Cox | adjective | — | coal-mine vent | random intensity, smoothness, overdispersion | new ⚒ |
-| 27.6 | The emission between overpasses: an OU process | adjective | — | compressor station | mean reversion, smoothing, gaps | new ⚒ |
-| 27.7 ★ | Found because it leaked: discovery bias | adjective | `log_prob_given_discovery` (primitive) | gas well | conditioning on the first sighting | new |
-| 27.8 | Many sites: share what you know, keep them apart | adverb | — | gas field | partial pooling, shrinkage, sites seen once | new |
+| 27.1 ★ | Day and season: satellites that pass at one hour | adjective | `DiurnalSeasonalIntensity` (model) | gas site | daily and yearly cycles, aliasing | [written](#ftm-same-hour) |
+| 27.2 ★ | Leaks with memory: Weibull renewal | adjective | `WeibullRenewalIntensity` (model) | gas site | age since the last event, recharge, wear | [written](#ftm-recharge) |
+| 27.3 | On and off: episodes that last hours to days | adjective | `fit_persistence` (algorithm) | gas site | hidden two-state source, duty cycle, shared episodes | [written](#ftm-on-and-off) |
+| 27.4 | Leaks that trigger leaks: Hawkes | adjective | `pyrox_xtreme.point_processes.operators.ExponentialHawkes` (model) | gas site | clusters, branching ratio, background rate | [written](#ftm-one-sets-off) |
+| 27.5 | A rate that drifts: log-Gaussian Cox | adjective | — | gas site | random intensity, smoothness, overdispersion | [written](#ftm-drifting-rate) ⚒ |
+| 27.6 | The emission between overpasses: an OU process | adjective | — | landfill | mean reversion, smoothing, gaps | [written](#ftm-between-passes) ⚒ |
+| 27.7 ★ | Found because it leaked: discovery bias | adjective | `log_prob_given_discovery` (primitive) | gas field | conditioning on the first sighting | [written](#ftm-found-leaking) |
+| 27.8 | Many sites: share what you know, keep them apart | adverb | — | gas field | partial pooling, shrinkage, sites seen once | [written](#ftm-many-sites) |
 
 (ftm-ch28)=
 ### 28 · Populations
@@ -2087,8 +2087,8 @@ These subjects touch methane and are taught elsewhere, on purpose.
 | 21.4 | ensemble inversions of a source; the notebook brings its own | [plumax#164](https://github.com/jejjohnson/plumax/issues/164) |
 | 22.4 | a head that finds boxes; the notebook brings its own | none yet |
 | 26.5 | a rate of false alarms for each site; the notebook brings its own | [plumax#497](https://github.com/jejjohnson/plumax/issues/497) |
-| 27.5 | a rate that drifts at random | [plumax#115](https://github.com/jejjohnson/plumax/issues/115) |
-| 27.6 | an emission that is followed between passes | [plumax#103](https://github.com/jejjohnson/plumax/issues/103) |
+| 27.5 | a rate that drifts at random; the notebook brings its own | [plumax#115](https://github.com/jejjohnson/plumax/issues/115) |
+| 27.6 | an emission that is followed between passes; the notebook brings its own | [plumax#103](https://github.com/jejjohnson/plumax/issues/103) |
 | 30.5, 32.1, 32.2, 32.3, 33.2, 35.4 | a gas carried around a globe by real winds, with a loss | none yet |
 | 35.5 | metered releases as a test | [plumax#273](https://github.com/jejjohnson/plumax/issues/273) |
 
