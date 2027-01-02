@@ -23,7 +23,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Where the proofs are.** The notebooks use an equation, show it working and then break it. The derivations are in the theory and design pages of this site and in the docs of radtrax, and every chapter links its pages.
 
-**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 2, 3 and 7 to 26 are written. The numbers of chapters 7 to 21 and 24 come from the lines of methane in HITRAN, those of 22 and 23 from real pictures of oil fields, and those of 25 from real releases with a meter on them. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites. Chapter 2 has a year of measured weather from Oklahoma, Texas and New Mexico, and chapter 3 has 68 gas releases over a field in Nebraska and satellite pictures of landfills.
+**Status.** *Written* means that you can read it today, and the word is the link. *New* means the notebook has not been written. *Rework* means that a notebook in one of our docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#ftm-build-list) says what is missing. Every number under *Where it breaks* was measured, on a small made-up version of the problem it names. The chapters on light use a synthetic methane spectrum, so their numbers show the size of an effect and are not properties of a real instrument. Chapters 2, 3, 7 to 26 and 31 are written. The numbers of chapters 7 to 21 and 24 come from the lines of methane in HITRAN, those of 22 and 23 from real pictures of oil fields, and those of 25 from real releases with a meter on them. Those of chapters 12 to 21 also come from real scenes that Tanager-1 saw: deserts, cities and farmland. Chapter 24 has made-up leaks at real sites. Chapter 2 has a year of measured weather from Oklahoma, Texas and New Mexico, and chapter 3 has 68 gas releases over a field in Nebraska and satellite pictures of landfills. Chapter 31 has the yearly records of the whole planet.
 
 (ftm-levels-roles)=
 ## Levels and roles
@@ -272,11 +272,11 @@ L3  ○ verb                        └── ★ 30.7 From surveyed basins to t
 
                               XII · The whole globe (21)
 L2    noun                    ├── 31 The planet as a few boxes
-L3  ○ noun                    │   ├── ★ 31.1 One box: sources, sinks and a nine-year lifetime  [world]
-L3  ○ noun                    │   ├── ★ 31.2 Two boxes: north, south, and the OH between them  [world]
-L3  ○ noun                    │   ├── ★ 31.3 Isotopes: microbes, fossil gas or fire?  [world]
-L3  ○ adjective               │   ├── ★ 31.4 More leaks or less OH? Why the growth is ambiguous  [world]
-L3  ○ verb                    │   └──   31.5 What a cut buys: forcing, GWP and the delay  [world]
+L3  ✓ noun                    │   ├── ★ 31.1 One box: sources, sinks and a nine-year lifetime  [world]
+L3  ✓ noun                    │   ├── ★ 31.2 Two boxes: north, south, and the OH between them  [world]
+L3  ✓ noun                    │   ├── ★ 31.3 Isotopes: microbes, fossil gas or fire?  [world]
+L3  ✓ adjective               │   ├── ★ 31.4 More leaks or less OH? Why the growth is ambiguous  [world]
+L3  ✓ verb                    │   └──   31.5 What a cut buys: forcing, GWP and the delay  [world]
 L2    noun                    ├── 32 Methane around the planet
 L3  ○ verb                    │   ├── ★ 32.1 Carry a gas on a sphere: poles, mass, real winds  ⚒  [world]
 L3  ○ noun                    │   ├──   32.2 Up and over: mixing, convection, stratosphere  ⚒  [world]
@@ -1863,11 +1863,11 @@ Together they are better than any of them alone, and they still have a blind spo
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 31.1 ★ | One box: sources, sinks and a nine-year lifetime | noun | — | world | budget, lifetime, steady state | new |
-| 31.2 ★ | Two boxes: north, south, and the OH between them | noun | — | world | mixing across the equator, gradient | new |
-| 31.3 ★ | Isotopes: microbes, fossil gas or fire? | noun | — | world | isotope ratio, signatures, fractionation | new |
-| 31.4 ★ | More leaks or less OH? Why the growth is ambiguous | adjective | — | world | two causes, one curve, extra tracers | new |
-| 31.5 | What a cut buys: forcing, GWP and the delay | verb | — | world | warming per tonne, time horizons, response | new |
+| 31.1 ★ | One box: sources, sinks and a nine-year lifetime | noun | — | world | budget, lifetime, steady state | [written](#ftm-one-box) |
+| 31.2 ★ | Two boxes: north, south, and the OH between them | noun | — | world | mixing across the equator, gradient | [written](#ftm-two-boxes) |
+| 31.3 ★ | Isotopes: microbes, fossil gas or fire? | noun | — | world | isotope ratio, signatures, fractionation | [written](#ftm-isotopes) |
+| 31.4 ★ | More leaks or less OH? Why the growth is ambiguous | adjective | — | world | two causes, one curve, extra tracers | [written](#ftm-leaks-or-oh) |
+| 31.5 | What a cut buys: forcing, GWP and the delay | verb | — | world | warming per tonne, time horizons, response | [written](#ftm-what-a-cut-buys) |
 
 (ftm-ch32)=
 ### 32 · Methane around the planet
