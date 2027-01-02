@@ -70,6 +70,14 @@ project:
       children:
         - file: notebooks/tutorials.md
           title: "Contents: the whole plan"
+        - title: I · The whole chain
+          children:
+            - title: "1 · One leak, once through"
+              children:
+                - file: methane/ftm_one_pass.md
+                  title: "1.1 From a valve to kg/h"
+                - file: methane/ftm_units_and_sizes.md
+                  title: "1.2 Units and sizes"
         - title: II · The gas in the wind
           children:
             - title: "2 · The weather near the ground"
@@ -118,6 +126,16 @@ project:
                   title: "5.3 How many particles?"
             - title: "6 · Finite volumes and large eddies"
               children:
+                - file: methane/ftm_boxes.md
+                  title: "6.1 The plume on a grid"
+                - file: methane/ftm_closures.md
+                  title: "6.2 What goes on inside a box"
+                - file: methane/ftm_large_eddies.md
+                  title: "6.3 Large-eddy simulation"
+                - file: methane/ftm_five_models.md
+                  title: "6.4 One leak, five models"
+                - file: methane/ftm_learned_transport.md
+                  title: "6.5 Learn the transport"
                 - file: notebooks/les_fvm/01_eulerian_dispersion_l2.ipynb
                   title: "6.1 The plume on a grid"
                 - file: notebooks/les_fvm/03_puff_vs_eulerian.ipynb

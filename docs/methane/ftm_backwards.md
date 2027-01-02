@@ -10,7 +10,7 @@ keywords: ["methane", "4D-Var", "adjoint model", "footprint", "conjugate gradien
 
 +++ {"part": "abstract"}
 
-In [33.1](#ftm-regions) each region had one knob a month, and the pattern inside was fixed. Now each box gets its own: 79,488 knobs. We can't run the model once for each any more. But we can run it backwards, and one run backwards says what *all* boxes do to the misfit. We look at single readings first, and see how far back in time they can tell where gas came from: two or three months. Then we go down the hill for twelve rounds. For 2019 we get 581 Tg, next to 580 by region, and a map that shows where in China and India the changes sit. In a made-up world it's a bit closer to the truth than the regions were. What it doesn't give us is a range.
+In [33.1](#ftm-regions) each region had one knob a month, and the pattern inside was fixed. Now each box gets its own: 79,488 knobs. We can't run the model once for each any more. But we can run it backwards, and one run backwards says what *all* boxes do to the misfit. We look at single readings first, and see how far back in time they can tell where gas came from: two or three months. Then we go down the hill for twelve rounds. For 2019 we get 581 Tg, next to 580 by region, and a map that shows where in each region the changes sit. In a made-up world it's about as close to the truth as the regions were. What it doesn't give us is a range.
 
 +++
 
@@ -53,7 +53,7 @@ $$
 \nabla \mathcal{J} = \mathbf{B}^{-1} (\mathbf{q} - \mathbf{q}_a) - \mathbf{H}^\top \mathbf{R}^{-1} (\mathbf{y} - \mathbf{H} \mathbf{q}) .
 $$
 
-Here $\mathcal{J}$ is the cost from [33.1](#ftm-regions): how far we are from the maps, and how badly we miss the readings. $\mathbf{H}$ is a run forwards, and $\mathbf{H}^\top$ is a run backwards. We never write down the matrix.
+Here $\mathcal{J}$ is the cost. It's half of two sums of squares, each in units of its own error: how far we are from the maps, and how badly we miss the readings. (The costs that we print below are the sums without the half.) The answer of [33.1](#ftm-regions) is the lowest point of the same cost, with fewer knobs. $\mathbf{H}$ is a run forwards, and $\mathbf{H}^\top$ is a run backwards. We never write down the matrix.
 
 People call the backward run the adjoint. You know it under another name. It's what backpropagation does in a neural net. Each day of the model is a layer, and the year is a net with 365 of them.
 
@@ -87,14 +87,14 @@ Let's start with one single reading, and go back from there.
 
 {
   "figure": "feet",
-  "alt": "A world map of which boxes one flask in Ireland could have seen: the ocean to the west and Britain in the same month, all of the north a month or two before, and everything half a year before"
+  "alt": "A world map of which boxes one flask in Ireland could have seen: the ocean to the west and Britain in the same month, all of the north a month or two before, and nearly the same over all of the north half a year before"
 }
 :::
 
 Pick a reading and move the slider back in time. The colours show how many ppb a Tg from that box and month would add to the reading.
 ::::
 
-It's a footprint, as in [chapter 24](#ftm-ch24), but for the globe. Take the flask in Ireland in September. For the same month it sees its own box best, and then the North Atlantic and the lands on both sides of it. A Tg from its own box would add 244 ppb. Go back one month, and the best box adds 7. Two months, and it's 2. Six months back, the footprint has spread over all of the north, with half a ppb for everyone.
+It's a footprint, as in [chapter 24](#ftm-ch24), but for the globe. Take the flask in Ireland in September. For the same month it sees its own box best, and then the North Atlantic and the lands on both sides of it. A Tg from its own box would add 244 ppb. Go back one month, and the best box adds 7. Two months, and it's 2. Six months back, the footprint has spread over all of the north, with about 0.6 ppb for everyone there.
 
 Now look at the satellite over the Sahel. It sees a whole column, so even its own box adds only 29 ppb. But it has a friendly footprint: wide, and over places where nobody takes flasks.
 
@@ -120,7 +120,7 @@ Forwards from the source, or backwards from the reading. Move through the pairs.
 
 We took three flasks, 24 sources and 12 months. That's 864 numbers. Forwards they come from the 288 runs of [33.1](#ftm-regions), and backwards from a single one. The largest is the flask in Tasmania in September, for a Tg from Australia in the same month: 4.96352 ppb forwards and 4.96352 backwards. The worst of all 864 pairs is off by 0.000009 ppb.
 
-Where does the backward model come from? We didn't write it. The model of [32.1](#ftm-globe) is written in JAX, and JAX can run any such program backwards. We had to change one thing, though. The scheme there has a limiter, a switch that keeps a sharp cloud from making ripples. With a switch in it the model isn't a straight line any more, and 2 Tg don't do twice as much as 1. So for this chapter we took the switch out. What you lose is small ripples near strong sources.
+Where does the backward model come from? We hardly wrote any of it. The model of [32.1](#ftm-globe) is written in JAX, and JAX can run such a program backwards. Two things we did by hand. The mixing near the ground got its own backward rule: it's a symmetric solve, so going back is the same solve again. And we changed the transport. The scheme there has a limiter, a switch that keeps a sharp cloud from making ripples. With a switch in it the model isn't a straight line any more, and 2 Tg don't do twice as much as 1. So for this chapter we took the switch out. What you lose is small ripples near strong sources.
 
 And a practical point. Backpropagation needs the state at each layer, and a year of them doesn't fit into memory. But our model is linear, so its backward run only needs the *winds* of each day, and those we have on disk.
 
@@ -147,7 +147,7 @@ How long should such a window be? For the weather it's 6 or 12 hours. After that
 Orange is over the source, blue the mean of the world. When they meet, the air has forgotten where the gas came from.
 ::::
 
-Take a Tg from East Asia in January. In that month its own sky has 2.2 ppb more. In February it's 0.8, in March 0.5. The mean of the world is a third of a ppb all along. So the shape fades within two or three months. The amount stays, and after a year 91 % of it is still there.
+Take a Tg from East Asia in January. In that month its own sky has 2.2 ppb more. In February it's 0.8, in March 0.5. The mean of the world is a third of a ppb from February on. So most of the shape is gone after two or three months. Over Europe it takes longer: in May there's still twice the mean. The amount stays, and after a year 91 % of it is still there.
 
 That makes two rules. To know *where* gas comes from, you need readings from the same month and the one after. To know *how much*, every later reading helps. So we take the whole year as one window. It also means that the last month of any window is known worse, because nobody has looked at its gas yet. In real life people let the window run some months past the period they care about, and throw the end away.
 
@@ -173,9 +173,9 @@ Now all readings at once. We start from the maps. One run forwards and one backw
 Move through the rounds and watch the map get sharper.
 ::::
 
-The first round only lifts the tropics, and the sum jumps to 621 Tg. In the second the sum comes back. Eastern China turns blue after that, and then the map gets sharper. The cost falls from 4,492 to 2,201 after one round, 751 after five and 646 after twelve. We stop there, and that's a choice. The last two rounds still took 2 % off the cost, and moved East Asia by 2 Tg and all other sources by less. That's well inside what we know, so more rounds wouldn't tell you more.
+The first round only lifts the tropics, and the sum jumps to 621 Tg. In the second the sum comes back, and eastern China turns blue. Then the map gets sharper. The cost falls from 4,492 to 2,201 after one round, 751 after five and 646 after twelve. We stop there, and that's a choice. The last two rounds still took 2 % off the cost, and moved East Asia and South Asia by 2 Tg each and all other sources by less. That's well inside what we know. A few more rounds would still polish the map a little.
 
-Why so few rounds for 79,488 knobs? Because the data don't speak about most of them. In [33.1](#ftm-regions) the year settled about 50 numbers out of 300. Directions that the data don't see need no steps, as long as you count each knob in units of its own error. People call that whitening, or preconditioning. Without it, an unimportant box in the ocean and a coal field in China would be measured with the same ruler, and you'd zigzag down the hill for hundreds of rounds.
+Why so few rounds for 79,488 knobs? Because the data don't speak about most of them. If you count for [33.1](#ftm-regions) how many numbers the readings really settle, it's about 50 out of 300. Directions that the data don't see need no steps, as long as you count each knob in units of its own error. People call that whitening, or preconditioning. Without it, an unimportant box in the ocean and a coal field in China would be measured with the same ruler, and you'd zigzag down the hill for hundreds of rounds.
 
 (ftm-backwards-answer)=
 ## The answer
@@ -198,7 +198,7 @@ Why so few rounds for 79,488 knobs? Because the data don't speak about most of t
 Press "satellite only" to see what the flasks add, and then the two maps of the known world.
 ::::
 
-There's less gas over eastern China, as in [33.1](#ftm-regions-step-4). But now we see where: on the plains of the east, where the coal and the rice are, and hardly in the west and north. Northern India, the Amazon and Mexico get more. The wetlands of the Congo and the oil fields around the Gulf get less.
+There's less gas over eastern China, as in [33.1](#ftm-regions-step-4). But now we see where: in the coal country of the north, around Shanxi. A single box there loses 10 of its 11 Tg, more than a third of the whole change. The rice lands of the south hardly move. Northern India, the Amazon and Mexico get more. The wetlands of the Congo and the oil fields around the Gulf get less.
 
 ::::{figure}
 :label: fig-ftm-backwards-against
@@ -215,9 +215,9 @@ There's less gas over eastern China, as in [33.1](#ftm-regions-step-4). But now 
 Add the boxes of a region up again, and hold them against 33.1.
 ::::
 
-Added up, the 24 sources let out 581 Tg, and the closed answer of [33.1](#ftm-regions-step-4) had 580. 23 of the 24 lie within its 90 % ranges. So two methods that share the model and the data, but not the knobs, agree. That's a good check of both.
+Added up, the 24 sources let out 581 Tg, and the closed answer of [33.1](#ftm-regions-step-4) had 580. 23 of the 24 lie within its 90 % ranges. That's a good check of the arithmetic. It isn't a check of the truth, since both start from the same maps and trust the same readings.
 
-The misses are a bit smaller: 7.5 ppb for the satellite and 10.3 for the flasks, against 7.9 and 11.7. That's all you get for 276 times as many knobs. The rest of the misses isn't about sources.
+The misses are a bit smaller: 7.5 ppb for the satellite and 10.3 for the flasks, against 7.9 and 11.7. That's all you get for 276 times as many knobs. With the trust that we give the readings, more knobs can't get much closer.
 
 (ftm-backwards-step-6)=
 ### Step 6: The known world again
@@ -226,9 +226,11 @@ And is it truer? The made-up world of [33.1](#ftm-regions-step-4) can tell. It h
 
 Go back to the map and compare "known world: answer" with "known world: truth". The large patches are there: more over India and the Amazon, less over the Gulf, the Congo and Indonesia. Both maps have a correlation of 0.70. What you can't find are the small, sharp spots. The coal maps differ from one box to the next, and we told the inversion that neighbours within 500 km are wrong together. So it smooths.
 
-By region it's typically off by 4.6 Tg a source. The maps are off by 6.5, and the closed answer of 33.1 by 5.0. So it's a bit truer than one knob a region. Where the pattern was the trouble, it helps: the Middle East comes out at 29 Tg (the truth is 27, our map had 40), and Southeast Asia at 32 (32, and 40). Where the map has nearly nothing it doesn't. The wetlands of South Asia stay at 3 Tg, and the truth is 11. And East Asia is at 84, where the truth is 72.
+By region it's typically off by 4.6 Tg a source. The maps are off by 6.5, and the closed answer of 33.1 by 5.0. That's 4.6 against 5.0, and it's closer for 13 of the 24. In a single made-up world that may be luck.
 
-So was it worth it? For the sum, no. For single regions, a little. But 33.1 could only tell us how much. This one also tells us where, and it doesn't ask you to draw borders first. And it scales. Halve the boxes and you have four times the knobs, and still a few dozen runs.
+Does it cure the trouble with the pattern? A little. Southeast Asia comes out at 32 Tg (the truth is 32, by region it was 30). In the Middle East one knob was already as good: 28, against 29 by box, and the truth is 27. East Asia hardly moves: 84 by box and 85 by region, and the truth is 72. And where the map has nearly nothing, no box helps. The wetlands of South Asia stay at 3 Tg, and the truth is 11.
+
+So was it worth it? For the sum, no. For single regions, hardly. But 33.1 could only tell us how much. This one also tells us where, and it doesn't ask you to draw borders first. And it scales. Halve the boxes and you have four times the knobs, and still a few dozen runs.
 
 What you don't get is the range. The cost at the bottom tells you the best answer, but not how flat the bottom is. You can draw errors for maps and readings, and do the whole thing again for each draw. That's honest, and it's 30 times the work.
 
@@ -337,7 +339,7 @@ Next: [33.3](#ftm-local-filter) does it without going backwards at all. It carri
 
 - **Adjoint, $\mathbf{H}^\top$**: the model run backwards, from weights on the readings to slopes for the sources.
 - **Footprint**: a row of $\mathbf{H}$, what each box and month would add to one reading.
-- **$\mathcal{J}$**: the cost, the squared distance from the maps and from the readings, each in units of its error.
+- **$\mathcal{J}$**: the cost, half the squared distance from the maps and from the readings, each in units of its error.
 - **Window**: the time in which all readings speak about all sources at once.
 - **Conjugate gradients**: a way down a bowl that never undoes an earlier step.
 - **Whitening**: to count each knob in units of its own error, so that the bowl is rounder.

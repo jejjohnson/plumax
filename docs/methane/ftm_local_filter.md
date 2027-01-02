@@ -10,7 +10,7 @@ keywords: ["methane", "ensemble Kalman filter", "LETKF", "localisation", "sampli
 
 +++ {"part": "abstract"}
 
-[33.2](#ftm-backwards) needed a model that runs backwards, and gave us no error bars. Here we do without the first and get the second. We run 32 worlds side by side, each with its own sources, and look at which sources go together with which readings. Such a small crowd also sees ties that aren't there, such as between Europe and the other side of the world. So we only let a box listen to readings around it. For 2019, with TROPOMI alone, the filter lands within the ranges of the closed answer for all 24 sources. But it knows the sum of the planet only half as well: 555 Tg, with a 90 % range of 530 to 580.
+[33.2](#ftm-backwards) needed a model that runs backwards, and gave us no error bars. Here we do without the first and get the second. We run 32 worlds side by side, each with its own sources, and look at which sources go together with which readings. Such a small crowd also sees ties that aren't there, such as between Europe and the other side of the world. So we only let a box listen to readings around it. For 2019, with TROPOMI alone, the filter lands within the ranges of the closed answer for all 24 sources. But for the sum of the planet its 90 % range is two and a half times as wide: 530 to 580 Tg.
 
 +++
 
@@ -25,7 +25,7 @@ There's another way, and weather centres use it every day. You don't ask for slo
 
 ### Running example: 2019, with 32 worlds
 
-The same model and maps, but only the satellite this time, half month by half month. So the flasks stay hidden, and they can judge the answer.
+The same model and maps, but only the satellite this time, half month by half month. So the flasks stay hidden, and they can judge the answer. One thing we borrow. The offset between satellite and model, 4 to 12 ppb depending on latitude, comes from the closed answer with the satellite alone. The filter takes it as known, so its ranges leave that doubt out.
 
 (ftm-local-filter-idea)=
 ## The idea
@@ -67,7 +67,7 @@ There's no $\mathbf{H}$ on the right, and no backward run. You only need the mod
 2. For each box, take the readings around it. Trust them less the further away they are ([Step 2](#ftm-local-filter-step-2)).
 3. Find the mix of worlds that fits these readings best, and mix the box's air and sources that way. Do the same with its sources of the last four half months ([Step 3](#ftm-local-filter-step-3)).
 4. Shrink the spread of the box by what it has learned.
-5. Give the sources of the next half month some fresh errors, and go to 1.
+5. Let the sources drift back towards the maps a little, give them some fresh errors, and go to 1.
 :::
 
 This kind of filter is called LETKF, the local ensemble transform Kalman filter [@hunt2007]. "Local" is rule 2, and "transform" is the mixing of rule 3. Each box has a fit with only 32 unknowns, the weights of the worlds, and all boxes can be done at the same time.
@@ -95,7 +95,7 @@ A small crowd has a fault. Throw 32 pairs of dice, and the two dice will seem to
 How the source in Europe in July goes together with the month's gas in each box. Begin with "exact", then look at 32 worlds, and then turn on the bell.
 ::::
 
-Take the source in Europe in July. Its exact ties to the gas follow from $\mathbf{B}$ and $\mathbf{H}$ of [33.1](#ftm-regions). With 8 to 64 worlds the ties are off by 0.1 to 0.2 nearly everywhere, and single boxes on the other side of the world show 0.5 or more. So a cloud of gas over Argentina would change the source in France. With 128 worlds the error is 0.08. By theory it falls like one over the root of the number of worlds, so you would need thousands to get rid of it.
+Take the source in Europe in July. Its exact ties to the gas follow from $\mathbf{B}$ and $\mathbf{H}$ of [33.1](#ftm-regions). With 8 to 64 worlds the ties are typically off by 0.1 to 0.2. With 32, single boxes on the other side of the world show 0.35, and with 16 over 0.6. So a cloud of gas over Argentina would change the source in France. With 128 worlds the error is 0.08. Each crowd here is one throw of the dice, so these numbers jump about. On average the error falls like one over the root of the number of worlds, so you would need thousands to get rid of it.
 
 (ftm-local-filter-step-2)=
 ### Step 2: Trust your neighbours
@@ -117,7 +117,7 @@ The cure is blunt. We know that a reading in Argentina says little about France,
 Change the bell. Orange is how far the crowd is off in a known world, blue how far it thinks it is off.
 ::::
 
-We can test that in the small world of [33.1](#ftm-regions), with its 24 sources and 12 months, since there we have the closed answer. The truth is a made-up world again. The maps are typically off by 6.5 Tg a source, and the closed answer by 4.7.
+We can test that in the small world of [33.1](#ftm-regions), with its 24 sources and 12 months, since there we have the closed answer. The truth is a made-up world again. The maps are typically off by 6.5 Tg a source, and the closed answer by 4.7. (To judge only the crowd, we tell everybody the first air and the offset here. That's why it does a bit better than the 5.0 of [33.2](#ftm-backwards-step-6).)
 
 Without a bell, 8 worlds are off by 8.4 Tg. That's worse than not looking at any data! And they claim to be off by 0.9. This is the real danger of a small crowd: it's not only wrong, it's sure of itself. With 32 worlds and a bell of 3,000 km you get 5.0 and a claim of 3.5.
 
@@ -143,7 +143,7 @@ A filter goes forward in time. But what Siberia let out in July arrives at many 
 How much each further month of readings helps.
 ::::
 
-Again with the closed answer, month by month. Readings of the same month leave 79 % of the doubt about a source. One more month makes it 75 %, two make it 74 %. Then you could wait till the end of the year and only get to 71 %. It's what [33.2](#ftm-backwards-step-3) showed from the other side: after two or three months the air has forgotten where the gas came from. So we stop after two months, four of our steps.
+Again with the closed answer, month by month. Readings up to the end of the same month leave 79 % of the doubt about a source. One more month makes it 75 %, two make it 74 %. Then you could wait till the end of the year and only get to 71 %. It's what [33.2](#ftm-backwards-step-3) showed from the other side: after two or three months the air has forgotten where the gas came from. So we stop after two months, four of our steps.
 
 There's a third knob, inflation. Each update makes the crowd narrower, and a crowd that's too narrow no longer listens. Weather filters blow the spread up again by some factor. We don't need a made-up factor, since the sources of each new half month get fresh errors anyway, as large as [33.1](#ftm-regions) says they are.
 
@@ -198,11 +198,11 @@ Blue is the crowd with its own range, orange the closed answer from the satellit
 
 All 24 sources of the filter lie within the 90 % ranges of the closed answer, and they're typically 2.5 Tg apart. East Asia is at 55 Tg, and the closed answer at 51. The filter's ranges come for free, straight from the spread of the worlds.
 
-The sum is where you pay for the bell. The filter says 555 Tg with a range of 530 to 580, and the closed answer 573. Without the bell the range is 556 to 577. The slow rise of the whole planet is in every reading, a little. But each box only hears those around it, and for each of them alone the whisper is too quiet. So the filter knows the sum only half as well. If you care about the total, give it one extra number for the whole world that hears everything.
+The sum is where you pay for the bell. The filter says 555 Tg with a range of 530 to 580, and the closed answer 573, with 563 to 583. Without the bell the filter's range is 555 to 576. The slow rise of the whole planet is in every reading, a little. But each box only hears those around it, and for each of them alone the whisper is too quiet. So the filter's range for the sum is two and a half times as wide as that of the closed answer. If you care about the total, give it one extra number for the whole world that hears everything.
 
-In the known world it's typically off by 5.5 Tg a source. The closed answer is at 4.8 and the maps at 6.5. Without the bell it's 5.8. The crowd of 12 worlds got 5.2, a bit better than 32, and that's luck. Our small world in [Step 2](#ftm-local-filter-step-2) ran each crowd eight times, and a single year can't show a difference that small.
+In the known world it's typically off by 5.5 Tg a source. The closed answer, with the satellite alone and the offset given, is at 4.8, and the maps are at 6.5. Without the bell it's 5.8. The crowd of 12 worlds got 5.2, a bit better than 32, and that's luck. Our small world in [Step 2](#ftm-local-filter-step-2) ran each crowd eight times, and a single year can't show a difference that small.
 
-And the flasks, which neither of them has seen? The filter misses them by 21 ppb, and the closed answer by 20. The maps miss them by 16. So at the ground both are *worse* than no inversion at all, as we saw in [33.1](#ftm-regions-step-2). A satellite alone isn't enough here, whichever way you solve it.
+And the flasks, which neither of them has seen? The filter misses them by 21 ppb, and the closed answer by 20. The plain maps miss them by 17. So at the ground both are *worse* than no inversion at all, as we saw in [33.1](#ftm-regions-step-2). A satellite alone isn't enough here, whichever way you solve it.
 
 (ftm-local-filter-code)=
 ## The code
