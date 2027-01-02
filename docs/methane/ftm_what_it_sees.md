@@ -195,7 +195,7 @@ Our ground is smoother than the real one. Mauna Loa stands 3,397 m high in an oc
 
 For those 14, the model misses the yearly mean by 14 ppb at the right height, and by 18 if we leave them on the ground. In Taiwan, on Lulin mountain at 2,862 m, it's 1,902 ppb by flask, 1,888 in the model at that height, and 1,936 at its ground.
 
-Over all 50, model and flasks agree with a correlation of 0.94, from the clean south to the full north. Typical miss: 23 ppb. Most of that comes from four stations next to big sources. Two are on the west coast of Korea, in the same box, and one is on the island of Dongsha, southwest of Taiwan. There the model has some 70 ppb too much, since our box is full of air from China, and the people who take the flasks wait for wind from the sea. The fourth is in Oklahoma, among the gas wells, and there it has 70 too little.
+Over all 50, model and flasks agree with a correlation of 0.94, from the clean south to the full north. Typical miss: 23 ppb (22 in the pattern alone, as in [32.4](#ftm-emission-maps), since the model is also 6 ppb too low as a whole). Most of that comes from four stations next to big sources. Two are on the west coast of Korea, in the same box, and one is on the island of Dongsha, southwest of Taiwan. There the model has some 70 ppb too much, since our box is full of air from China, and the people who take the flasks wait for wind from the sea. The fourth is in Oklahoma, among the gas wells, and there it has 70 too little.
 
 (ftm-what-it-sees-step-5)=
 ### Step 5: A plane from pole to pole
